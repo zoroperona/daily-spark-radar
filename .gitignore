@@ -1,0 +1,8 @@
+.DS_Store
+*.tmp
+*.bak
+.env
+.env.*
+.sanitize-blocklist.local
+benchmarks/.tmp/
+scripts/.tmp/

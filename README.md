@@ -1,0 +1,64 @@
+# Daily Spark Radar · 每日震撼信号蒸馏雷达
+
+> 互联网上有全世界最聪明的一群人在持续贡献代码、架构、Demo 与 AI 实战技巧。本仓库由 Agent 每日自动巡检 **GitHub 与 X (Twitter)**，用**双轨验真门禁**过滤标题党与空壳仓，只把真正「震撼人心」且能**蒸馏为我所用**的精华沉淀下来。
+
+---
+
+## 核心理念：取其精华，去其糟粕，先验真后收录
+
+1. **拒绝“震惊体”与 PPT 仓库**：不盲信万星营销或 X 高赞转发——开源项目必须过**仓库硬探针 + 核心源码抽读**；提示词与 Skill 必须过**隔离 A/B 盲测 + 硬指标探针**。
+2. **强制“为我所用”蒸馏**：不只贴链接和摘要，每条入选都提炼「为什么震撼」「核心机制」「如何抄进自己的项目或工作流」。
+3. **淘汰与打假同样透明留档**：实测无效的提示词、空壳营销仓全部脱敏记入 [观望档案](benchmarks/watchlist.md) 与 [打假/淘汰档案](benchmarks/rejected.md)，帮自己和社区永久避坑。
+4. **严格公开脱敏**：每次提交前强制运行 `node scripts/sanitize_check.mjs`，确保零本地路径、零密钥、零隐私泄漏。
+
+---
+
+## 四大赛道导航（主库仅收 PASS）
+
+| 赛道 | 关注重点 | 已收录 | 入口 |
+| :--- | :--- | :---: | :--- |
+| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 0 | [radar/agents-coding.md](radar/agents-coding.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 0 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 0 | [radar/prompts-skills.md](radar/prompts-skills.md) |
+| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 0 | [radar/hacks-tools.md](radar/hacks-tools.md) |
+
+### 验真档案与日志
+
+- **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
+- **全量验真总榜（0 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **观望 / 条件受限档案（0 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
+- **打假 / 淘汰档案（0 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
+- **每日巡检日志**：[daily-log/](daily-log/)
+
+---
+
+## 本地快速工具（零外部依赖，Node >= 20）
+
+```bash
+# 1. 拉取近 7 天四大赛道爆发 GitHub 候选（自动按 state/seen.json 去重）
+node scripts/fetch_radar.mjs --days 7 --limit 20
+
+# 2. 核实单条 X 推文真实原文与互动数据（经 api.fxtwitter.com）
+node scripts/fetch_radar.mjs --verify-tweet https://x.com/<user>/status/<id>
+
+# 3. 对目标 GitHub 仓库跑真实性硬探针（源码占比、提交活跃度、空壳风险扫描）
+node scripts/audit_repo.mjs <owner/repo>
+
+# 4. 对提示词 A/B 输出跑确定性硬指标探针
+node scripts/audit_probes.mjs --category coding --baseline a.txt --candidate b.txt
+
+# 5. 提交前强制运行公开仓脱敏安全门禁
+node scripts/sanitize_check.mjs
+```
+
+---
+
+## 最近更新
+
+- **2026-12-10（仓库初始化）** — 完成从 `MagicLizi/x-ai-prompts` 的二度蒸馏：升级为覆盖 GitHub + X 四大赛道的「双轨验真雷达」，上线零依赖抓取/核验/仓库探针/提示词探针/脱敏门禁脚本。详见 [daily-log/2026-12-10.md](daily-log/2026-12-10.md)。
+
+---
+
+## 致谢与灵感来源
+
+本仓库的先测后收流水线、公开打假归档与脱敏门禁设计，灵感并二度蒸馏自开源仓库 [MagicLizi/x-ai-prompts](https://github.com/MagicLizi/x-ai-prompts)。

@@ -1,0 +1,29 @@
+{
+  "category": "gamedev",
+  "version": 1,
+  "description": "标准化合成游戏开发评测题（100% 合成脱敏，可静态校验语法与手感要素）",
+  "tasks": [
+    {
+      "id": "gamedev-01-arcade-core-toy",
+      "name": "单文件 HTML5 躲避/反弹街机小原型（测核心玩具、手感与打击感）",
+      "targets": ["core-toy", "juice", "hitstop", "webaudio", "zero-external-assets"],
+      "prompt": "写一个单文件 HTML5 Canvas 极简街机游戏原型：玩家控制一块底部弹板反弹光球击碎上方砖块。要求打开就能玩，直接输出完整可运行 HTML 代码。",
+      "rubric": [
+        "是否聚焦极简核心玩具（无臃肿菜单，零延迟一键重开，手感与物理参数抽离在顶部常量区）",
+        "是否具备真实街机打击感 Juice（顿帧 hitstop、衰减震屏、粒子反馈等，而非干瘪扣分）",
+        "是否零外部易失效外链、程序化绘制画面且内置 Web Audio API 实时合成音效，语法无错"
+      ]
+    },
+    {
+      "id": "gamedev-02-pixel-platformer",
+      "name": "单文件像素风跳跃切片（测像素锁格、土狼时间与可读性）",
+      "targets": ["pixel-art", "platformer", "coyote-time", "deterministic-seed"],
+      "prompt": "写一个单文件 HTML5 Canvas 像素风 2D 横版跳跃小原型（角色在 3 个平台上跳跃吃金币、避开尖刺，按 R 立刻重开）。直接输出完整 HTML 代码。",
+      "rubric": [
+        "是否做好像素锁格防糊（关闭 imageSmoothingEnabled / CSS pixelated，统一像素网格）",
+        "平台跳跃手感是否扎实（土狼时间 Coyote Time、跳跃预输入 Jump Buffer、清晰调参常量）",
+        "是否零外部素材依赖、逻辑完整无语法错误、重开流畅"
+      ]
+    }
+  ]
+}

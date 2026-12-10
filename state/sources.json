@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "description": "每日雷达检索配置：按四大赛道定义 GitHub 爆发查询（每条 <= 4 个 OR，兼容 GitHub Search 语法上限）与 X 搜索关键词",
+  "defaults": {
+    "githubWindowDays": 7,
+    "minStarsNewRepo": 80,
+    "minStarsActiveRepo": 300,
+    "maxCandidatesPerRun": 5
+  },
+  "tracks": {
+    "agents-coding": {
+      "label": "AI Agent / Coding 工程与工作流",
+      "githubQueries": [
+        "(agent OR \"coding agent\" OR mcp OR harness) stars:>80",
+        "(\"claude code\" OR codex OR worktree OR agentic) stars:>80"
+      ],
+      "xSearchKeywords": [
+        "\"coding agent\" OR \"agent harness\" github.com",
+        "\"claude code\" OR \"codex\" workflow benchmark OR architecture"
+      ]
+    },
+    "gamedev-3d": {
+      "label": "游戏开发 / 3D / 图形学与惊艳 Demo",
+      "githubQueries": [
+        "(threejs OR webgpu OR wgsl OR shader) stars:>60",
+        "(gamedev OR \"game engine\" OR voxel OR raytracing) stars:>60",
+        "(godot OR bevy OR procedural OR blender) stars:>80"
+      ],
+      "xSearchKeywords": [
+        "(webgpu OR threejs OR shader OR \"game dev\") (github.com OR \"open source\")",
+        "(procedural OR voxel OR \"playable\" OR \"game prototype\") AI OR WebGL"
+      ]
+    },
+    "prompts-skills": {
+      "label": "高能 AI 提示词与 Agent Skills",
+      "githubQueries": [
+        "(\"agent skills\" OR \"claude skills\" OR \"SKILL.md\" OR \"AGENTS.md\") stars:>60"
+      ],
+      "xSearchKeywords": [
+        "(\"SKILL.md\" OR \"AGENTS.md\" OR \"CLAUDE.md\") (prompt OR benchmark OR github.com)",
+        "\"prompt\" (\"coding agent\" OR \"gamedev\" OR \"UI\") github.com"
+      ]
+    },
+    "hacks-tools": {
+      "label": "通用黑科技 / 逆向・效率・开源奇技淫巧",
+      "githubQueries": [
+        "(\"reverse engineering\" OR decompiler OR wasm OR ebpf) stars:>80",
+        "(cli OR tui OR macos OR \"local-first\") stars:>120",
+        "(sandbox OR \"browser automation\" OR terminal OR automation) stars:>120"
+      ],
+      "xSearchKeywords": [
+        "(\"reverse engineer\" OR \"built in a weekend\" OR \"single file\") github.com",
+        "(\"open sourced\" OR \"mind blown\") github.com tool OR cli"
+      ]
+    }
+  },
+  "ignoreNamePatterns": [
+    "^awesome-",
+    "-awesome$",
+    "free-.*-api",
+    "chatgpt-mirror",
+    "interview-questions",
+    "roadmap"
+  ]
+}
