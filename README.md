@@ -18,16 +18,16 @@
 | 赛道 | 关注重点 | 已收录 | 入口 |
 | :--- | :--- | :---: | :--- |
 | **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 0 | [radar/agents-coding.md](radar/agents-coding.md) |
-| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 0 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 1 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
 | **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 0 | [radar/prompts-skills.md](radar/prompts-skills.md) |
-| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 0 | [radar/hacks-tools.md](radar/hacks-tools.md) |
+| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 2 | [radar/hacks-tools.md](radar/hacks-tools.md) |
 
 ### 验真档案与日志
 
 - **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
-- **全量验真总榜（0 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
-- **观望 / 条件受限档案（0 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
-- **打假 / 淘汰档案（0 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
+- **全量验真总榜（6 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **观望 / 条件受限档案（1 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
+- **打假 / 淘汰档案（2 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
 - **每日巡检日志**：[daily-log/](daily-log/)
 
 ---
@@ -55,6 +55,7 @@ node scripts/sanitize_check.mjs
 
 ## 最近更新
 
+- **2026-12-11（首轮实质巡检）** — 3 条震撼信号入主库：`tinyNeDO`（26.8 KB 网络当物理求解器，9.4）、`vercel-labs/tui`（同一 TS 文件编译原生，终端当画布，9.2）、`sai2fast/zword`（为 Agent 造的反编译器，8.7）；`HarmoChrono` 进观望；Track B 首个 Skill（`quantum-safe`）因底座饱和未达标；端掉一簇 6 个刷星空壳仓。详见 [daily-log/2026-12-11.md](daily-log/2026-12-11.md)。
 - **2026-12-10（仓库初始化）** — 完成从 `MagicLizi/x-ai-prompts` 的二度蒸馏：升级为覆盖 GitHub + X 四大赛道的「双轨验真雷达」，上线零依赖抓取/核验/仓库探针/提示词探针/脱敏门禁脚本。详见 [daily-log/2026-12-10.md](daily-log/2026-12-10.md)。
 
 ---

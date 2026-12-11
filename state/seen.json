@@ -1,10 +1,105 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-10T15:00:00+08:00",
-  "lastUpdatedAt": "2026-12-10T15:00:00+08:00",
-  "seenRepoFullNames": [],
+  "lastCheckedAt": "2026-12-11T09:00:00+08:00",
+  "lastUpdatedAt": "2026-12-11T09:00:00+08:00",
+  "seenRepoFullNames": [
+    "DrCintas/quantum-safe",
+    "eltirera1986/tumblewick-sim",
+    "gnomisunpu1979/dollyard-camera",
+    "lipszuperna1977/quadloom-retopo",
+    "orkeveli1976/thicketry-scatter",
+    "rehihyne1982/cowlick-hair",
+    "reutalmodil1979/clayvane-sculpt",
+    "sai2fast/zword",
+    "vercel-labs/tui",
+    "vovanphuc/HarmoChrono",
+    "wrong-nebula/tinyNeDO"
+  ],
   "seenTweetIds": [],
-  "seenUrls": [],
-  "seenSlugs": [],
-  "entries": []
+  "seenUrls": [
+    "https://github.com/wrong-nebula/tinyNeDO",
+    "https://github.com/vercel-labs/tui",
+    "https://github.com/sai2fast/zword",
+    "https://github.com/vovanphuc/HarmoChrono",
+    "https://github.com/DrCintas/quantum-safe"
+  ],
+  "seenSlugs": [
+    "blender-star-farm",
+    "harmochrono",
+    "quantum-safe",
+    "tinynedo",
+    "vercel-labs-tui",
+    "zword"
+  ],
+  "entries": [
+    {
+      "date": "2026-12-11",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "wrong-nebula/tinyNeDO",
+      "verdict": "PASS",
+      "score": 9.4,
+      "slug": "tinynedo",
+      "report": "benchmarks/reports/2026-12-11-tinynedo.md"
+    },
+    {
+      "date": "2026-12-11",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "vercel-labs/tui",
+      "verdict": "PASS",
+      "score": 9.2,
+      "slug": "vercel-labs-tui",
+      "report": "benchmarks/reports/2026-12-11-vercel-labs-tui.md"
+    },
+    {
+      "date": "2026-12-11",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "sai2fast/zword",
+      "verdict": "PASS",
+      "score": 8.7,
+      "slug": "zword",
+      "report": "benchmarks/reports/2026-12-11-zword.md"
+    },
+    {
+      "date": "2026-12-11",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "vovanphuc/HarmoChrono",
+      "verdict": "WATCHLIST",
+      "score": 6.7,
+      "slug": "harmochrono",
+      "report": "benchmarks/reports/2026-12-11-harmochrono.md"
+    },
+    {
+      "date": "2026-12-11",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "blender-star-farm-cluster",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "blender-star-farm",
+      "report": "benchmarks/reports/2026-12-11-blender-star-farm.md",
+      "repos": [
+        "eltirera1986/tumblewick-sim",
+        "reutalmodil1979/clayvane-sculpt",
+        "rehihyne1982/cowlick-hair",
+        "lipszuperna1977/quadloom-retopo",
+        "orkeveli1976/thicketry-scatter",
+        "gnomisunpu1979/dollyard-camera"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "DrCintas/quantum-safe",
+      "verdict": "REJECTED",
+      "delta": -1,
+      "slug": "quantum-safe",
+      "report": "benchmarks/reports/2026-12-11-quantum-safe.md",
+      "task": "synthetic-notice-svc-pqc"
+    }
+  ]
 }

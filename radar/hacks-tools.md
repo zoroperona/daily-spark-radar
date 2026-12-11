@@ -4,4 +4,72 @@
 
 ---
 
-_(等待首次每日巡检收录)_
+## 2026-12-11 · `vercel-labs/tui` — 同一个 TS 文件既跑 Node 又编译成原生，终端被当成画布
+
+**一句话震撼点**：把终端当渲染目标做成了正经 UI 框架——`runApp({view})` 每帧从状态整屏重绘，同一份 `app.ts` 既能 `node app.ts` 直接跑，也能被 `scriptc` 编译成 2.2 MB 原生可执行文件（启动约 2 ms，首帧比 Node 快 80×）；终端里能跑 raymarched shader、流体模拟和游戏，还内建 MCP server 让 Agent 直接 `snapshot`/`act` 操作正在运行的应用。
+
+**验真结论**（Track A，四维 **9.2 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：375 个源码文件 / 1.98 MB TypeScript，代码占比 **0.82**，`hasTests=true`，3 个 manifest（monorepo），Apache-2.0，`redFlags` 为空，最近推送 0 天前。
+- 源码抽读 `packages/tui/src/app/app.ts`（50 KB）：职责切分干净——`cells/`（单元格与样式）、`terminal/`（按键/鼠标/输入输出）、`primitive/`（组件契约 `takeControlledChange`）、`agent/`（AgentApp），JSDoc 把实验性 API 标注得很清楚；127 次提交来自同一名 Vercel 工程师，是持续迭代而非一次性灌入。
+- 抽读 `packages/tui/src/markdown/markdown.ts` 与 `examples/`（`shader.ts`、`fluid.ts`、`shooter.ts`，单文件 30 KB 级），确认“终端里跑 shader/游戏”不是口号而是可运行示例。
+- 分项：震撼度与原创性 2.7/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.8/2。
+
+**核心原理拆解**
+1. **状态 → 整屏重绘 → 差分输出**：组件不再自己维护光标位置，`view(frame)` 每帧根据 state 重画，框架负责单元格 diff 与 ANSI 输出，从而拿到和 React 一样的可预测性，却不需要虚拟 DOM。
+2. **原生编译复用同一源码**：`scriptc` 把 TS 直接编译成原生可执行，省掉 Node 运行时（2.2 MB vs ~50× 体积，内存 ~4 MB vs 93 MB），使终端工具具备“秒开”体感。
+3. **终端即像素画布**：`createCanvas` / `drawShader` / braille 点阵 / `createChart` 把字符网格抽象成低分辨率像素缓冲，于是 shader 与流体模拟只需写一份片元逻辑。
+4. **应用可被 Agent 驱动**：`tui/agent` 暴露 MCP 的 `snapshot`（读屏）与 `act`（按键/点击），等于给 Agent 装了一双能看能点的“终端手”，而 `createTestApp` 用同一套接口做无终端测试。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（当前环境 Node ≥ 24）：
+  ```bash
+  npx tui                 # 直接浏览并运行全部示例（含 shader / fluid / shooter）
+  npx tui init my-app     # 生成 app.ts + package.json
+  cd my-app && npm install && node app.ts
+  npx scriptc build app.ts -o app   # 编译成原生单文件可执行
+  ```
+- **可直接抄的“Agent 可操作应用”契约**：把应用的读写入口收敛为两个原语——`snapshot()` 返回当前可视状态的紧凑文本，`act(key|click)` 施加一次输入。任何自研 TUI/CLI 都能照此暴露一个 MCP 工具，让 Agent 无需截图即可驱动。
+- **可迁移的组件契约**：`definePrimitive` 统一了 state / focus / onChange 三件事，自研终端组件时照这个三件套设计，就能免费获得键盘导航与可测试性。
+- **终端图形化取舍**：需要图表/进度时优先 `drawSparkline`/`drawMeter`/braille 点阵，而不是引入浏览器；对“本地 CLI 报告”类工具，这是零依赖的可视化路径。
+
+**已核实出处**
+- https://github.com/vercel-labs/tui （核验日期 2026-12-11；Apache-2.0）
+- 探针与源码抽读：`packages/tui/src/app/app.ts`、`packages/tui/src/markdown/markdown.ts`、`examples/{shader,fluid,shooter}.ts`
+
+---
+
+## 2026-12-11 · `sai2fast/zword` — 为 Agent 而生的反编译器：整二进制秒级出伪代码，每条结论都带原始字节证据
+
+**一句话震撼点**：把反编译做成了 MCP 原生服务——一个 Rust 二进制 `zword-mcp`，Agent 一次调用就能拿到函数、调用者、伪代码与证据链；12,000 函数的二进制 **7 秒内**全量反编译完，八个真实二进制的全函数反编译总耗时 **78 秒 vs Ghidra 39 分钟**，峰值内存 **338 MiB vs 13,158 MiB**。
+
+**验真结论**（Track A，四维 **8.7 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：**1,285 个源码文件 / 35 MB**（Rust 29.3 MB），代码占比 0.40，`hasTests=true`，`redFlags` 为空，Apache-2.0。
+- 源码抽读 `src/bin/zword-mcp.rs`（**25,276 行**）：直接基于官方 Rust MCP SDK `rmcp` 的 `tool_router`/`ServerHandler`，169 个 `#[tool]` 声明，`use zword::{analysis, apfs, apple_archive, cil_sweep, decompile, dex, dyld_cache, jvm, macho_fileset, pe_metadata, wasm, …}` 说明 ELF/PE/Mach-O/APFS/DEX/JVM/WASM 各格式解析器是真实实现的独立模块，不是壳。
+- 目录分布证明“深”而非“摊”：`src/decompile/` 142 个文件（`emit_text.rs` 353 KB、`profile.rs` 246 KB、`ssa_build.rs` 227 KB，另有 3.3 MB 生成的 Win32 原型表），`fuzz/` + `fuzz-local/findings` 说明有持续模糊测试；`benchmarks/results/` 1,487 个文件存的是逐一可复查的跑分产物。
+- 扣分点：仓库为单一作者、共 11 次提交，`Zword: initial public release` 一次性公开全部代码（应属私有期开发后开源）；DecBench 分数与 Ghidra 对比均为自跑、README 已诚实注明“尚非官方榜单条目”，故信噪比只给 1.4/2。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.5/3、可蒸馏 2.0/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **证据化输出（provenance-first）**：每个结果都返回 `status: complete | partial` 与 `inferred` 字段，区分“从文件里直接读到的”与“推断出来的”，伪代码引用原始指令地址——这是把“可验证性”做成一等公民，而非事后加注。
+2. **分页即协议**：大函数会撑爆上下文窗口，于是每个响应都自带 `next_call`（取下页的确切调用），Agent 无需猜测翻页方式就能穷尽一个大函数。
+3. **单 store、多 Agent 共享**：分析结果落在 `./.zword` store，`zword-mcp --listen 127.0.0.1:8765` 允许 `--transport http` 多 Agent 共用一个服务，扫描中断后可续跑。
+4. **少依赖的整二进制流水线**：discovery → references → decompile → emit，全程内存态、单核可跑、峰值几十 MB，使“每个 CI 构建都跑一遍反编译 diff”从不可能变成可行。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**：
+  ```bash
+  zword-mcp setup                        # 注册到 Claude Code / Cursor 等 MCP 客户端
+  claude mcp add zword -- /abs/path/zword-mcp --store /abs/path/zword-store --import-root /abs/path/samples
+  # 然后问 Agent：「app.exe 里调用 CreateFileW 的那个函数是干什么的？」
+  ```
+  纯 CLI 路径：`zword decompile ./app parse_header --text`、`zword sweep-export ./app --output app.tsv`。
+- **可直接搬到自家 MCP 工具上的三个模式**：
+  1. **`status` + `inferred` 双字段**：任何“分析类”工具都应显式标注结论的确定性，Agent 才能决定要不要二次验证；
+  2. **响应自带 `next_call`**：把分页做成数据而非约定，彻底消除 Agent 猜参数导致的空转；
+  3. **核心工具集 + 按需发现**：默认只暴露 compact catalog（`--tools core`），专门工具按需加载，避免一次塞几十个工具把上下文撑爆。
+- **对本地代码审计的启发**：先用 `find_function` / `callers` 建立调用图，再对高危函数（如处理外部输入的解析器）做定点 `decompile`，比整份读源码快一个数量级。
+
+**已核实出处**
+- https://github.com/sai2fast/zword （核验日期 2026-12-11；Apache-2.0）
+- 探针与源码抽读：`src/bin/zword-mcp.rs`、`src/decompile/{emit_text,profile,ssa_build}.rs`、`fuzz/fuzz_targets/`
+- 自跑基准（非官方榜单）：`benchmarks/results/decbench-0.2.1/`、`benchmarks/results/kuna-compare-0.2.1/`
