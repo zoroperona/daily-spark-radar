@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-11T09:00:00+08:00",
-  "lastUpdatedAt": "2026-12-11T09:00:00+08:00",
+  "lastCheckedAt": "2026-12-12T12:00:00+08:00",
+  "lastUpdatedAt": "2026-12-12T12:00:00+08:00",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -13,7 +13,16 @@
     "sai2fast/zword",
     "vercel-labs/tui",
     "vovanphuc/HarmoChrono",
-    "wrong-nebula/tinyNeDO"
+    "wrong-nebula/tinyNeDO",
+    "egeozin/open-scenes",
+    "chingswy/unrender",
+    "Infatoshi/cs2.c",
+    "QwinkleTee/fastsh",
+    "Justin-sky/experience-engine-skill",
+    "egenbearo1986/patinel-shader",
+    "liebridunin1973/meshmuse",
+    "onuncapca1973/patchmind-free-api-for-blender",
+    "skalolfira1981/unfoldry-uv"
   ],
   "seenTweetIds": [],
   "seenUrls": [
@@ -21,7 +30,16 @@
     "https://github.com/vercel-labs/tui",
     "https://github.com/sai2fast/zword",
     "https://github.com/vovanphuc/HarmoChrono",
-    "https://github.com/DrCintas/quantum-safe"
+    "https://github.com/DrCintas/quantum-safe",
+    "https://github.com/egeozin/open-scenes",
+    "https://github.com/chingswy/unrender",
+    "https://github.com/Infatoshi/cs2.c",
+    "https://github.com/QwinkleTee/fastsh",
+    "https://github.com/Justin-sky/experience-engine-skill",
+    "https://github.com/egenbearo1986/patinel-shader",
+    "https://github.com/liebridunin1973/meshmuse",
+    "https://github.com/onuncapca1973/patchmind-free-api-for-blender",
+    "https://github.com/skalolfira1981/unfoldry-uv"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -29,7 +47,13 @@
     "quantum-safe",
     "tinynedo",
     "vercel-labs-tui",
-    "zword"
+    "zword",
+    "open-scenes",
+    "unrender",
+    "cs2c",
+    "fastsh",
+    "experience-engine",
+    "blender-star-farm-2"
   ],
   "entries": [
     {
@@ -100,6 +124,73 @@
       "slug": "quantum-safe",
       "report": "benchmarks/reports/2026-12-11-quantum-safe.md",
       "task": "synthetic-notice-svc-pqc"
+    },
+    {
+      "date": "2026-12-12",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "egeozin/open-scenes",
+      "verdict": "PASS",
+      "score": 9.1,
+      "slug": "open-scenes",
+      "report": "benchmarks/reports/2026-12-12-open-scenes.md"
+    },
+    {
+      "date": "2026-12-12",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "chingswy/unrender",
+      "verdict": "PASS",
+      "score": 8.8,
+      "slug": "unrender",
+      "report": "benchmarks/reports/2026-12-12-unrender.md"
+    },
+    {
+      "date": "2026-12-12",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Infatoshi/cs2.c",
+      "verdict": "PASS",
+      "score": 8.3,
+      "slug": "cs2c",
+      "report": "benchmarks/reports/2026-12-12-cs2c.md"
+    },
+    {
+      "date": "2026-12-12",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "QwinkleTee/fastsh",
+      "verdict": "PASS",
+      "score": 8.2,
+      "slug": "fastsh",
+      "report": "benchmarks/reports/2026-12-12-fastsh.md"
+    },
+    {
+      "date": "2026-12-12",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "Justin-sky/experience-engine-skill",
+      "verdict": "WATCHLIST",
+      "delta": 0.5,
+      "slug": "experience-engine",
+      "report": "benchmarks/reports/2026-12-12-experience-engine.md",
+      "task": "synthetic-breakout-feature-bloat"
+    },
+    {
+      "date": "2026-12-12",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "blender-star-farm-cluster-2",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "blender-star-farm-2",
+      "report": "benchmarks/reports/2026-12-12-blender-star-farm-2.md",
+      "repos": [
+        "egenbearo1986/patinel-shader",
+        "liebridunin1973/meshmuse",
+        "onuncapca1973/patchmind-free-api-for-blender",
+        "skalolfira1981/unfoldry-uv"
+      ]
     }
   ]
 }

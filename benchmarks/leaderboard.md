@@ -2,10 +2,16 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：6 组（**3 PASS** / **1 WATCHLIST** / **2 REJECTED**）
+- **总计实测**：12 组（**7 PASS** / **2 WATCHLIST** / **3 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-12 | gamedev-3d | A | `egeozin/open-scenes` | **PASS** | 9.1 / 10 | 一张照片变成可交互 60 fps WebGPU 世界，连灯光都能拖 | [报告](reports/2026-12-12-open-scenes.md) |
+| 2026-12-12 | gamedev-3d | A | `chingswy/unrender` | **PASS** | 8.8 / 10 | 不用 3D 重建网络，把照片逐层写成 Blender Python 代码 | [报告](reports/2026-12-12-unrender.md) |
+| 2026-12-12 | gamedev-3d | A | `Infatoshi/cs2.c` | **PASS** | 8.3 / 10 | 单人 clean-room 重写 CS2 引擎，Source 物理 + CUDA/OptiX 双后端 | [报告](reports/2026-12-12-cs2c.md) |
+| 2026-12-12 | hacks-tools | A | `QwinkleTee/fastsh` | **PASS** | 8.2 / 10 | 常驻单进程替代 per-call shell，Windows 上 Agent 工具执行 25 s → 0.75 s | [报告](reports/2026-12-12-fastsh.md) |
+| 2026-12-12 | prompts-skills | B | `Justin-sky/experience-engine-skill` | WATCHLIST | Δ +0.5 | 游戏设计宪法让减法更彻底，但强底座已接近饱和 | [报告](reports/2026-12-12-experience-engine.md) |
+| 2026-12-12 | gamedev-3d | A | Blender 插件刷星矩阵「续集」（4 仓） | REJECTED | 1.0 / 10 | 16 文件 / 0 源码 / 每 5 分钟刷一次 README 的空壳仓 | [报告](reports/2026-12-12-blender-star-farm-2.md) |
 | 2026-12-11 | gamedev-3d | A | `wrong-nebula/tinyNeDO` | **PASS** | 9.4 / 10 | 26.8 KB 网络当物理求解器，26 万顶点在一个 CUDA Graph 里 40 ms 跑完 | [报告](reports/2026-12-11-tinynedo.md) |
 | 2026-12-11 | hacks-tools | A | `vercel-labs/tui` | **PASS** | 9.2 / 10 | 同一 TS 文件既跑 Node 又编译成 2.2 MB 原生，终端当画布跑 shader | [报告](reports/2026-12-11-vercel-labs-tui.md) |
 | 2026-12-11 | hacks-tools | A | `sai2fast/zword` | **PASS** | 8.7 / 10 | 为 Agent 造的反编译器，整二进制秒级，每条结论带字节证据 | [报告](reports/2026-12-11-zword.md) |

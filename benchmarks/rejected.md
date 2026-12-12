@@ -78,3 +78,29 @@ redFlags: [
 - **裁判也需要被验真**：揭盲后必须加一步"关键扣分复核"，本轮一处误读就吃掉 1–2 分。
 
 **出处**：https://github.com/DrCintas/quantum-safe （核验日期 2026-12-11；MIT）；完整报告见 [reports/2026-12-11-quantum-safe.md](reports/2026-12-11-quantum-safe.md)
+
+---
+
+## 2026-12-12 · Blender 插件刷星矩阵「续集」（4 仓，Track A，1.0 / 10）
+
+**结论：REJECTED（1.0 / 10，空壳/刷星）。**
+
+**涉及仓库**（仅作证据留档，不建议访问）：
+- `egenbearo1986/patinel-shader`（118★ / 4 forks）
+- `liebridunin1973/meshmuse`（1,434★ / 21 forks）
+- `onuncapca1973/patchmind-free-api-for-blender`（715★ / 8 forks）
+- `skalolfira1981/unfoldry-uv`（124★ / 2 forks）
+
+**探针结果高度同构**：四个仓库全部 **16 个文件、0 个源码文件、0 字节代码**，同时触发 `no-source-code-files-possible-ppt-repo`、`very-low-code-ratio-possible-list-or-hype`、`tiny-codebase-under-1kb`；`meshmuse` 与 `patchmind` 还触发 `suspicious-star-farm-or-malware-lure`。
+
+**提交记录铁证**：最近 5 次提交每隔约 5 分钟一次，信息清一色 `Update README.md`，没有任何代码提交。账号名均为“随机词+年份”（`egenbearo1986`、`liebridunin1973`、`onuncapca1973`、`skalolfira1981`），与 2026-12-11 已拉黑的 6 个 Blender 刷星仓是同一批量生产模式。
+
+**裁定**：宣称的“124 种程序化材质 / 智能 UV / 免费 AI for Blender / AI MCP bridge”没有任何一行实现，属于 AGENTS.md 明令拒收的纯刷星/PPT 仓库；`meshmuse` 与 `patchmind` 存在诱导下载/恶意软件风险，不建议访问其 Releases 或外部链接。四个仓库全部写入 `state/seen.json`，后续不再消耗评测配额。
+
+**避坑要点**：
+1. **`codeFileCount = 0` 是终判**：Blender 插件至少得有 `.py`；
+2. **文件数恰好 16 + 账号名“随机词+年份”**：同批脚本生产的强信号；
+3. **提交每 5 分钟一次、信息全是 `Update README.md`**：活跃度是刷出来的；
+4. **星数高但 forks 极低**（1,434★/21 forks、715★/8 forks）：自然增长不会低到这个比例。
+
+**出处**（仅作证据留档，不建议访问）：https://github.com/egenbearo1986/patinel-shader 等 4 个仓库（核验日期 2026-12-12）；完整报告见 [reports/2026-12-12-blender-star-farm-2.md](reports/2026-12-12-blender-star-farm-2.md)

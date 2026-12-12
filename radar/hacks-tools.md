@@ -4,6 +4,46 @@
 
 ---
 
+## 2026-12-12 · `QwinkleTee/fastsh` — 把 Windows 上每个工具调用起一个 shell，改成常驻单进程
+
+**一句话震撼点**：AI Agent 在 Windows 上慢的两个真因——每次工具调用都新起 PowerShell（约 150 ms 启动 + Defender 扫描），以及后台子进程不关管道导致 Agent 等到 25–60 s 超时——被一个常驻 Rust `.exe` 同时解决：59 个内建命令零子进程执行、`run_batch` 一次跑 10–15 条、孤儿管道 150 ms 强制关闭；同一套 22 项 Windows 工作负载，Claude Code 工具执行时间从 25.2 s 降到 0.75 s。
+
+**验真结论**（Track A，四维 **8.2 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：54 文件 / 28 源码 / 代码占比 0.52 / **3.04 MB Rust**，`Cargo.toml`，`AGENTS.md` + `CLAUDE.md`，MIT，`redFlags` 为空。
+- 源码抽读 `src/shell/mod.rs`（213 KB / 5,152 行）与 `AGENTS.md`：用 `deno_task_shell` 做 POSIX 解析，自建 Windows 执行层（`CreateProcessW` + Job Objects、150 ms 孤儿管道关闭）；`src/shell/` 拆成 `exec`、`batch`、`fs_ops`、`search`、`text_ops`、`fence`、`preprocess`，边界清晰。
+- 体量佐证：`src/install.rs` 288 KB（22 个 Agent 的 MCP/规则/hook 安装器，保留 JSONC 注释、处理 MSIX 路径虚拟化）、`builtins_text.rs` 236 KB、`shell/exec.rs` 202 KB、`web.rs` 181 KB（SChannel HTTPS + SSRF 防护 + 代理）、`metrics.rs` 166 KB。
+- MCP 面严格 3 个工具（`run` / `run_batch` / `session`），零 `anyOf`/`oneOf`，用 `_meta.anthropic/alwaysLoad` 保证 Claude Code Tool Search 不折叠。
+- 扣分点：**Windows-only**，本轮 macOS 无法端到端跑 `cargo test` 或复现 3,730× 基准；README 营销浓度高，数字需读脚注；探针 `hasTests:false` 是口径问题（测试可能内联）。
+- 分项：震撼度与原创性 2.4/3、源码真实性 2.8/3、可蒸馏 1.7/2、信噪比与活跃度 1.3/2。
+
+**核心原理拆解**
+1. **常驻 shell 消掉启动税**：Agent 不再 `spawn` 新 PowerShell，而是把命令发给已经运行的 `fastsh`；每命令省掉 ~150 ms 的进程创建 + 杀软扫描 + profile 加载。
+2. **孤儿管道 150 ms 关闭**：外部命令退出后，后台子进程若仍持有 stdout/stderr，Agent 会一直等 EOF；`fastsh` 用 Job Objects + IOCP 在 150 ms 后强制关句柄，把 25–60 s 卡死变成 75–99 ms。
+3. **内建命令 + 64 MB 工作区缓存**：`rg`、`fd`、`awk`、`jq`、`sed`、`diff`、`outline`、`slice`、`fetch` 等直接在进程内跑，配合 `ReadDirectoryChangesW` 失效的 LRU 缓存，热路径零子进程。
+4. **3 个 MCP 工具 + 批处理**：`run_batch` 支持并行 `cmds` 与 DAG `jobs`（`after`/`after_any`/`$OUT_<id>`），把多次 LLM 往返压成一次；输出预算 8,800 B，超限自动落盘，避免上下文被日志撑爆。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Windows 10/11）：
+  ```powershell
+  # 从 Releases 下载 fastsh-windows-x86_64.exe，校验 SHA256 后：
+  .\fastsh-windows-x86_64.exe install --dry-run
+  .\fastsh-windows-x86_64.exe install --with-rules
+  fastsh doctor
+  ```
+- **任何 Agent harness 都能抄的四件事**：
+  1. **常驻执行器**替代 per-call shell；
+  2. **批处理原语**（并行 + DAG 依赖）替代多次工具调用；
+  3. **输出预算 + 溢出落盘**，把长日志变成可索引的临时文件而不是上下文炸弹；
+  4. **孤儿管道超时关闭**，这是 Windows 上 Agent “莫名卡 30 秒”的根因。
+- **MCP 工具设计**：严格 3 个工具、零 `anyOf`/`oneOf`、`_meta.anthropic/alwaysLoad`——工具少而稳，比“一个动作一个工具”更适合 Agent。
+- **安全边界写法**：`--root` 明确声明是“内建文件系统 fence + cwd，不是 OS 沙箱”；`fetch` 区分 `LoopbackOnly` 与 `Strict` 并屏蔽 IMDS/RFC1918。这种“说清楚不防什么”的文档，比笼统宣称“安全”更可信。
+
+**已核实出处**
+- https://github.com/QwinkleTee/fastsh （核验日期 2026-12-12；MIT）
+- 探针与源码抽读：`AGENTS.md`、`src/shell/mod.rs`、`src/runner_win.rs`、`src/install.rs`、`BENCHMARKS.md`
+
+---
+
 ## 2026-12-11 · `vercel-labs/tui` — 同一个 TS 文件既跑 Node 又编译成原生，终端被当成画布
 
 **一句话震撼点**：把终端当渲染目标做成了正经 UI 框架——`runApp({view})` 每帧从状态整屏重绘，同一份 `app.ts` 既能 `node app.ts` 直接跑，也能被 `scriptc` 编译成 2.2 MB 原生可执行文件（启动约 2 ms，首帧比 Node 快 80×）；终端里能跑 raymarched shader、流体模拟和游戏，还内建 MCP server 让 Agent 直接 `snapshot`/`act` 操作正在运行的应用。

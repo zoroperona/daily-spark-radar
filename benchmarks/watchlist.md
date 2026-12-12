@@ -24,3 +24,24 @@
 **触发 PASS 的条件**：把权重（至少 Base 档 INT8）与一个最小复现脚本放进仓库，或补上训练/蒸馏代码，使“8.81 ms @ 4 线程”可在单机端到端复现。届时重测。
 
 **出处**：https://github.com/vovanphuc/HarmoChrono （核验日期 2026-12-11）；权重 https://huggingface.co/VoVanPhuc/HarmoChrono
+
+---
+
+## 2026-12-12 · `Justin-sky/experience-engine-skill` — 游戏设计宪法，边际有效（Track B，Δ +0.5）
+
+**候选是什么**：把 Tynan Sylvester《体验引擎》17 章蒸馏成 Agent Skill：14.7 KB `SKILL.md` + 10 份约 180 KB 的 playbook，含 5 条输出铁律（情绪锚定 / 显式取舍 / 语言自适应 / 情感黑盒 / 地图≠疆域）、6 条工作流（概念定位、机制优雅、叙事代理、平衡与 Yomi、留存伦理、制作试玩）与渐进披露路由表。213★ / 22 forks / MIT，`redFlags` 空。
+
+**为什么只进观望**
+- **Δ = +0.5**，落在 `+0.5 ~ +1.5` 区间：Treatment 确实比 Baseline 更彻底地做减法（把 6 套系统砍到“反弹 + 接球 + 连击”三个原子），每条裁决都写了价值/情绪/心流/隐藏成本/可证伪假设；但 Baseline 也已经独立给出 P0/P1/P2、kill criterion 与数值基线，两者交付都能打开即玩。
+- **强底座 + 开放式设计题接近饱和**：裸模型已具备“先减法、再给验证动作”的能力，Skill 只能把 9.5 推到 10.0。
+- **硬探针无倒退**：两组 HTML 语法正确、零外部资源；Treatment 多一个 `tuning-constants` 信号（4 vs 3），JS 字符略少（23,109 vs 25,003）。
+
+**已经核实为真的部分**
+- 仓库结构真实：`skills/experience-engine/SKILL.md` 14,694 B + 10 份 references，中文对照与安装脚本齐全；`SKILL.md` 的工作流与铁律可操作、不是空泛口号。
+- 盲评裁判在不知道标签的情况下准确识别出 Treatment 的“减法更彻底”，说明评分维度有效。
+
+**分项**：Track B 盲评 10.0 vs 9.5（完成度 3/3、痛点改善 3/2.5、信噪比 2/2、无副作用 2/2），`Δ = +0.5`。
+
+**触发 PASS 的条件**：换“用户明确要求别砍功能”的指令冲突题型，或多轮带冲突指令的迭代，测 Skill 能否压过模型的迎合倾向；届时重测。
+
+**出处**：https://github.com/Justin-sky/experience-engine-skill （核验日期 2026-12-12；MIT）；完整报告见 [reports/2026-12-12-experience-engine.md](reports/2026-12-12-experience-engine.md)
