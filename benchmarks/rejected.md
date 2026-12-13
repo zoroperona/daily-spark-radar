@@ -104,3 +104,33 @@ redFlags: [
 4. **星数高但 forks 极低**（1,434★/21 forks、715★/8 forks）：自然增长不会低到这个比例。
 
 **出处**（仅作证据留档，不建议访问）：https://github.com/egenbearo1986/patinel-shader 等 4 个仓库（核验日期 2026-12-12）；完整报告见 [reports/2026-12-12-blender-star-farm-2.md](reports/2026-12-12-blender-star-farm-2.md)
+
+---
+
+## 2026-12-13 · 游戏“修复工具”＋ Blender 插件刷星矩阵「第三簇」——5 个同批仓，含 `githubsoft.zip` 诱导下载
+
+**结论：整簇 REJECTED（空壳 PPT 仓 / 诱导下载 / 刷星），总分 1.0 / 10。**
+
+**发现过程**：本轮雷达一次性返回 5 个创建于 **2026-12-08** 的仓库，星数集中在 **83–112**、`forks` 为 0–2，描述结构高度同构：
+
+| 仓库 | 宣称 | 星数 | 源码文件 | 代码体积 |
+| :--- | :--- | ---: | ---: | ---: |
+| `BorderClimberCrane/pubg-stutter-fix` | PUBG 卡顿修复/着色器缓存清理 | 86 | 1 | 53 KB CSS/HTML/JS |
+| `yarnduckcove/deadlock-shader-cache-cleaner-save-manager` | Deadlock 着色器缓存面板 | 83 | 1 | 55 KB CSS/HTML/JS |
+| `ZettaWidowUncover/apex-legends-shader-cache-fix` | Apex 着色器缓存崩溃记录 | 83 | 1 | 54 KB CSS/HTML/JS |
+| `ciotamarno1971/sinewly-rig` | Blender 一键自动绑定 | 111 | **0** | **0** |
+| `wolsrisibde1985/framelark-render` | Blender 批量渲染队列 | 112 | **0** | **0** |
+
+**确定性探针证据**：
+- 两个 Blender 仓：`codeFileCount: 0`、`docFileCount: 16`、`codeFileRatio: 0`、`totalCodeBytes: 0`，触发 `no-source-code-files-possible-ppt-repo`、`very-low-code-ratio-possible-list-or-hype`、`tiny-codebase-under-1kb`；最近提交清一色 `Update README.md`。
+- 三个游戏修复仓：只有 1 个 CSS/HTML/JS 落地页；提交信息包含 **`Update githubsoft.zip (1.2 MB)`**——典型“以工具名义分发压缩包”模式，存在恶意软件风险，本仓库不下载、不执行。
+
+**裁定**：宣称的“卡顿修复 / 缓存清理 / 自动绑定 / 批量渲染”没有可核验的实现，属于 AGENTS.md 明令拒收的纯刷星/PPT 仓库/诱导下载。5 个仓库全部写入 `state/seen.json`，后续不再消耗评测配额。
+
+**避坑要点**：
+1. **同批建仓 + 星数窄区间 + 描述句式同构** → 先怀疑批量生产；
+2. **`codeFileCount = 0` 或只有 1 个 CSS/HTML 文件** → 直接判定空壳；
+3. **提交信息出现 `*.zip` / `*.exe` / `githubsoft`** → 供应链风险，绝不下载执行；
+4. **提交节律机械、信息清一色 `Update README.md`** → 活跃度假象。
+
+**出处**（仅作证据留档，不建议访问）：https://github.com/BorderClimberCrane/pubg-stutter-fix 等 5 个仓库（核验日期 2026-12-13）；完整报告见 [reports/2026-12-13-star-farm-3.md](reports/2026-12-13-star-farm-3.md)

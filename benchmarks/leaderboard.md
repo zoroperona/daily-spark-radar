@@ -2,10 +2,16 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：12 组（**7 PASS** / **2 WATCHLIST** / **3 REJECTED**）
+- **总计实测**：18 组（**11 PASS** / **3 WATCHLIST** / **4 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-13 | agents-coding | A | `anomalyco/baku` | **PASS** | 9.2 / 10 | 把 Blender 进程内嵌入 daemon，给 Agent 受限 JS + 回滚 + 数字视觉验收 | [报告](reports/2026-12-13-baku.md) |
+| 2026-12-13 | gamedev-3d | A | `dyfcalid/code-any-shape` | **PASS** | 9.1 / 10 | 一张图一次前向写出可编辑 GeoFunc 程序，改常量形状就变 | [报告](reports/2026-12-13-code-any-shape.md) |
+| 2026-12-13 | gamedev-3d | A | `dmitrykurash/vhs-productions` | **PASS** | 8.8 / 10 | 69 个模拟 VHS/CRT 机器本身的浏览器视频滤镜，一个 look 一行 URL | [报告](reports/2026-12-13-vhs-productions.md) |
+| 2026-12-13 | gamedev-3d | A | `Misakago/langcore-live2d-studio` | **PASS** | 8.5 / 10 | 一张设定图拆 47 层，WebGL2 零 SDK Live2D + 本地 ARKit 52 追踪 | [报告](reports/2026-12-13-langcore-live2d-studio.md) |
+| 2026-12-13 | hacks-tools | A | `hejingzhouai/geminidock` | WATCHLIST | 7.8 / 10 | 把 macOS Gemini.app 变成零弹窗 MCP 子代理，但平台/订阅硬依赖 | [报告](reports/2026-12-13-geminidock.md) |
+| 2026-12-13 | gamedev-3d | A | 游戏修复工具＋Blender 插件刷星矩阵「第三簇」（5 仓） | REJECTED | 1.0 / 10 | 零源码 PPT 仓 + `githubsoft.zip` 诱导下载 | [报告](reports/2026-12-13-star-farm-3.md) |
 | 2026-12-12 | gamedev-3d | A | `egeozin/open-scenes` | **PASS** | 9.1 / 10 | 一张照片变成可交互 60 fps WebGPU 世界，连灯光都能拖 | [报告](reports/2026-12-12-open-scenes.md) |
 | 2026-12-12 | gamedev-3d | A | `chingswy/unrender` | **PASS** | 8.8 / 10 | 不用 3D 重建网络，把照片逐层写成 Blender Python 代码 | [报告](reports/2026-12-12-unrender.md) |
 | 2026-12-12 | gamedev-3d | A | `Infatoshi/cs2.c` | **PASS** | 8.3 / 10 | 单人 clean-room 重写 CS2 引擎，Source 物理 + CUDA/OptiX 双后端 | [报告](reports/2026-12-12-cs2c.md) |

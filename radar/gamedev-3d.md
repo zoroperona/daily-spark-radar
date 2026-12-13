@@ -4,6 +4,131 @@
 
 ---
 
+## 2026-12-13 · `dyfcalid/code-any-shape` — 一张图，一次前向，直接写出可编辑的 3D 程序
+
+**一句话震撼点**：它的输出不是 mesh，而是**程序**。一个 4B 视觉语言模型读一张物体图，一次前向写出 GeoFunc Python；Blender 执行程序重建形状，改一行常量（齿轮齿数、展位格数、安装俯仰角）形状就跟着变——把 render-and-compare 从推理阶段搬进了训练阶段。
+
+**验真结论**（Track A，四维 **9.1 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：263 文件 / 171 源码 / 代码占比 **0.65** / 3.10 MB Python，`hasTests=true`，Apache-2.0，`redFlags` 为空；论文 arXiv 2612.11712，权重 `Dyfcalid/code-any-shape-4b`，数据 `Dyfcalid/CAS-600K`。
+- 源码抽读 `code_any_shape/model.py`：极短系统提示词（“只输出代码”）、EXIF 校正、丢 alpha、`MAX_NEW_TOKENS=12288`，并实现 loop stop——检测末尾 ≤128 token 的周期重复，连续 4 次即提前停止，避免退化循环烧满 token。
+- `code_any_shape/execute.py`：模型输出先 `extract_code`（容忍代码围栏/散文），再交 `geofunc.run`；Blender 5.0.1、单线程、sandbox、运行前 reset、随机种子由 item key 固定；批量按 item 隔离到独立 Blender 进程（8 workers、600 s / 32 GB 上限）。
+- `geofunc/docs/spec.md`：GeoFunc 1.0 正式规范，用 RFC 2119 定义程序形式、执行契约、坐标单位、惰性值、布尔/孔洞/装配、确定性与 conformance suite；明确固定 Blender 5.0.1 的几何语义。
+- `code_any_shape/bench.py`：CAS-Bench 全链路 generate → execute → score，指标含 `exec`、`success`、`chamfer`、`f-score@0.02`、`iou`，按 domain 汇总、可多 seed 复现。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.9/3、可蒸馏 1.9/2、信噪比与活跃度 1.5/2。
+- 扣分点：仓内只有 1 次 `Initial release` 提交；端到端推理需 ≥16 GB NVIDIA GPU + Blender 5.0.1，本轮未跑 4B 模型。
+
+**核心原理拆解**
+1. **程序即 3D 表示**：mesh 是一次性结果，程序是可编辑的参数化描述；模型学的是“如何用几何词构建”，而不是“如何回归顶点”。
+2. **语言—运行时—模型三层同源**：GeoFunc 规范固定语义，`docs/api.md` 从 registry 生成 prompt-sized 词表，模型只在这套受控词表里输出；执行器负责把惰性值 realize 成 GLB。
+3. **把迭代成本前移**：传统 image-to-3D 在推理时反复渲染比对；它把 render-and-compare 变成训练信号，推理只做一次前向。
+4. **确定性优先**：固定 Blender 版本、固定种子、每程序 reset，保证同一程序每次生成同一 mesh；这是能拿来做 benchmark 的前提。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Linux + Python 3.11+ + 16 GB NVIDIA GPU）：
+  ```bash
+  git clone https://github.com/dyfcalid/code-any-shape.git && cd code-any-shape
+  pip install -e .
+  export GEOFUNC_BLENDER=/path/to/blender-5.0.1-linux-x64/blender
+  geofunc doctor
+  cas generate examples/images/skateboard.png
+  ```
+  只跑程序不跑模型：`cas run outputs/skateboard.py`。
+- **可直接搬的“结构化生成”范式**：
+  1. 为目标产物定义一门**小而完整的 DSL**（有规范、有 conformance、有固定运行时）；
+  2. 从同一 registry 生成**prompt-sized API 文档**，让模型只看到它需要的词；
+  3. 输出后先做**语法/语义提取**，再在沙箱里执行；
+  4. 用**确定性种子 + 固定运行时**保证可复现；
+  5. 评测同时看执行成功率与几何指标（chamfer / f-score / IoU），而不是单一感知分。
+- **可迁移的工程技巧**：`is_looping()` 的周期重复检测（末尾 unit 重复 ≥4 次且跨度 ≥1536 token）可直接用于任何长代码生成，防止模型陷入重复循环。
+- **3D 资产管线借鉴**：把“生成 mesh”换成“生成可编辑程序”，天然获得参数化变体、LOD/尺寸调整与可审计的构建过程。
+
+**已核实出处**
+- https://github.com/dyfcalid/code-any-shape （核验日期 2026-12-13；Apache-2.0）
+- 论文：https://arxiv.org/abs/2612.11712；模型：https://huggingface.co/Dyfcalid/code-any-shape-4b
+- 探针与源码抽读：`code_any_shape/model.py`、`code_any_shape/execute.py`、`code_any_shape/bench.py`、`geofunc/docs/spec.md`
+
+---
+
+## 2026-12-13 · `dmitrykurash/vhs-productions` — 69 个模拟“机器本身”的浏览器视频滤镜
+
+**一句话震撼点**：它不是给画面叠一层噪点，而是**把 VHS 卡带、显像管、镜头、磁带机当成物理系统来建模**：NTSC 信号按每行 760 采样、4× 彩色副载波存储，翻录代数、磁头磨损、场同步丢失、行振荡器未锁定都是真实参数；69 个 look 全部在浏览器本地跑，一个 look 就是一行可分享的 URL。
+
+**验真结论**（Track A，四维 **8.8 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：733 文件 / 102 源码 / 代码占比 0.14 / 1.94 MB TS/JS，MIT，`redFlags` 为空；在线 Demo `https://www.vhs.productions` 返回 HTTP 200，页面 title/描述与仓库一致。
+- 源码抽读 `engine/machina/gl/dub-deck.ts`（20.7 KB）：文件头明确这是“画面录到 VHS 卡带、经第二台 deck 翻录 N 次”的模型；NTSC、SP；信号按 480 可见行、两场交织、760 samples/line、4×FSC（14.318 MHz）存储；`gens` 表示翻录代数，`wear` 控制磁头磨损/dropout，`sharp` 是 deck 锐度电路。
+- `engine/crt/gl/shaders.ts`（36.8 KB / 753 行）：完整信号链 uniform——水平拖影、色度红早蓝晚、逐行抖动、撕裂带、场同步丢失、行钩、雪花、重影、慢摆、行滑移、消磁、磁带磨损、tracking 带、开机 raster 展开、有序抖动。
+- `docs/filters.json`：69 个滤镜的结构化目录（49 个 WebGL2 shader + 20 个 React/SVG/CSS），每个 filter 的 id、分组、参数范围都可机读；一个 look 用 `#A13?track=0.6` 一行 URL 表达。
+- 工程体量：`app/tools/smoke.mjs` 333 KB、`app/src/engine/effects.ts` 94 KB、`engine/machina/gl/scan-shaders.ts` 38 KB、`dub.ts` 12.7 KB；`AGENTS.md`/`CLAUDE.md` 给出本地运行与导出方式。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.3/2。
+- 扣分点：只有 2 次提交、`hasTests: false`；源码占比低是因为 `public/reel/clips/` 有约 90 MB 演示素材。
+
+**核心原理拆解**
+1. **建模机器，而不是叠加滤镜**：VHS 的色度延迟、tracking 带、head switching noise 都来自信号/磁头/伺服的真实关系；参数变化因此有“同一台机器不同状态”的连贯感，而不是随机噪点。
+2. **按行存信号**：760 samples/line、YIQ 分离、两场交织，让“行抖动/撕裂/场滚动”可以在正确的粒度上发生；这是它看起来像磁带而不是像 post-effect 的根本原因。
+3. **两级滤镜体系**：49 个 WebGL2 shader pass 负责信号/镜头/显像管，20 个 React/SVG/CSS 负责图形化/仪器化效果；两类可自由堆叠。
+4. **URL 即状态**：整个滤镜栈与参数编码进地址，天然可分享、可版本化、可交给 Agent 复现。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 22+）：
+  ```bash
+  git clone https://github.com/dmitrykurash/vhs-productions.git && cd vhs-productions
+  npm install
+  npm start        # http://127.0.0.1:5174
+  ```
+- **可直接搬的创意工具架构**：
+  1. **先写“机器模型”，再写 shader**：把物理量（采样率、磁头磨损、场同步）映射成 uniform，而不是先想视觉再凑参数；
+  2. **两级滤镜注册表**：shader filter 与 DOM/SVG filter 分开注册，统一 id/参数 schema，便于 UI 自动生成与 URL 序列化；
+  3. **URL 编码完整 look**：`#<id>+<id>?<id>.<setting>=<value>`，让作品可分享、可回归测试；
+  4. **浏览器本地处理**：文件不上传，既省服务器也天然隐私友好。
+- **色彩/信号细节**：4×FSC 采样与 YIQ 分离是模拟复合视频伪影的关键；如果只做 RGB 模糊，永远做不出“红早蓝晚”的色度爬行。
+
+**已核实出处**
+- https://github.com/dmitrykurash/vhs-productions （核验日期 2026-12-13；MIT）
+- 在线 Demo：https://www.vhs.productions
+- 探针与源码抽读：`engine/machina/gl/dub-deck.ts`、`engine/crt/gl/shaders.ts`、`docs/filters.json`、`app/tools/smoke.mjs`
+
+---
+
+## 2026-12-13 · `Misakago/langcore-live2d-studio` — 一张设定图拆 47 层，浏览器里零 SDK 跑 Live2D + 本地 ARKit 52 追踪
+
+**一句话震撼点**：它把一张角色设定图拆成 **47 个图层**，用纯 WebGL2（无 Live2D SDK）重建可转头、眨眼、微笑的 Live2D 角色：硬件模板缓冲做眼白/口腔/颈部遮蔽，4×4 Bézier FFD 做表情形变，多条耦合摆链做头发/裙摆/猫耳物理，MediaPipe 在本地做 ARKit 52 blendshape 追踪。
+
+**验真结论**（Track A，四维 **8.5 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：1,787 文件 / 207 源码 / 代码占比 0.12 / 2.74 MB 源码，`hasTests=true`，AGPL-3.0，`redFlags` 为空；1,483 个文档/素材文件主要是角色分层 PNG 与 pack 元数据。
+- 源码抽读 `src/engine/webglRenderer.ts`（180 KB / 4,356 行）：真实 WebGL2 渲染器，`gl.STENCIL_TEST` + `stencilFunc/OP` 多段 pass；`u_mode` 区分 normal / wireframe / stencil-mask / cast-shadow / clip mask；`PartRole` 按 BODY_INNER、SKIRT_PLEATED、WHALE_TAIL、CAT_EAR、HEAD_FIN 等部件语义组织。
+- `src/engine/faceTracker.ts`（18.6 KB / 565 行）：MediaPipe FaceLandmarker 本地 WASM（`./mediapipe/face_landmarker.task`，无 CDN），映射到 ARKit 52 blendshape，逐通道 One-Euro Filter，隐私模式只画 landmark 线框。
+- `src/engine/bezierWarp.ts` + `physics.ts`：4×4 三次 Bézier 曲面 FFD、1D Bézier 路径形变、零 GC 的 `evalCubicWarpDeltaInto`；`Live2DPhysicsEngine` 用多条 `MultiPendulumChain` 驱动前发/侧发/后发/呆毛/猫耳/眼部果冻/睫毛/裙摆/丝带，每条链独立 length/reaction/damping/stiffness/scale。
+- 测试与 Skill：`tests/` 下 20+ 个 `node --test` 用例（`faceTrackerMirror` 22 KB、`agentDriver` 19 KB、`holoCard`、`gripBinding` 等）；`SKILL.md` 是六阶段生产流程（分层生成 → 零 SDK rig → 本地 ARKit → Studio UI → Playwright 视觉 QA → Cloudflare 部署）。
+- 分项：震撼度与原创性 2.6/3、源码真实性 2.8/3、可蒸馏 1.8/2、信噪比与活跃度 1.3/2。
+- 扣分点：仓库同时承担角色商店/定制接单入口，营销链路较重；端到端需要 WebGL2 浏览器与摄像头，本轮未跑完整 Studio。
+
+**核心原理拆解**
+1. **模板缓冲做分层遮蔽**：眼白 pass 写入 stencil，虹膜/高光只在 stencil==1 的区域绘制；口腔、颈部阴影同理。这样图层不需要在 PNG 里预切“洞”，换表情时也不会露出底色。
+2. **Bézier FFD 做表情形变**：4×4 控制点网格 + 1D 路径形变，让眉毛/睫毛/嘴唇可以沿曲线弯曲，而不是整体缩放；零 GC 版本避免每帧分配。
+3. **耦合摆动物理**：每条发链/裙摆链是 `MultiPendulumChain`，有独立阻尼与刚度；头部运动通过 FK 传递到 neck/head，避免大角度时头颈分离。
+4. **本地追踪 + 隐私模式**：MediaPipe WASM 完全本地跑，原始 RGB 视频可隐藏，只显示 landmark 线框；One-Euro 在静止时抑抖、快速运动时低延迟。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 20+）：
+  ```bash
+  git clone https://github.com/Misakago/langcore-live2d-studio.git && cd langcore-live2d-studio
+  npm install
+  npm run dev
+  npm test          # node --test tests/*.test.mjs
+  ```
+- **可直接搬的“零 SDK 2D 角色”配方**：
+  1. **图层 + stencil 遮蔽**：把需要“挖洞”的部件（眼白、口腔、颈部）做成 mask pass，子部件只在 mask 内绘制；
+  2. **4×4 Bézier FFD**：用 16 个控制点偏移驱动表情，比骨骼更适合 2D 面部；
+  3. **多链摆动物理**：头发/裙摆/饰品各一条链，参数独立调，不要共用一套弹簧；
+  4. **本地 ARKit 映射**：MediaPipe landmark → ARKit 52 blendshape → One-Euro → 参数，是一条可复用的 Web 面捕管线。
+- **工程借鉴**：`npm run check:packs` 做角色包解耦校验，`SKILL.md` 把“检查实际 alpha、拒绝脸洞/重复脸/硬接缝”写成硬门禁——视觉资产管线也应该有这种可执行验收，而不是只看截图。
+
+**已核实出处**
+- https://github.com/Misakago/langcore-live2d-studio （核验日期 2026-12-13；AGPL-3.0，角色素材 CC BY-NC-ND 4.0）
+- 探针与源码抽读：`src/engine/webglRenderer.ts`、`src/engine/faceTracker.ts`、`src/engine/bezierWarp.ts`、`src/engine/physics.ts`、`.agents/skills/nb3-live2d-studio/SKILL.md`
+
+---
+
 ## 2026-12-12 · `egeozin/open-scenes` — 一张照片变成可交互的 60 fps WebGPU 世界，连灯光都能拖
 
 **一句话震撼点**：它不是把照片贴到几个 3D 盒子上，而是**保留原图像素、在背后建一个度量正确的 3D 世界**——把每盏灯拆成线性 HDR 图层（全部 100% 时逐像素加回原图）、烘 4K normal/roughness/depth G-buffer，再在浏览器里实时叠加可移动的 2-bounce 光线、458 株 Cosserat 植物、70 万被 GPU 剔除的雪花、meshlet 流式几何与 60 Hz Navier-Stokes 烟流。

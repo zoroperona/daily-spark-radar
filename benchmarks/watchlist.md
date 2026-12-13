@@ -45,3 +45,25 @@
 **触发 PASS 的条件**：换“用户明确要求别砍功能”的指令冲突题型，或多轮带冲突指令的迭代，测 Skill 能否压过模型的迎合倾向；届时重测。
 
 **出处**：https://github.com/Justin-sky/experience-engine-skill （核验日期 2026-12-12；MIT）；完整报告见 [reports/2026-12-12-experience-engine.md](reports/2026-12-12-experience-engine.md)
+
+---
+
+## 2026-12-13 · `hejingzhouai/geminidock` — 把 macOS Gemini.app 变成零弹窗 MCP 子代理（Track A，7.8 / 10）
+
+**候选是什么**：通过 macOS 原生 `AXUIElement` API 驱动本机 `/Applications/Gemini.app` 的任务模式，在后台投递任务、等待 `result.md` 完成，并暴露 `dispatch` / `followup` / `status` 三个 MCP 工具；自带会话池、`dispatch.lock` 两级优先级队列、PID 租约、App 健康检查与自动重启。
+
+**为什么只进观望**
+- **平台与订阅硬依赖**：仅 Apple Silicon + macOS 15+ + 已登录且开通 Task 模式的 Gemini.app；本机无法端到端复现“零弹窗、不抢前台”的实际体验。
+- **政策风险**：把消费级订阅额度当 API 用；虽然 README 明确不劫持网络、不提取 Cookie/Token，并提醒不要多开绕过限流，但 Google 客户端改版或风控变化会直接影响可用性。
+- **工程早期**：建仓仅 1 天、29 个文件；`test_gemini_app_run.py` 有 167 KB，但探针未把它识别为标准 tests 目录。
+
+**已经核实为真的部分**
+- `gemini-app-run`（3,292 行、零第三方 Python 依赖）：真实的本地任务调度器，`dispatch.lock` + 两级优先级 + FCFS、`conv_pool.json` 会话池、`.gemini-task/<id>/brief.md` → `result.md`（末行 `DONE`）交接协议，以及超时/提前停止/续跑上限状态机。
+- `ax_helper.swift`（3,285 行 / 136 KB）：使用 `AXUIElementCopyAttributeValue`、`AXUIElementPerformAction(kAXPressAction)` 定位侧边栏会话、输入框与 stop button；按账号别名隔离连接目录书签。
+- 注释带实测依据（如“0.5–0.8 s 出现 stop_button 且输入框清空”），不是纯 LLM 生成的样板。
+
+**分项**：震撼度 2.3/3、源码真实性 2.7/3、可蒸馏 1.5/2、信噪比与活跃度 1.3/2 = **7.8**
+
+**触发 PASS 的条件**：出现可复现的端到端演示（Apple Silicon CI 跑 `dispatch → result.md`），或抽象出与具体 App 解耦的 AX 任务执行框架，或 Google 官方开放桌面端任务 API。
+
+**出处**：https://github.com/hejingzhouai/geminidock （核验日期 2026-12-13；MIT）；完整报告见 [reports/2026-12-13-geminidock.md](reports/2026-12-13-geminidock.md)

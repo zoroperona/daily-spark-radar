@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-12T12:00:00+08:00",
-  "lastUpdatedAt": "2026-12-12T12:00:00+08:00",
+  "lastCheckedAt": "2026-12-13T09:15:00+08:00",
+  "lastUpdatedAt": "2026-12-13T09:15:00+08:00",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -22,7 +22,17 @@
     "egenbearo1986/patinel-shader",
     "liebridunin1973/meshmuse",
     "onuncapca1973/patchmind-free-api-for-blender",
-    "skalolfira1981/unfoldry-uv"
+    "skalolfira1981/unfoldry-uv",
+    "anomalyco/baku",
+    "dyfcalid/code-any-shape",
+    "dmitrykurash/vhs-productions",
+    "Misakago/langcore-live2d-studio",
+    "hejingzhouai/geminidock",
+    "BorderClimberCrane/pubg-stutter-fix",
+    "yarnduckcove/deadlock-shader-cache-cleaner-save-manager",
+    "ZettaWidowUncover/apex-legends-shader-cache-fix",
+    "ciotamarno1971/sinewly-rig",
+    "wolsrisibde1985/framelark-render"
   ],
   "seenTweetIds": [],
   "seenUrls": [
@@ -39,7 +49,17 @@
     "https://github.com/egenbearo1986/patinel-shader",
     "https://github.com/liebridunin1973/meshmuse",
     "https://github.com/onuncapca1973/patchmind-free-api-for-blender",
-    "https://github.com/skalolfira1981/unfoldry-uv"
+    "https://github.com/skalolfira1981/unfoldry-uv",
+    "https://github.com/anomalyco/baku",
+    "https://github.com/dyfcalid/code-any-shape",
+    "https://github.com/dmitrykurash/vhs-productions",
+    "https://github.com/Misakago/langcore-live2d-studio",
+    "https://github.com/hejingzhouai/geminidock",
+    "https://github.com/BorderClimberCrane/pubg-stutter-fix",
+    "https://github.com/yarnduckcove/deadlock-shader-cache-cleaner-save-manager",
+    "https://github.com/ZettaWidowUncover/apex-legends-shader-cache-fix",
+    "https://github.com/ciotamarno1971/sinewly-rig",
+    "https://github.com/wolsrisibde1985/framelark-render"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -53,7 +73,13 @@
     "cs2c",
     "fastsh",
     "experience-engine",
-    "blender-star-farm-2"
+    "blender-star-farm-2",
+    "baku",
+    "code-any-shape",
+    "vhs-productions",
+    "langcore-live2d-studio",
+    "geminidock",
+    "star-farm-3"
   ],
   "entries": [
     {
@@ -190,6 +216,73 @@
         "liebridunin1973/meshmuse",
         "onuncapca1973/patchmind-free-api-for-blender",
         "skalolfira1981/unfoldry-uv"
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "anomalyco/baku",
+      "verdict": "PASS",
+      "score": 9.2,
+      "slug": "baku",
+      "report": "benchmarks/reports/2026-12-13-baku.md"
+    },
+    {
+      "date": "2026-12-13",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "dyfcalid/code-any-shape",
+      "verdict": "PASS",
+      "score": 9.1,
+      "slug": "code-any-shape",
+      "report": "benchmarks/reports/2026-12-13-code-any-shape.md"
+    },
+    {
+      "date": "2026-12-13",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "dmitrykurash/vhs-productions",
+      "verdict": "PASS",
+      "score": 8.8,
+      "slug": "vhs-productions",
+      "report": "benchmarks/reports/2026-12-13-vhs-productions.md"
+    },
+    {
+      "date": "2026-12-13",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Misakago/langcore-live2d-studio",
+      "verdict": "PASS",
+      "score": 8.5,
+      "slug": "langcore-live2d-studio",
+      "report": "benchmarks/reports/2026-12-13-langcore-live2d-studio.md"
+    },
+    {
+      "date": "2026-12-13",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "hejingzhouai/geminidock",
+      "verdict": "WATCHLIST",
+      "score": 7.8,
+      "slug": "geminidock",
+      "report": "benchmarks/reports/2026-12-13-geminidock.md"
+    },
+    {
+      "date": "2026-12-13",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "game-fix-star-farm-cluster-3",
+      "verdict": "REJECTED",
+      "score": 1.0,
+      "slug": "star-farm-3",
+      "report": "benchmarks/reports/2026-12-13-star-farm-3.md",
+      "repos": [
+        "BorderClimberCrane/pubg-stutter-fix",
+        "yarnduckcove/deadlock-shader-cache-cleaner-save-manager",
+        "ZettaWidowUncover/apex-legends-shader-cache-fix",
+        "ciotamarno1971/sinewly-rig",
+        "wolsrisibde1985/framelark-render"
       ]
     }
   ]
