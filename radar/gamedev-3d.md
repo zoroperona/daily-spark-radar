@@ -4,6 +4,94 @@
 
 ---
 
+## 2026-12-14 · `Leonxlnx/watershed` — 40 秒 4K60 航拍片，没有一个像素来自贴图或生成模型
+
+**一句话震撼点**：八镜头、40 秒、原生 4K 60 fps 的航拍短片，全部由 Python + ModernGL + GLSL 在集显笔记本上渲染；地形、河道、海浪、植被、鸟群与天空都是程序化的，连湖面反射都复用同一套相机数学。它不是“AI 生成视频”，而是一个**可重渲、可审计、可逐帧验证**的程序化世界。
+
+**验真结论**（Track A，四维 **9.0 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：447 文件 / 348 源码 / 代码占比 **0.78** / **1.41 MB**（Python 849 KB + GLSL 559 KB），`hasTests=true`，`requirements.txt`，`redFlags` 仅 `no-license`。
+- 源码抽读 `src/world.py`（23,345 B）：文件头 `Terrain synthesis and offscreen OpenGL renderer. No image or mesh assets.`；四套场景配置使用真实尺度（`alps 12288×98304`、`winter 768×6144`、`dusk 12288×98304`），自写 GLSL `#include` 递归展开，固定随机种子 `413121`。
+- `src/grove.py`（23,595 B）：种子化散布 + 树种筛选 + 每镜头固定 LOD + 阳光 atlas；`lattice()` 网格抖动布点、`noise()` 256×256 LUT 双线性采样、`grade()` 用坡度控制概率，保证同一片森林在不同镜头里长在同一位置。
+- `src/shots.py`（3,315 B）：相机以米为单位、Z 轴向上；`Camera.system()` 输出 eye/right/up/dir/lens，`mirror=True` 直接生成湖面反射相机；`lift_clock` 用 `CubicSpline` 单独控制升降节奏，注释写明鸟群穿画与太阳越顶的帧号。
+- `build.py`（4,625 B）：`takes.json` 驱动八镜头串行渲染；`check_takes()` 校验时间线连续，并对 `takes/<name>/src` 下所有 `.py` 与 shader 计算 SHA-256，与计划里的 `revision` 比对，快照被改就拒绝构建。
+- `src/verify.py`（6,261 B）：用 `ffprobe` 审计成片——严格 60 fps、3840×2160、H.264 High/level 52、`yuv420p`、Rec.709 三项标签、`color_range=tv`、正好 2400 帧、`pts` 连续、所有剪辑点落在关键帧、AAC 48 kHz 双声道且时长误差 < 1 ms。
+- 分项：震撼度与原创性 2.9/3、源码真实性 2.8/3、可蒸馏 1.8/2、信噪比与活跃度 1.5/2。
+- 扣分点：无 License；仅 1 次提交；完整重渲需数小时与数十 GB 工作空间，本轮未端到端重跑。
+
+**核心原理拆解**
+1. **场 + 侵蚀 + 着色器变形**：地形不是一张高度图，而是多层场叠加（大脊、排水、碎石沉积、细碎裂），暴露岩面再由 shader 做三维变形；所以镜头贴近山体时仍有体积感。
+2. **同一世界，多镜头复用**：八镜头共享同一套地形、河道、植被种子与相机数学；湖面反射只是把同一相机镜像一次，不是单独做一套假反射。
+3. **生产快照即代码版本**：`takes/` 保存成片时的精确源码，`takes.json` 记录每个快照的 SHA-256；任何改动都会让 `build.py check` 失败，保证“成片对应哪一版代码”可追溯。
+4. **验收写成程序**：`verify.py` 把分辨率、帧率、色彩标签、关键帧、音频时长全部变成断言；不是“人眼看没问题”，而是“机器说交付合格”。
+
+**为我所用（Actionable Distillation）**
+- **可直接搬的确定性图形管线**：
+  1. **种子化世界**：所有随机散布都用固定 seed + 位置哈希，保证跨镜头、跨重渲一致；
+  2. **生产快照 + 哈希**：把成片对应的源码目录整体快照，构建前校验 SHA-256；
+  3. **交付断言**：用 `ffprobe` 检查帧率、分辨率、色彩标签、关键帧与音频时长，失败即拒绝交付；
+  4. **相机即数据**：相机路径写成可序列化的位置/朝向/焦距，反射相机由同一函数镜像生成。
+- **最小试用**（Python 3.13 + OpenGL 4.5 + FFmpeg）：
+  ```bash
+  git clone https://github.com/Leonxlnx/watershed.git && cd watershed
+  python3.13 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+  .venv/bin/python build.py check
+  .venv/bin/python build.py stills --shots 0 1 4 7
+  ```
+  先看 `proof/` 里的静帧，再决定是否跑 `build.py pilot` 低分辨率成片。
+- **程序化地形借鉴**：`world.py` 的 `Field` 采样 + `grove.py` 的坡度/海拔/河道筛选，可直接用于任何“大地图植被散布”或“程序化景观”项目。
+
+**已核实出处**
+- https://github.com/Leonxlnx/watershed （核验日期 2026-12-14；无 License）
+- 成片：Release `v1.0.0` 的 4K（987 MB）与 Full HD（202 MB）
+- 源码：`src/world.py`、`src/grove.py`、`src/shots.py`、`build.py`、`src/verify.py`
+- 完整报告：[benchmarks/reports/2026-12-14-watershed.md](../benchmarks/reports/2026-12-14-watershed.md)
+
+---
+
+## 2026-12-14 · `w1379/Edinburgh-Through-the-Lens` — 用 OSM + LiDAR 在 Blender 里重建可继续行走的爱丁堡老城
+
+**一句话震撼点**：它不是“生成一张像爱丁堡的图”，而是先用 OpenStreetMap 街道与 Scottish Public Sector LiDAR 高程搭出真实街区骨架，再程序化砌出砂岩立面、石阶、屋顶、雨后积水与煤烟雨痕；14 张街景、14 段运镜与两个 360° 全景共用同一套几何，打开工程可以从 Waverley Bridge 继续往前走。
+
+**验真结论**（Track A，四维 **8.8 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：308 文件 / 254 源码 / 代码占比 **0.82** / **2.23 MB**（Python 2.21 MB），`hasTests=true`，`requirements.txt`，`AGENTS.md`，`redFlags` 仅 `no-license`。
+- 源码抽读 `src/stone.py`（7,653 B）：`Coursed ashlar and snecked masonry, shaped voussoirs, battered block corners.`；`battered()` 为每块石头生成独立闭合壳——外轮廓按 `bevel` 随机内缩、正面深度微扰、背面按墙厚拉出体积，每个面单独赋 `tone` / `age` / UV，近景能看到真实石缝与风化差异。
+- `src/weather.py`（5,960 B）：文件头写明 `All channels are generated from openings and geometry. There are no photographic inputs in this module.`；红通道煤烟、绿通道潮湿窗台、蓝通道金属氧化；`runoff()` 从开口/窗台/落水管/基础高度生成水源，再做带阻尼的重力下渗与多尺度噪声；八个街区各有自己的 atlas 范围与像素密度。
+- `src/choreography.py`（4,552 B）：14 台相机、车轴/路缘接触、旗帜与行人全部烘焙进 Blender 时间线，成片不依赖外部 Python 回调；相机四元数关键帧处理符号翻转，`F–J` 镜头保留已有 gate/handles，只对新增段落 padding。
+- `tools/build.py`（3,702 B）：30 多个街区部件先串行生成共享地图/坡度缓存与桥梁网格，再并行构建其余街区；每个街区构建后强制检查 `cache/<zone>.bin` 与 `cache/<zone>-weather.png`，缺一个就退出。
+- `docs/prompt.md`：公开完整创作提示词——从 Waverley Bridge 真实机位出发，自行研究 Google Maps / Earth / Street View 与摄影作品，扩展成可探索街区，强调砂岩、风化、锈迹、煤烟、雨痕、湿地反射与阴天空气感。
+- 分项：震撼度与原创性 2.7/3、源码真实性 2.8/3、可蒸馏 1.7/2、信噪比与活跃度 1.6/2。
+- 扣分点：无 License；构建依赖 Blender 5.2 LTS + Python 3.12，README 示例为 Windows PowerShell；成片使用 NVIDIA DLSS 5，本轮未本地重跑完整构建。
+
+**核心原理拆解**
+1. **真实数据先行**：OSM 提供街道拓扑，LiDAR 提供高程；先有可信的街区骨架，再谈材质与氛围，避免“泛英伦风”假景。
+2. **程序化砌石**：每块石头是独立几何壳，尺寸、倒角、正面深度、色调与老化度都按种子变化；石缝来自几何间隙而不是贴图线条。
+3. **风化由几何驱动**：雨水从开口、窗台、落水管与基础出发，按重力下渗形成煤烟/潮湿/锈蚀三通道；没有照片输入，所以换一栋楼也能重新烘出合理的雨痕。
+4. **一套几何，多种产物**：静帧、运镜、全景都从同一份街区数据生成；改一处街道，所有机位同步更新。
+
+**为我所用（Actionable Distillation）**
+- **可直接搬的“数据驱动城市”四步**：
+  1. **GIS 骨架**：OSM 街道 + DEM/LiDAR 高程 → 街区边界、坡度、建筑基底；
+  2. **程序化构件**：砌石、窗洞、屋顶、台阶各写一个生成器，尺寸/倒角/色调用种子控制；
+  3. **几何驱动材质**：从开口与落水管生成 runoff map，再做重力下渗，而不是手绘脏迹；
+  4. **同一几何多输出**：静帧相机与运镜相机共享场景，构建脚本校验缓存与 atlas 完整性。
+- **最小试用**（Blender 5.2 LTS + Python 3.12）：
+  ```bash
+  git clone https://github.com/w1379/Edinburgh-Through-the-Lens.git && cd Edinburgh-Through-the-Lens
+  python -m pip install -r requirements.txt
+  python tools/assets.py fetch
+  python tools/build.py prepare
+  python tools/build.py preview --view 01
+  ```
+- **可迁移的细节**：`weather.py` 的“开口/窗台/落水管 → 水源 → 重力下渗 → 多尺度噪声”流程，可直接用于任何建筑立面的程序化污渍；`stone.py` 的独立石块壳适合做近景可破坏/可替换的立面。
+
+**已核实出处**
+- https://github.com/w1379/Edinburgh-Through-the-Lens （核验日期 2026-12-14；无 License）
+- 在线作品：https://w1379.com/works/edinburgh/
+- 源码：`src/stone.py`、`src/weather.py`、`src/choreography.py`、`tools/build.py`、`docs/prompt.md`
+- 完整报告：[benchmarks/reports/2026-12-14-edinburgh.md](../benchmarks/reports/2026-12-14-edinburgh.md)
+
+---
+
 ## 2026-12-13 · `dyfcalid/code-any-shape` — 一张图，一次前向，直接写出可编辑的 3D 程序
 
 **一句话震撼点**：它的输出不是 mesh，而是**程序**。一个 4B 视觉语言模型读一张物体图，一次前向写出 GeoFunc Python；Blender 执行程序重建形状，改一行常量（齿轮齿数、展位格数、安装俯仰角）形状就跟着变——把 render-and-compare 从推理阶段搬进了训练阶段。

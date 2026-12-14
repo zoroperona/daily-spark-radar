@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-13T09:15:00+08:00",
-  "lastUpdatedAt": "2026-12-13T09:15:00+08:00",
+  "lastCheckedAt": "2026-12-14T09:20:00+08:00",
+  "lastUpdatedAt": "2026-12-14T09:20:00+08:00",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -32,7 +32,19 @@
     "yarnduckcove/deadlock-shader-cache-cleaner-save-manager",
     "ZettaWidowUncover/apex-legends-shader-cache-fix",
     "ciotamarno1971/sinewly-rig",
-    "wolsrisibde1985/framelark-render"
+    "wolsrisibde1985/framelark-render",
+    "Exploit-Garbage/Plumb",
+    "Leonxlnx/watershed",
+    "w1379/Edinburgh-Through-the-Lens",
+    "Jonnyhlkw/muse-xkit",
+    "maobao-ai/banana3-25d-parallax",
+    "siu89362-rgb/nintendo-game-emulator",
+    "hoangannecon7-byte/reshade-6-pro",
+    "martincmcramses16-alt/genshin-stella-mod-resources",
+    "ewangeorgina2023-byte/eden-switch-emulator",
+    "ciotamarno1971/kelvara-light",
+    "ciotamarno1971/plinthwise-print",
+    "teakcode5699/reshade-post-processing"
   ],
   "seenTweetIds": [],
   "seenUrls": [
@@ -59,7 +71,19 @@
     "https://github.com/yarnduckcove/deadlock-shader-cache-cleaner-save-manager",
     "https://github.com/ZettaWidowUncover/apex-legends-shader-cache-fix",
     "https://github.com/ciotamarno1971/sinewly-rig",
-    "https://github.com/wolsrisibde1985/framelark-render"
+    "https://github.com/wolsrisibde1985/framelark-render",
+    "https://github.com/Exploit-Garbage/Plumb",
+    "https://github.com/Leonxlnx/watershed",
+    "https://github.com/w1379/Edinburgh-Through-the-Lens",
+    "https://github.com/Jonnyhlkw/muse-xkit",
+    "https://github.com/maobao-ai/banana3-25d-parallax",
+    "https://github.com/siu89362-rgb/nintendo-game-emulator",
+    "https://github.com/hoangannecon7-byte/reshade-6-pro",
+    "https://github.com/martincmcramses16-alt/genshin-stella-mod-resources",
+    "https://github.com/ewangeorgina2023-byte/eden-switch-emulator",
+    "https://github.com/ciotamarno1971/kelvara-light",
+    "https://github.com/ciotamarno1971/plinthwise-print",
+    "https://github.com/teakcode5699/reshade-post-processing"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -79,7 +103,13 @@
     "vhs-productions",
     "langcore-live2d-studio",
     "geminidock",
-    "star-farm-3"
+    "star-farm-3",
+    "plumb",
+    "watershed",
+    "edinburgh",
+    "muse-xkit",
+    "banana3-25d-parallax",
+    "star-farm-4"
   ],
   "entries": [
     {
@@ -274,7 +304,7 @@
       "trackType": "A",
       "repo": "game-fix-star-farm-cluster-3",
       "verdict": "REJECTED",
-      "score": 1.0,
+      "score": 1,
       "slug": "star-farm-3",
       "report": "benchmarks/reports/2026-12-13-star-farm-3.md",
       "repos": [
@@ -283,6 +313,75 @@
         "ZettaWidowUncover/apex-legends-shader-cache-fix",
         "ciotamarno1971/sinewly-rig",
         "wolsrisibde1985/framelark-render"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "Exploit-Garbage/Plumb",
+      "verdict": "PASS",
+      "score": 8.7,
+      "slug": "plumb",
+      "report": "benchmarks/reports/2026-12-14-plumb.md"
+    },
+    {
+      "date": "2026-12-14",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Leonxlnx/watershed",
+      "verdict": "PASS",
+      "score": 9,
+      "slug": "watershed",
+      "report": "benchmarks/reports/2026-12-14-watershed.md"
+    },
+    {
+      "date": "2026-12-14",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "w1379/Edinburgh-Through-the-Lens",
+      "verdict": "PASS",
+      "score": 8.8,
+      "slug": "edinburgh",
+      "report": "benchmarks/reports/2026-12-14-edinburgh.md"
+    },
+    {
+      "date": "2026-12-14",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "Jonnyhlkw/muse-xkit",
+      "verdict": "PASS",
+      "score": 8.2,
+      "slug": "muse-xkit",
+      "report": "benchmarks/reports/2026-12-14-muse-xkit.md"
+    },
+    {
+      "date": "2026-12-14",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "maobao-ai/banana3-25d-parallax",
+      "verdict": "WATCHLIST",
+      "score": 6.8,
+      "slug": "banana3-25d-parallax",
+      "report": "benchmarks/reports/2026-12-14-banana3-25d.md"
+    },
+    {
+      "date": "2026-12-14",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "game-emulator-reshade-star-farm-cluster-4",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "star-farm-4",
+      "report": "benchmarks/reports/2026-12-14-star-farm-4.md",
+      "repos": [
+        "siu89362-rgb/nintendo-game-emulator",
+        "hoangannecon7-byte/reshade-6-pro",
+        "martincmcramses16-alt/genshin-stella-mod-resources",
+        "ewangeorgina2023-byte/eden-switch-emulator",
+        "ciotamarno1971/kelvara-light",
+        "ciotamarno1971/plinthwise-print",
+        "teakcode5699/reshade-post-processing"
       ]
     }
   ]

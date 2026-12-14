@@ -2,10 +2,16 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：18 组（**11 PASS** / **3 WATCHLIST** / **4 REJECTED**）
+- **总计实测**：24 组（**15 PASS** / **4 WATCHLIST** / **5 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-14 | gamedev-3d | A | `Leonxlnx/watershed` | **PASS** | 9.0 / 10 | 40 秒 4K60 航拍片全程序化，无贴图/生成模型 | [报告](reports/2026-12-14-watershed.md) |
+| 2026-12-14 | gamedev-3d | A | `w1379/Edinburgh-Through-the-Lens` | **PASS** | 8.8 / 10 | 用 OSM+LiDAR 重建可继续行走的爱丁堡老城 | [报告](reports/2026-12-14-edinburgh.md) |
+| 2026-12-14 | agents-coding | A | `Exploit-Garbage/Plumb` | **PASS** | 8.7 / 10 | 51 个带类型端口的 Agent，计划只是提案、内核才拥有执行权 | [报告](reports/2026-12-14-plumb.md) |
+| 2026-12-14 | hacks-tools | A | `Jonnyhlkw/muse-xkit` | **PASS** | 8.2 / 10 | 3,850 行标准库，七路免费通道 + stdio MCP 读 X | [报告](reports/2026-12-14-muse-xkit.md) |
+| 2026-12-14 | prompts-skills | B | `maobao-ai/banana3-25d-parallax` | WATCHLIST | 6.8 / 10（参考） | 一张图拆 3–6 层做 2.5D 视差，拆层依赖闭源模型 | [报告](reports/2026-12-14-banana3-25d.md) |
+| 2026-12-14 | gamedev-3d | A | 游戏/模拟器/ReShade 刷星与重打包簇（7 仓） | REJECTED | 1.0 / 10 | 零源码空壳 + 回填提交历史 + 疑似改名分发 | [报告](reports/2026-12-14-star-farm-4.md) |
 | 2026-12-13 | agents-coding | A | `anomalyco/baku` | **PASS** | 9.2 / 10 | 把 Blender 进程内嵌入 daemon，给 Agent 受限 JS + 回滚 + 数字视觉验收 | [报告](reports/2026-12-13-baku.md) |
 | 2026-12-13 | gamedev-3d | A | `dyfcalid/code-any-shape` | **PASS** | 9.1 / 10 | 一张图一次前向写出可编辑 GeoFunc 程序，改常量形状就变 | [报告](reports/2026-12-13-code-any-shape.md) |
 | 2026-12-13 | gamedev-3d | A | `dmitrykurash/vhs-productions` | **PASS** | 8.8 / 10 | 69 个模拟 VHS/CRT 机器本身的浏览器视频滤镜，一个 look 一行 URL | [报告](reports/2026-12-13-vhs-productions.md) |

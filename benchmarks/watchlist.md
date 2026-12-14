@@ -67,3 +67,25 @@
 **触发 PASS 的条件**：出现可复现的端到端演示（Apple Silicon CI 跑 `dispatch → result.md`），或抽象出与具体 App 解耦的 AX 任务执行框架，或 Google 官方开放桌面端任务 API。
 
 **出处**：https://github.com/hejingzhouai/geminidock （核验日期 2026-12-13；MIT）；完整报告见 [reports/2026-12-13-geminidock.md](reports/2026-12-13-geminidock.md)
+
+---
+
+## 2026-12-14 · `maobao-ai/banana3-25d-parallax` — 一张图拆 3–6 层做 60 fps 2.5D 视差，但拆层依赖闭源 Nano Banana 3（Track B，参考分 6.8 / 10）
+
+**候选是什么**：一个 Agent Skill：把一张平面插画/照片拆成 3–6 个深度层，L1 为无水印、已修补的背景板，L2..LN 为原生 RGBA 透明层；每层 prompt 保存为 `prompts.md` / `prompts.json`，再用 `render_25d_parallax.py` 按每层 `z_plane` 做透视变换，渲染 60 fps 2.5D 视差 MP4。1,090★ / 114 forks / MIT，12 文件 / 3 个 Python 脚本 / 19.9 KB。
+
+**为什么只进观望**
+- **核心拆层依赖闭源 Antigravity 内置 `gemini-nano-banana-3`**：本机没有该模型，无法验证它是否真能稳定输出“无 AI 形变、遮挡关系正确”的原生 RGBA 层；拆层质量决定成片上限。
+- **工程体量小**：3 个脚本共 19.9 KB、无测试；仓库主要价值在 Skill 指令与工作流，而非可复用工程。
+- **热度/体量比偏高**：1,090★ / 12 文件，可能来自演示效果而非可复现能力；需要观察后续是否补充真实案例与失败样例。
+
+**已经核实为真的部分**
+- `scripts/render_25d_parallax.py`（282 行）是真实的 JSON 驱动渲染器：`compute_plane_homography()` 用相机位置、yaw/pitch、焦距与 `z_plane` 算单应矩阵，`cv2.warpPerspective()` 逐层透视变换，`cv2.GaussianBlur` 做景深/泛光，最后 ffmpeg 编 60 fps MP4。
+- `verify_layers.py` 检查图层尺寸、alpha 与对齐；`init_task.py` 建时间戳目录、裁边、检测画幅比例。
+- `SKILL.md` 明确限制 `image-generator` 最多 3 并发、按 3 层一批串行推进，禁止绿幕/纯色回退，并强制保存 `prompts.md` / `prompts.json`。
+
+**分项（参考）**：震撼度 2.2/3、源码真实性 1.2/3、可蒸馏 1.4/2、信噪比与活跃度 1.2/2 = **6.0**；因属 Track B 且受限于闭源模型无法端到端实测，按规则归入 WATCHLIST。
+
+**触发 PASS 的条件**：提供输入图 → 拆层 → `verify_layers` 通过 → 成片的端到端录屏；或把拆层 prompt 适配到可本地运行的开源模型（SAM / DepthAnything + 修复模型）；或补充复杂遮挡、水面反射、半透明物体的失败案例与人工修正流程。
+
+**出处**：https://github.com/maobao-ai/banana3-25d-parallax （核验日期 2026-12-14；MIT）；完整报告见 [reports/2026-12-14-banana3-25d.md](reports/2026-12-14-banana3-25d.md)

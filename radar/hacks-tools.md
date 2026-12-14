@@ -4,6 +4,49 @@
 
 ---
 
+## 2026-12-14 · `Jonnyhlkw/muse-xkit` — 3,850 行标准库，把“免登录读 X”做成七路通道链 + stdio MCP
+
+**一句话震撼点**：它不依赖 X 官方 API、账号 Cookie 或任何 key，而是把七条免费公共通道（Nitter 实例池、SearXNG、DuckDuckGo、Startpage、Tavily keyless、You.com keyless、Exa MCP）并行跑、按优先级合并去重，单条腿失败一次就换下一条；最后用纯标准库包成 stdio MCP，Agent 直接当工具调用。每次运行还会打印真正产出结果的通道名与耗时——**把“数据从哪来”变成可审计的一行日志**。
+
+**验真结论**（Track A，四维 **8.2 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：15 文件 / 10 源码 / 代码占比 **0.67** / **215,636 B Python**，`hasTests=true`，`pyproject.toml`，`SKILL.md`，MIT，`redFlags` 为空。
+- 源码抽读 `scripts/xkit.py`（161,307 B / 3,850 行）：开头写死设计规则 `No X account, no cookies, no X API key. Public/unauthenticated channels only; read-only (never post, like, follow, or DM).`
+- 通道链是真实实现：`read` 走 FxEmbed v2 → v1 → syndication → 浏览器；`comments` 走 FxEmbed 会话分页；`search` 七条腿并行后合并；Nitter 候选池从 `status.d420.de` 与 Nitter wiki 自刷新，并做“预过滤 + 真实本地搜索探针”两阶段准入。
+- 安全边界具体：顺序请求、单通道失败一次即切换（不重试风暴）；帖子按不可信文本包裹；媒体下载有 host 白名单、单文件 50 MB 上限、已存在文件跳过；SSRF 防护。
+- `mcp/server.py`（11,471 B）：纯标准库 stdio JSON-RPC 2.0，所有调用用 argv 列表、`shell=False`，单次输出上限 100,000 字符。
+- 测试：`test_commands.py` / `test_guards.py` / `test_mcp.py` / `test_quirks.py` / `test_read_output.py` / `test_v28.py` / `test_v28_speed.py` / `test_v29.py` 共 8 个文件。
+- 分项：震撼度与原创性 2.3/3、源码真实性 2.5/3、可蒸馏 1.9/2、信噪比与活跃度 1.5/2。
+- 保留意见：依赖第三方公共通道，任何一家改版/封锁都会让对应腿失效；部分通道处于服务条款灰区；建议控制请求频率。
+
+**核心原理拆解**
+1. **通道链而非单点**：主通道 + 固定回退顺序，失败一次就切换；输出里记录 `channel=... elapsed=...`，让“这次数据到底从哪来”可追溯。
+2. **候选池自刷新 + 两阶段准入**：Nitter 实例不是硬编码，而是从公共状态页与 wiki 拉候选，先预过滤，再用一次真实搜索确认可用——避免把死实例放进主链。
+3. **只读与输入隔离**：不登录、不发布、不点赞；帖子内容按不可信文本包裹，媒体下载限制 host 与体积，防止把抓取工具变成 SSRF/下载器。
+4. **MCP 薄包装**：CLI 已经把所有安全属性做好，MCP server 只负责 argv 列表调用与输出截断，不重新实现业务逻辑。
+
+**为我所用（Actionable Distillation）**
+- **可直接搬的“多源 fallback”模板**：
+  1. 为每个能力定义**有序通道数组**，每条通道有 `available()` / `fetch()` / `normalize()`；
+  2. 失败只记一次，立即切下一条，不做指数退避重试；
+  3. 返回结果附带 `{channel, elapsed_ms, fetched_at}`，写进日志或 UI；
+  4. 对动态候选池做**两阶段准入**：静态预过滤 + 一次真实探针；
+  5. 所有外部文本按不可信内容包裹，输出前做长度截断。
+- **最小试用**（Python 3.10+，零第三方依赖）：
+  ```bash
+  git clone https://github.com/Jonnyhlkw/muse-xkit.git && cd muse-xkit
+  python scripts/xkit.py status
+  python scripts/xkit.py read https://x.com/<user>/status/<id>
+  python mcp/server.py   # 作为 stdio MCP server 接入 Claude Code / Codex
+  ```
+- **迁移到自己的数据抓取**：把“X”换成任何有多个公共镜像/搜索源的站点，通道链接口不变；`status` 子命令的健康矩阵可以直接复用来做源可用性监控。
+
+**已核实出处**
+- https://github.com/Jonnyhlkw/muse-xkit （核验日期 2026-12-14；MIT）
+- 源码：`scripts/xkit.py`、`mcp/server.py`、`tests/`
+- 完整报告：[benchmarks/reports/2026-12-14-muse-xkit.md](../benchmarks/reports/2026-12-14-muse-xkit.md)
+
+---
+
 ## 2026-12-12 · `QwinkleTee/fastsh` — 把 Windows 上每个工具调用起一个 shell，改成常驻单进程
 
 **一句话震撼点**：AI Agent 在 Windows 上慢的两个真因——每次工具调用都新起 PowerShell（约 150 ms 启动 + Defender 扫描），以及后台子进程不关管道导致 Agent 等到 25–60 s 超时——被一个常驻 Rust `.exe` 同时解决：59 个内建命令零子进程执行、`run_batch` 一次跑 10–15 条、孤儿管道 150 ms 强制关闭；同一套 22 项 Windows 工作负载，Claude Code 工具执行时间从 25.2 s 降到 0.75 s。

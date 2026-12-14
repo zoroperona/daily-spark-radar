@@ -4,6 +4,51 @@
 
 ---
 
+## 2026-12-14 · `Exploit-Garbage/Plumb` — 把 0-day 研究拆成 51 个带类型端口的 Agent：计划只是提案，内核才拥有执行权
+
+> **安全边界**：Plumb 是面向**已授权闭源产品与隔离实验环境**的安全研究编排系统。本文只拆解其 Agent 编排与验收工程，不提供任何攻击操作步骤，也不建议在未授权目标上运行。
+
+**一句话震撼点**：它不把“多 Agent 安全研究”做成一群 LLM 互相聊天，而是做成一套**带类型化 I/O 合约、证据哈希锚定、独立证伪与预算账本的研究内核**：conductor 每轮只能提交 `plan/v1` 提案，内核按 scope 与原始验收条件决定是否物化 work order；51 个专家各自有 frontmatter 合约与 exit gate，交付物必须过声明式 `port_gate` 校验，关键结论还要经独立 falsifier 或 clean-room 盲重放。
+
+**验真结论**（Track A，四维 **8.7 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：1,227 文件 / 691 源码 / 代码占比 **0.56** / **7.81 MB Python**，`hasTests=true`，`backend/pyproject.toml` + `web/package.json`，10+ 个专家 `AGENTS.md`，Apache-2.0，`redFlags` 为空。
+- 源码抽读 `backend/src/plumb/workflow/conductor/loop.py`（77,895 B）：文件头把权限边界写死——`A Lead plan is a proposal, never execution authority.` 每轮规划拿全新 brief，内核先校验 scope 与验收，再物化工作；真实引入配额熔断、预算账本、准入控制、依赖刷新、退出评审与重试状态机。
+- `backend/src/plumb/kernel/port_gate.py`（83,049 B）：自述“用声明式契约替代脆弱的 AGENTS.md Markdown 正则抓取”，从 `contracts/io_registry.py` 读取每个专家的输出槽与端口类型，逐项校验静态审计摘要、`evidence_refs` / `point_ids` / `gap_ids`、运行时能力键（`container_up` / `http_reachable` / `app_initialized` / `auth_ready` / `full_business_ready`）与部署结果状态键。
+- `.../experts/conductor/AGENTS.md`（5,892 B）：专家合约含 `expert_id` / `class` / `phase` / `model_tier` / `toolbox_allow` / `forbidden` / `exit_gate` golden items / `budget_default {rounds:16, tokens:600000, wall_clock_s:5400, cost_usd:12}` / `io_contract_ref`；正文把 10 阶段主链路、并行波次、`completed_singleton_ports` 去重与四态分离写成可执行规则。
+- 测试佐证：`test_task8_systemic_deadlock_perf_and_quota_fixes.py` 132 KB、`test_task11_optional_blocker_degradation_and_deployment_perf.py` 108 KB、`test_static_audit_gate.py` 90 KB、`test_dynamic_dag_convergence.py` 79 KB——围绕死锁、配额、降级与 DAG 收敛，不是占位文件。
+- 分项：震撼度与原创性 2.7/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.3/2。
+- 扣分点：仅 1 次 `Initial open-source release` 提交；README 宣称的 180 条披露 / 15 个 CVE 属外部成绩，本轮未独立核实；徽章与社群入口较密。
+
+**核心原理拆解**
+1. **计划与执行权分离**：conductor 只能“提案”，内核掌握 scope、依赖、预算与验收；这样 LLM 的幻觉不会直接变成副作用，重规划也不会绕过原始目标。
+2. **声明式类型端口，而不是 Markdown 正则**：每个专家的输入/输出是 registry 里的端口类型与文件规则，gate 只认结构化交付；换专家、加阶段不需要改内核正则。
+3. **证据锚定 + 独立证伪**：结论必须绑定宿主观测回执与 SHA-256；关键 PoC 走独立 falsifier 或 clean-room 盲重放，把“模型说通了”降级为“证据说通了”。
+4. **四态分离 + 预算账本**：阻塞、失败、降级、完成分开记账；每轮有 token / wall-clock / 成本上限，配额耗尽走熔断而不是无限重试。
+
+**为我所用（Actionable Distillation）**
+- **可直接搬的“长时程多 Agent”五件套**：
+  1. **Plan schema + 内核 gate**：planner 只输出 JSON 计划，executor 先校验 scope/依赖/预算再执行；
+  2. **typed port registry**：为每个角色定义输入槽、输出槽、文件规则与必填字段，交接时做 schema 校验；
+  3. **evidence receipt**：每个结论附 `{source, hash, observed_at}`，没有回执就不许写进最终报告；
+  4. **独立 falsifier**：让另一个上下文只拿证据做反证，专门找“看起来成立但其实没有”的结论；
+  5. **budget ledger + 四态**：给每个 work order 独立预算，阻塞/失败/降级/完成分开统计。
+- **最小安全试用**（只读，不接触任何目标）：
+  ```bash
+  git clone https://github.com/Exploit-Garbage/Plumb.git && cd Plumb
+  python3.13 -m venv .venv && .venv/bin/python -m pip install -e './backend[cli,lab,api]'
+  # 先读端口合约与总控合约，理解 gate 再决定是否接入自己的授权实验环境
+  less backend/src/plumb/contracts/io_registry.py
+  less backend/src/plumb/modules/knowledge/content/experts/conductor/AGENTS.md
+  ```
+- **迁移到普通 Coding Agent**：把“部署 → 提取 → 审计 → 动态验证 → 报告”换成“读需求 → 改代码 → 跑测试 → 复核 → 提交”，同样适用“计划只是提案 + 端口 gate + 证据回执 + 独立复核”的结构。
+
+**已核实出处**
+- https://github.com/Exploit-Garbage/Plumb （核验日期 2026-12-14；Apache-2.0）
+- 源码：`backend/src/plumb/workflow/conductor/loop.py`、`backend/src/plumb/kernel/port_gate.py`、`backend/src/plumb/modules/knowledge/content/experts/conductor/AGENTS.md`
+- 完整报告：[benchmarks/reports/2026-12-14-plumb.md](../benchmarks/reports/2026-12-14-plumb.md)
+
+---
+
 ## 2026-12-13 · `anomalyco/baku` — 把 Blender 嵌入 daemon，给 Agent 一门受限 JS + 精确回滚 + 数字视觉验收
 
 **一句话震撼点**：它不是“让 Agent 调 Blender 子进程”，而是把 **Blender 5.3 以 `libbaku.so` 进程内嵌入**一个 Rust daemon：每个会话一个常驻热场景，Agent 写受限的 JavaScript（Psychoscript）而不是任意 Python，跑前自动 snapshot、失败自动 rollback，渲染后用 `shift_px` / `edge_distance_px` / `mean_luma` 这些数字判断“像不像参考图”，而不是靠人眼。

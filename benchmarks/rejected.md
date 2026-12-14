@@ -134,3 +134,40 @@ redFlags: [
 4. **提交节律机械、信息清一色 `Update README.md`** → 活跃度假象。
 
 **出处**（仅作证据留档，不建议访问）：https://github.com/BorderClimberCrane/pubg-stutter-fix 等 5 个仓库（核验日期 2026-12-13）；完整报告见 [reports/2026-12-13-star-farm-3.md](reports/2026-12-13-star-farm-3.md)
+
+---
+
+## 2026-12-14 · 游戏 / 模拟器 / ReShade 刷星与重打包簇——6 个零源码仓 + 1 个疑似改名分发（7 仓，Track A，1.0 / 10）
+
+**结论：整簇 REJECTED（空壳 PPT 仓 / 机械刷提交 / 疑似供应链风险），总分 1.0 / 10。**
+
+**发现过程**：本轮雷达一次性返回 7 个与“游戏画面 / 模拟器 / ReShade”相关的仓，建仓集中在 2026-12-08 ~ 12-12，星数 75–111、`forks` 0–2。其中 6 个探针结果高度同构：**0 个源码文件、0 字节代码、无 License**。
+
+| 仓库 | 宣称 | 星数 | 文件 | 源码 | 代码体积 |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| `siu89362-rgb/nintendo-game-emulator` | 帧精确保存 + 着色器放大 | 110 | 5 | **0** | 78,775 B HTML |
+| `hoangannecon7-byte/reshade-6-pro` | 颜色/深度 shader 预设 | 108 | 5 | **0** | 72,895 B HTML |
+| `martincmcramses16-alt/genshin-stella-mod-resources` | ReShade 电影感预设 | 111 | 4 | **0** | 73,206 B HTML |
+| `ewangeorgina2023-byte/eden-switch-emulator` | Vulkan 异步编译降卡顿 | 111 | 9 | **0** | 73,604 B HTML |
+| `ciotamarno1971/kelvara-light` | Blender 灯光工作室 | 104 | 16 | **0** | **0 B** |
+| `ciotamarno1971/plinthwise-print` | Blender 3D 打印检查 | 110 | 10 | **0** | **0 B** |
+
+**提交记录铁证**
+- `ciotamarno1971/kelvara-light` 最近 6 次提交每 **5 分 11 秒**一次，信息清一色 `Update README.md`；没有任何代码提交。
+- `siu89362-rgb/nintendo-game-emulator` 的 `Initial commit` 晚于 `Add landing page`，且 `Add landing page` 被回填到建仓前的 2026-11-21；`hoangannecon7-byte/reshade-6-pro` 同样把 `Add landing page` 回填到 2026-10-12——**仓库在伪造历史**。
+- `ciotamarno1971` 账号已在 2026-12-13 因 `sinewly-rig`（0 源码 / 0 字节）被拉黑；今天又出现 `kelvara-light` 与 `plinthwise-print` 两个同构仓，属于同一批脚本持续投放。
+
+**变体：`teakcode5699/reshade-post-processing`（疑似改名重打包）**
+- 探针：75★ / 0 forks / 439 文件 / 306 源码 / 6.5 MB C++ / MIT；确实包含 ReShade 源码树。
+- 但 README 把项目改名为 **“ReShade Game Shader Injector 4.3.7”**，指引从 Releases 下载同名 zip，解压后要求把 exe 与 **`libvlc.dll`** 放同一目录再运行；官方 ReShade（`crosire/reshade`）不以这个名称分发，也不会要求手动配对 `libvlc.dll`。
+- 提交记录是每小时一次的自动化配置提交（`.editorconfig` → 换行规范化 → prettier → dependabot → issue 模板 → funding），与真实维护不符。
+- **裁定**：典型“改名 + 非官方命名 + 附带 DLL 的 Release 分发”供应链风险模式；本仓库不下载、不执行、不推荐。需要 ReShade 请只从官方 `crosire/reshade` 或官网获取。
+
+**避坑要点**
+1. **`codeFileCount = 0` 是终判**：游戏/图形/Blender 项目至少得有 `.py`、`.cpp`、`.rs`、`.gd` 或 shader 文件；
+2. **提交每 5 分钟一次、信息全是 `Update README.md`**：活跃度是刷出来的；
+3. **提交时间早于建仓时间，或 `Initial commit` 晚于后续提交**：历史被回填；
+4. **同一账号拉黑后继续产出同构仓**：按账号级拉黑，不再逐个消耗评测；
+5. **Release 名称与官方不一致、要求手动配对 DLL、压缩包而非安装器**：先按供应链风险处理，绝不下载执行。
+
+**出处**（仅作证据留档，不建议访问）：https://github.com/siu89362-rgb/nintendo-game-emulator 等 7 个仓库（核验日期 2026-12-14）；完整报告见 [reports/2026-12-14-star-farm-4.md](reports/2026-12-14-star-farm-4.md)
