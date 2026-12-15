@@ -4,6 +4,54 @@
 
 ---
 
+## 2026-12-15 · `SamG-Coder/BlenderCLI` — 把 Blender 改成“一行一个 JSON”的常驻服务，Agent 直接流式建模
+
+**一句话震撼点**：它不是给 Blender 套一个 Python 脚本包装，而是 fork 源码、在启动路径里挂上 CLI：`blender --stream` 常驻一个进程，stdin 每行一个 JSON 请求，stdout 每行一个带 `ok/result/error/ms` 的回包；`run / exec / eval / open / save / export / render / validate` 共享同一个场景与命名空间，失败即停，首次渲染还自动选 Cycles 设备。
+
+**验真结论**（Track A，四维 **8.4 / 10** → PASS）
+- 确定性探针：20,389 文件 / 8,746 源码 / 代码占比 0.43 / 139 MB（其中 C++ 112 MB 是上游 Blender），`hasTests: true`，多个 `CMakeLists.txt`，GPL-3.0，`redFlags` 为空。
+- 发布产物真实存在：`v0.4.0` 提供 Windows x64 302.8 MB、Linux x64 284.4 MB、macOS arm64 219.0 MB、源码包 113.8 MB 与 `SHA256SUMS.txt`。
+- 源码抽读 `scripts/modules/_bl_cli.py`（36.7 KB）：真实实现 `dispatch()` 动词路由、`parse_chain()` 命令链、`respond()` 统一 JSON、`run_commands()` 的 `--stream` 行协议；`_configure_cycles()` / `_before_render()` 在首帧前自动选设备；`validate()` 返回结构化场景检查。
+- **不是外挂脚本**：`_bl_cli` 的引用出现在 `source/creator/creator_args.cc`、`cli/package.py`、`cli/mac_startup.py`、`cli/refresh_runtime.py`、`checks/runtime_probe.py`、`checks/test_cli.py`、`checks/test_release.py`、`checks/test_macos_runtime.py` 等 11 个文件，确认它被编译进启动路径。
+- 测试套件：`checks/` 下 30 个测试/验证脚本约 150 KB（`test_cli.py` 21.6 KB、`test_constraints.py` 23.2 KB、`test_assembly.py` 18.5 KB、`test_modelling.py` 14.2 KB 等），另有像素对比、GPU 匹配、渲染速度与 macOS 专项；最近 5 次提交是 5 个 macOS 兼容 PR 的合并。
+- 分项：震撼度与原创性 2.4/3、源码真实性 2.8/3、可蒸馏 1.8/2、信噪比与活跃度 1.4/2。
+- 扣分点：仓库绝大多数是上游 Blender 源码，审查成本高；基于 Blender 5.4 Alpha、发布的是未签名预览；本轮**未下载执行** 219 MB 的 macOS 二进制（未签名预览不在执行范围），结论基于源码、测试与发布元数据。
+
+**核心原理拆解**
+1. **DCC 常驻服务，而不是一次性批处理**：场景、Python 命名空间、渲染设备都留在内存；Agent 用一次握手换来后续几十毫秒往返，而不是每次冷启动几秒。
+2. **行式 JSON 是 Agent 的最小工具接口**：不需要 MCP、不需要 SDK，任何能写 stdin/stdout 的 Agent 都能接；回包自带 `ok` 与耗时，天然可回放。
+3. **命令链共享一个场景**：`run script validate save export render` 顺序执行，失败即停，接近人类连续建模。
+4. **把环境知识自动化**：首次渲染自动探测 OptiX/CUDA/CPU，`validate` 在保存前做结构化检查，减少 Agent 需要知道的领域细节。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（下载对应平台包并先校验 SHA256）：
+  ```bash
+  ./blender help
+  ./blender run examples/panel.py validate save out/panel.blend preview out/draft.png
+  ./blender open out/panel.blend validate export out/panel.glb
+  ```
+- **Agent 侧最小协议**：
+  ```text
+  启动 blender --stream
+  → {"id":1,"cmd":"exec","args":["import bpy; bpy.ops.mesh.primitive_cube_add(size=2)"]}
+  ← {"id":1,"cmd":"exec","ok":true,"result":...,"ms":...}
+  → {"id":2,"cmd":"save","args":["out/cube.blend"]}
+  ```
+  每次先判 `ok`；stderr 另开线程抽干，避免阻塞。
+- **四个可迁移设计**：
+  1. 一进程一场景 + 显式 `new` 重置，长会话 Agent 的标准形态；
+  2. `validate` 作为写盘前闸门，任何会改文件的工具都该有 preflight；
+  3. 一行一 JSON，比 JSON-RPC 更好调试、天然可回放；
+  4. 自动设备选择，把“CUDA/OptiX/CPU 怎么配”移出 Agent 的上下文。
+
+**已核实出处**
+- https://github.com/SamG-Coder/BlenderCLI （核验日期 2026-12-15；GPL-3.0）
+- 发布：`v0.4.0` 四平台包 + `SHA256SUMS.txt`
+- 源码：`scripts/modules/_bl_cli.py`、`source/creator/creator_args.cc`、`cli/README.md`、`checks/test_cli.py`、`checks/test_release.py`
+- 完整报告：[benchmarks/reports/2026-12-15-blendercli.md](../benchmarks/reports/2026-12-15-blendercli.md)
+
+---
+
 ## 2026-12-14 · `Exploit-Garbage/Plumb` — 把 0-day 研究拆成 51 个带类型端口的 Agent：计划只是提案，内核才拥有执行权
 
 > **安全边界**：Plumb 是面向**已授权闭源产品与隔离实验环境**的安全研究编排系统。本文只拆解其 Agent 编排与验收工程，不提供任何攻击操作步骤，也不建议在未授权目标上运行。

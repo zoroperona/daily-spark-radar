@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-14T09:20:00+08:00",
-  "lastUpdatedAt": "2026-12-14T09:20:00+08:00",
+  "lastCheckedAt": "2026-12-15T09:40:00+08:00",
+  "lastUpdatedAt": "2026-12-15T09:40:00+08:00",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -44,7 +44,13 @@
     "ewangeorgina2023-byte/eden-switch-emulator",
     "ciotamarno1971/kelvara-light",
     "ciotamarno1971/plinthwise-print",
-    "teakcode5699/reshade-post-processing"
+    "teakcode5699/reshade-post-processing",
+    "cayden970207/nb3-pixel-character-craft",
+    "SamG-Coder/BlenderCLI",
+    "krishnerkar/sagrada-familia",
+    "future-agi/omega",
+    "O2eg/prompt-and-agent-engineering",
+    "xsser/agx"
   ],
   "seenTweetIds": [],
   "seenUrls": [
@@ -83,7 +89,13 @@
     "https://github.com/ewangeorgina2023-byte/eden-switch-emulator",
     "https://github.com/ciotamarno1971/kelvara-light",
     "https://github.com/ciotamarno1971/plinthwise-print",
-    "https://github.com/teakcode5699/reshade-post-processing"
+    "https://github.com/teakcode5699/reshade-post-processing",
+    "https://github.com/cayden970207/nb3-pixel-character-craft",
+    "https://github.com/SamG-Coder/BlenderCLI",
+    "https://github.com/krishnerkar/sagrada-familia",
+    "https://github.com/future-agi/omega",
+    "https://github.com/O2eg/prompt-and-agent-engineering",
+    "https://github.com/xsser/agx"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -109,7 +121,12 @@
     "edinburgh",
     "muse-xkit",
     "banana3-25d-parallax",
-    "star-farm-4"
+    "star-farm-4",
+    "nb3-pixel-character-craft",
+    "blendercli",
+    "sagrada-familia",
+    "omega",
+    "o2eg-guide"
   ],
   "entries": [
     {
@@ -383,6 +400,56 @@
         "ciotamarno1971/plinthwise-print",
         "teakcode5699/reshade-post-processing"
       ]
+    },
+    {
+      "date": "2026-12-15",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "cayden970207/nb3-pixel-character-craft",
+      "verdict": "PASS",
+      "score": 8.6,
+      "slug": "nb3-pixel-character-craft",
+      "report": "benchmarks/reports/2026-12-15-nb3-pixel-character-craft.md"
+    },
+    {
+      "date": "2026-12-15",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "SamG-Coder/BlenderCLI",
+      "verdict": "PASS",
+      "score": 8.4,
+      "slug": "blendercli",
+      "report": "benchmarks/reports/2026-12-15-blendercli.md"
+    },
+    {
+      "date": "2026-12-15",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "krishnerkar/sagrada-familia",
+      "verdict": "WATCHLIST",
+      "score": 7.9,
+      "slug": "sagrada-familia",
+      "report": "benchmarks/reports/2026-12-15-sagrada-familia.md"
+    },
+    {
+      "date": "2026-12-15",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "future-agi/omega",
+      "verdict": "WATCHLIST",
+      "score": 7.7,
+      "slug": "omega",
+      "report": "benchmarks/reports/2026-12-15-omega.md"
+    },
+    {
+      "date": "2026-12-15",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "O2eg/prompt-and-agent-engineering",
+      "verdict": "REJECTED",
+      "score": 6.3,
+      "slug": "o2eg-guide",
+      "report": "benchmarks/reports/2026-12-15-o2eg-guide.md"
     }
   ]
 }

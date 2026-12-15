@@ -6,6 +6,50 @@
 
 ---
 
+## 2026-12-15 · `krishnerkar/sagrada-familia` — 144 年建造史做成可逐帧复核的两分钟电影（Track A，7.9 / 10）
+
+**候选是什么**：两分钟短片《Casa de Llum》，Blender 4.5 + Cycles、3840×2160、24 fps、17 个序列、2,880 帧，附 19 个可打开的 `.blend` 相机研究、12 组“成片 vs 视口”对照、LiDAR 与历史照片注册证据。探针：2,670 文件 / 1,103 源码 / 4.2 MB Python / `hasTests: true` / `redFlags: no-license`。
+
+**为什么只进观望**
+- **没有仓库级 LICENSE**：GitHub 识别为 `license: null`。`CREDITS.md` 逐项列了音乐、OSM、LiDAR、Sketchfab、照片与 Poly Haven 的授权，但作者自己的代码与 `.blend` 场景没有授权条款，默认版权下只能读、不能复制或再分发，直接堵死代码复用。
+- **复现成本高**：219 MB 仓库，完整重渲需要额外工作集、贴图、授权模型与本地依赖，作者自己也在 README 里写明。
+- **单次推送**：建仓 1.8 天、集中在数小时内提交，后续维护未知；它不是库或工具，复用价值主要在方法层。
+
+**已经核实为真的部分**
+- 本地运行作者自带校验器 `python3 tools/frame.py --verify`，输出 **17 cuts / 2,880 principal exposures / 12 camera comparisons 全部通过**；它逐条比对剪辑点、时间码、序列内帧号、场景归属与渲染回执（输入 `.blend`、时间误差 0.001、分辨率、采样上限），不是数文件。
+- `work/src/creu.py`（20.3 KB）是真实的 Blender 几何：用两组反向旋转平面的交线定义双曲面、按构造层分离结构/内衬/面砖/玻璃，材质用 Principled BSDF 参数 + 噪声 + 关键帧驱动；标高与圣家堂真实米制对应。
+- `tools/frame.py`（5.6 KB）纯标准库，任何一帧都能定位到场景、相机、渲染参数与日志行号。
+
+**分项**：震撼度 2.9/3、源码真实性 2.9/3、可蒸馏 0.7/2、信噪比与活跃度 1.4/2 = **7.9**
+
+**触发 PASS 的条件**：为代码与 `.blend` 加明确 License（如 MIT / CC BY 4.0），并提供一个最小可重渲场景（单塔 + 单相机 + 依赖清单）。届时可直接转正。
+
+**出处**：https://github.com/krishnerkar/sagrada-familia （核验日期 2026-12-15）；成片 https://sagrada.krish.sh/watch ；报告 [reports/2026-12-15-sagrada-familia.md](reports/2026-12-15-sagrada-familia.md)
+
+---
+
+## 2026-12-15 · `future-agi/omega` — 33 包的长时程 Agent 团队框架，架构真、宣称待验（Track A，7.7 / 10）
+
+**候选是什么**：面向“长时程、主动式、永不停止”的 Agent 团队框架：目标驱动、可跨崩溃恢复的工作流、租户租约、共享预算、文件型原生记忆（无向量库）、虚拟 MCP 路由与 33 个模型提供方适配。探针：28,401 文件 / 25,017 源码 / 237 MB TypeScript / `hasTests: true` / Apache-2.0 / `redFlags` 空；npm `@future-agi/omega@1.0.1` 于 2026-12-10 发布，解包 55.6 MB / 560 文件。
+
+**为什么只进观望**
+- **宣称面太大，单轮无法证伪**：400 个连接器、30 种记忆存储、1,000 万 token 记忆视界、持续数周的团队任务，都需要可复现 benchmark；仓库自述的 “sealed internal evaluations” 不构成外部证据。
+- **开源边界**：托管 server 不在开源包内，核心价值可能依赖闭源控制面；开源部分更像 SDK + 运行时。
+- **体量与审查成本**：28k 文件 / 237 MB，4.7 天内成型，历史明显是导入的成熟代码库；没有版本演进上下文，难判断稳定核心与演示边界。
+- **不是“小而美”**：完整平台对个人项目的迁移成本高。
+
+**已经核实为真的部分**
+- `packages/memory/src/stores/memory.ts`（约 977 KB）有 261 处 `export class/function/async`，真实实现租户隔离、排他文件锁与超时、快照指纹与恢复冲突、内容哈希、查询形态改写、词法索引、回声降权、证据回执与上下文租约——不是把聊天记录塞进向量库。
+- `packages/` 下确有 33 个一级包，与 README 的“33 个 workspace 包”一致；npm 维护者为 `futureagi.com` 域邮箱；提交带内部 ticket（`OME-2374` 等）、合并 PR 与 CI 发布守卫；其中一条主动写明“hosted server is not included in the open-source packages”，属于透明加分项。
+
+**分项**：震撼度 2.4/3、源码真实性 2.8/3、可蒸馏 1.5/2、信噪比 1.0/2 = **7.7**
+
+**触发 PASS 的条件**：给出可复现基准（如同一任务在“崩溃—恢复”前后的完成率/成本对比），并明确开源包与托管服务的功能边界。
+
+**出处**：https://github.com/future-agi/omega （核验日期 2026-12-15）；源码 `packages/memory/src/stores/memory.ts`、`packages/*`；报告 [reports/2026-12-15-omega.md](reports/2026-12-15-omega.md)
+
+---
+
 ## 2026-12-11 · `vovanphuc/HarmoChrono` — 9 ms CPU 级实时人声隔离（Track A，6.7 / 10）
 
 **候选是什么**：48 kHz 流式人声隔离器，宣称在 4 线程 CPU 上 **8.81 ms p50 / 10 ms 帧**（Pro 档），流式状态内存 24.68 MB FP32，对比 Inworld RT 58M 的 914 MB；纯 Opset-17 ONNX、零 PyTorch 依赖，可在 Python / 浏览器 WebGPU+WASM / C++ / 移动端运行。

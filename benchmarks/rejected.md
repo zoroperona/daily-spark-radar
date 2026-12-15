@@ -6,6 +6,28 @@
 
 ---
 
+## 2026-12-15 · `O2eg/prompt-and-agent-engineering` — 四语 Agent 工程教材，内容真但不是“可跑的东西”（Track A，6.3 / 10）
+
+**结论：REJECTED，总分 6.3 / 10。非空壳，但不符合主库“可运行 / 可实测 / 范式跃迁”的收录标准。**
+
+**候选是什么**：一本提示词工程与 Agent 驱动开发的实践教材，4 种语言（英/俄/西/中）、279 个 Markdown 章节、Python 练习、带解析测验、全文搜索与主题地图，配 GitHub Pages。探针：365 文件 / 8 源码 / 279 文档，代码占比 **0.02**，185 KB 代码，`hasTests: true`，Apache-2.0，`redFlags: very-low-code-ratio-possible-list-or-hype`；4.1 天 680★。
+
+**为什么淘汰**
+- **没有可运行的核心**：8 个代码文件主要是站点渲染、测验 UI 与练习测试；没有 CLI、MCP、Skill 合约或可复现基准。价值是“读”，不是“跑”。
+- **不满足三条 Spark 标准**：内容是现有实践的整理与教学，没有新机制/新视角；没有 Demo 或实测碾压；规则可读但属于知识，不是可直接复用的代码/架构。
+- **与主库定位冲突**：主库收“能跑、能验、能抄”的工程发现；教材更适合作为学习材料或 Track B 的语料来源。
+- **星速与内容体量不匹配**：4.1 天 680★ 对一本新书是合理热度，但不能替代工程验证。
+
+**已经核实为真的部分**
+- 279 个章节真实存在，四语版本对齐；`03-spec-driven.md`、`06-project-harness.md`、`09-acceptance.md` 给出了可操作的工程动作（一页式 spec、验收测试审计、跨 Agent 评审），不是空泛口号。
+- `tests/test_textbook_examples.py` 与 `tests/test_knowledge_ui.py` 是真的测试；`tools/render_previews.py`、CI Pages 发布都在跑。
+
+**保留价值**：可作为团队内部 Agent 工程手册的参考目录；若后续要验证“spec-driven + 独立评审”是否提升编码 Agent 交付质量，可从书中抽规则按 Track B 重新立项，而不是以本书本身申报 PASS。
+
+**出处**：https://github.com/O2eg/prompt-and-agent-engineering （核验日期 2026-12-15；Apache-2.0）；在线版 https://o2eg.github.io/prompt-and-agent-engineering/en/book.html ；报告 [reports/2026-12-15-o2eg-guide.md](reports/2026-12-15-o2eg-guide.md)
+
+---
+
 ## 2026-12-11 · Blender 插件「幽灵矩阵」——6 个同名同构仓，24 小时刷出约 2,800 星
 
 **结论：整簇 REJECTED（空壳 PPT 仓 + 刷星），总分 1.0 / 10。**

@@ -4,6 +4,48 @@
 
 ---
 
+## 2026-12-15 · `cayden970207/nb3-pixel-character-craft` — 先程序化生成 IK 人体当底稿，再让 AI 只负责“换皮”：像素角色从此可复现
+
+**一句话震撼点**：它不指望扩散模型一次画出 8 方向一致的像素小人，而是先把两骨骼 IK 生成的灰模按 10 倍以上整数放大印到洋红底卡上，让 Nano Banana 3 只做风格迁移，再用**梯度自相关测出模型实际像素步距 + 亚像素网格相位对齐 + 块中心采样**，把结果无损抽回 1 像素精确的透明精灵图；横版左右双向只需 1 次生成，靠像素镜像补齐。
+
+**验真结论**（Track A，四维 **8.6 / 10** → PASS）
+- 确定性探针：494 文件 / 5 源码 / 代码占比 0.01（478 个“文档”绝大多数是必需的像素卡与示范图），200 KB Python + HTML，`SKILL.md`，`redFlags` 为空；根目录 `LICENSE` 为 **CC0-1.0（素材）+ MIT（代码）** 双许可，GitHub 的 `NOASSERTION` 已读原文证伪。
+- **本地实测一：生成器可复现**。直接运行 `build_side2_mannequins.py`，重生成 `idle/walk/run/jump` 四条 256×128 动画，逐帧 `clips=0`；与仓库已提交版本逐像素对比 **max diff = 0（32,768 像素全一致）**，证明它是确定性程序化生成，不是手工摆图。
+- **本地实测二：拼装器端到端可用**。用一条 4 帧 `R` 条带跑 `assemble_sheet.py --perspective side2`，自动镜像出 `L`，输出 256×128 RGBA，并生成 QC 侧车：`totalClipFrames: 0`、`floatingFootRows: []`、`maxBobSpanPx: 1`、`maxHeadCxWobblePx: 0`、`headPixelBoilPct: 2.41`、`qc.pass: true`。
+- 源码抽读：`extract_nb3_strip.py`（30.9 KB）用 10×10 亚像素相位搜索最小化单元内方差，`_detect_native_period()` 用梯度自相关反推 6–10 倍步距，`remove_magenta_and_defringe()` 做洋红边界去污；`build_mannequin_library.py`（37.5 KB）是真实的接触/下沉/经过/抬升四相位 IK 步态引擎。
+- 分项：震撼度与原创性 2.7/3、源码真实性 2.7/3、可蒸馏 1.9/2、信噪比与活跃度 1.3/2。
+- 扣分点：真正的“换皮”仍依赖闭源 NB3，本轮无法验证复杂发型/长裙/半透明材质的稳定性；无单元测试；1.9 天 640★ 需观察第二周维护。
+
+**核心原理拆解**
+1. **把“生成”降级为“换皮”**：比例、朝向、步态、脚底基线全由确定性 IK 给定，模型只负责颜色与细节；出错空间从“骨架+位置”压缩到“纹理”。
+2. **整数倍放大 + 块中心采样**：2K 画布上每个虚拟像素占 7–13 个真实像素，采样只取每块中心 45% 区域，天然避开抗锯齿与 JPEG 边缘。
+3. **从图像测网格，而不是假设网格**：亚像素相位对齐 + 梯度自相关，让同一套代码兼容模型不同批次的输出尺度。
+4. **镜像换一半算力**：iso8 只生成 5 个 canonical 朝向，side2 只生成 `R`；其余镜像得到，8 方向全套从 10 次调用降到 5 次。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（零安装，`uv` 自动拉依赖）：
+  ```bash
+  git clone https://github.com/cayden970207/nb3-pixel-character-craft.git
+  cd nb3-pixel-character-craft
+  uv run --with pillow --with numpy python3 tools/build_side2_mannequins.py
+  uv run --with pillow --with numpy python3 tools/assemble_sheet.py \
+    --perspective side2 --archetype side_chibi_64 \
+    --input-dir <条带目录> --prefix hero --output out/hero_walk.png --emit-meta
+  ```
+- **四个可迁移模式**：
+  1. **确定性底稿 + 生成式上色**：任何需要多帧一致的 AI 资产，先程序化生成骨架/UV/深度底图，再让模型做风格迁移；
+  2. **整数倍放大再降采样**：目标 64px 就渲染到 ≥640px，再按块中心采样；
+  3. **从图像里测周期**：梯度自相关找网格，适用于像素图、棋盘、UI 九宫格等“AI 输出→规则网格”的还原；
+  4. **镜像省一半**：左右对称资产只生成一侧，另一侧镜像 + QC 校验。
+- **可抄的 QC 阈值**：`maxBobSpanPx <= 1`、`floatingFootRows == []`、`maxHeadCxWobblePx == 0`、`headPixelBoilPct < 3%`。
+
+**已核实出处**
+- https://github.com/cayden970207/nb3-pixel-character-craft （核验日期 2026-12-15；素材 CC0-1.0 / 代码 MIT）
+- 源码：`tools/extract_nb3_strip.py`、`tools/build_side2_mannequins.py`、`tools/assemble_sheet.py`、`SKILL.md`、`LICENSE`
+- 完整报告：[benchmarks/reports/2026-12-15-nb3-pixel-character-craft.md](../benchmarks/reports/2026-12-15-nb3-pixel-character-craft.md)
+
+---
+
 ## 2026-12-14 · `Leonxlnx/watershed` — 40 秒 4K60 航拍片，没有一个像素来自贴图或生成模型
 
 **一句话震撼点**：八镜头、40 秒、原生 4K 60 fps 的航拍短片，全部由 Python + ModernGL + GLSL 在集显笔记本上渲染；地形、河道、海浪、植被、鸟群与天空都是程序化的，连湖面反射都复用同一套相机数学。它不是“AI 生成视频”，而是一个**可重渲、可审计、可逐帧验证**的程序化世界。

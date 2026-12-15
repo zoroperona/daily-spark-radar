@@ -2,10 +2,15 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：24 组（**15 PASS** / **4 WATCHLIST** / **5 REJECTED**）
+- **总计实测**：29 组（**17 PASS** / **6 WATCHLIST** / **6 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-15 | gamedev-3d | A | `cayden970207/nb3-pixel-character-craft` | **PASS** | 8.6 / 10 | 先程序化 IK 人体当底稿，再让 AI 只换皮：像素角色可复现 | [报告](reports/2026-12-15-nb3-pixel-character-craft.md) |
+| 2026-12-15 | agents-coding | A | `SamG-Coder/BlenderCLI` | **PASS** | 8.4 / 10 | 把 Blender 改成一行一 JSON 的常驻服务，Agent 流式建模 | [报告](reports/2026-12-15-blendercli.md) |
+| 2026-12-15 | gamedev-3d | A | `krishnerkar/sagrada-familia` | WATCHLIST | 7.9 / 10 | 144 年建造史做成逐帧可复核电影，但无 LICENSE | [报告](reports/2026-12-15-sagrada-familia.md) |
+| 2026-12-15 | agents-coding | A | `future-agi/omega` | WATCHLIST | 7.7 / 10 | 33 包长时程 Agent 团队框架，架构真、宣称待验 | [报告](reports/2026-12-15-omega.md) |
+| 2026-12-15 | agents-coding | A | `O2eg/prompt-and-agent-engineering` | REJECTED | 6.3 / 10 | 四语 Agent 工程教材，内容真但不能跑 | [报告](reports/2026-12-15-o2eg-guide.md) |
 | 2026-12-14 | gamedev-3d | A | `Leonxlnx/watershed` | **PASS** | 9.0 / 10 | 40 秒 4K60 航拍片全程序化，无贴图/生成模型 | [报告](reports/2026-12-14-watershed.md) |
 | 2026-12-14 | gamedev-3d | A | `w1379/Edinburgh-Through-the-Lens` | **PASS** | 8.8 / 10 | 用 OSM+LiDAR 重建可继续行走的爱丁堡老城 | [报告](reports/2026-12-14-edinburgh.md) |
 | 2026-12-14 | agents-coding | A | `Exploit-Garbage/Plumb` | **PASS** | 8.7 / 10 | 51 个带类型端口的 Agent，计划只是提案、内核才拥有执行权 | [报告](reports/2026-12-14-plumb.md) |

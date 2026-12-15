@@ -17,17 +17,17 @@
 
 | 赛道 | 关注重点 | 已收录 | 入口 |
 | :--- | :--- | :---: | :--- |
-| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 2 | [radar/agents-coding.md](radar/agents-coding.md) |
-| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 9 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 3 | [radar/agents-coding.md](radar/agents-coding.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 10 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
 | **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 0 | [radar/prompts-skills.md](radar/prompts-skills.md) |
 | **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 4 | [radar/hacks-tools.md](radar/hacks-tools.md) |
 
 ### 验真档案与日志
 
 - **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
-- **全量验真总榜（24 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
-- **观望 / 条件受限档案（4 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
-- **打假 / 淘汰档案（5 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
+- **全量验真总榜（29 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **观望 / 条件受限档案（6 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
+- **打假 / 淘汰档案（6 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
 - **每日巡检日志**：[daily-log/](daily-log/)
 
 ---
@@ -54,6 +54,8 @@ node scripts/sanitize_check.mjs
 ---
 
 ## 最近更新
+
+- **2026-12-15** — 2 条震撼信号入主库：`nb3-pixel-character-craft`（先程序化 IK 人体当底稿、再让 AI 只换皮，像素角色逐像素可复现，8.6）、`BlenderCLI`（把 Blender 改成一行一 JSON 的常驻服务，Agent 流式建模，8.4）；`sagrada-familia` 以 7.9、`omega` 以 7.7 进观望；`O2eg` 教材以 6.3 淘汰。详见 [daily-log/2026-12-15.md](daily-log/2026-12-15.md)。
 
 - **2026-12-14** — 4 条震撼信号入主库：`watershed`（40 秒 4K60 航拍片全程序化，无贴图/生成模型，9.0）、`Edinburgh-Through-the-Lens`（OSM+LiDAR 重建可继续行走的爱丁堡老城，8.8）、`Plumb`（51 个带类型端口的 Agent，计划只是提案、内核才拥有执行权，8.7）、`muse-xkit`（3,850 行标准库，七路免费通道 + stdio MCP 读 X，8.2）；`banana3-25d-parallax` 以 6.8 进观望；端掉 7 个游戏/模拟器/ReShade 刷星与重打包仓。详见 [daily-log/2026-12-14.md](daily-log/2026-12-14.md)。
 - **2026-12-13** — 4 条震撼信号入主库：`baku`（把 Blender 进程内嵌入 daemon，给 Agent 受限 JS + 精确回滚 + 数字视觉验收，9.2）、`code-any-shape`（一张图一次前向写出可编辑 GeoFunc 程序，9.1）、`vhs-productions`（69 个模拟 VHS/CRT 机器本身的浏览器视频滤镜，8.8）、`langcore-live2d-studio`（一张设定图拆 47 层，WebGL2 零 SDK Live2D + 本地 ARKit 52 追踪，8.5）；`geminidock` 以 7.8 进观望；端掉 5 个含 `githubsoft.zip` 诱导下载的刷星仓。详见 [daily-log/2026-12-13.md](daily-log/2026-12-13.md)。
