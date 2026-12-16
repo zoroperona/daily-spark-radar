@@ -6,6 +6,29 @@
 
 ---
 
+## 2026-12-16 · 刷星与伪装破解站簇「第五簇」（12 仓）— 开始生成假源码来绕过“零源码”判据（Track A，1.0 / 10）
+
+**结论：REJECTED，簇评分 1.0 / 10。12 仓合计约 2,093★，无一提供可运行代码。**
+
+**三个子簇**
+- **A 组 · 伪装成商业软件安装包的落地页（6 仓）**：`chopracuong1/pixar-renderman`(104★)、`hasanr08/jangafx-embergen`(106★)、`tran-nitin/autodesk-bifrost-2026`(112★)、`Tarun-cook/foundry-katana-7`(105★)、`Junshukla78/golaem-crowd`(109★)、`BlackSystems317/world-creator`(109★)。
+- **B 组 · 只有一张 `index.html` 的纯展示仓（5 仓）**：`is1am2026/seus-shaders`(223★)、`yurt5179-arch/browser-automation-script`(223★)、`deepaksinghmourya2-web/studio-one-config`(222★)、`ReyesSv/sidefx-houdini-environment`(223★)、`mehar677/pitney-bowes-mapinfo-pro`(223★)。
+- **C 组 · 产品候补名单壳（1 仓）**：`11charts/11charts-app`(334★ / 200 fork)，仓库只有 `LICENSE`(472 B) + `README.md`(4,159 B) + 空 `screens/`，源码 0 B。
+
+**为什么淘汰（三条独立证据交叉，不靠单一阈值）**
+- **构建产物指纹**：A 组六仓的“源码”是同一套 Vite 产物——`docs/assets/app.<hash>.js`（约 15 KB）+ `docs/assets/dom.<hash>.js`（约 9.7–10.1 KB）+ 一个 1–2 KB 装饰性存根（`files/logger.rs`、`src/store.ts`、`pkg/config.go`、`tools/config.cpp`）。六个不同“商业软件”，落地页产物的文件名模式与体积逐对吻合。
+- **提交历史模板化**：`Improve README` / `Create landing page` / `add media` 三条一组，顺序与措辞高度雷同，此后无实质提交。
+- **fork 恒为零**：A/B 组全部 0 fork、0 issue；真正有人用的工具不会一个 fork 都没有。C 组虽有 200 fork，但仓库本身没有任何可运行代码。
+- B 组探针直接命中 `no-source-code-files-possible-ppt-repo`、`very-low-code-ratio-possible-list-or-hype`、`no-license`；A 组虽为 `redFlags` 空（假源码骗过了探针），但上述指纹足以定性。
+
+**手法在演化**：前四簇是“零源码 + 定时刷 README”，第三/四簇加入 `githubsoft.zip` 诱导下载；本簇 A 组开始**生成十几 KB 的编译后假源码**来绕过“零源码”判据。因此判定改为三条证据交叉，而不是只看探针阈值。
+
+**给读者的提醒**：在 GitHub 搜索 RenderMan / EmberGen / Bifrost / Katana / Golaem / World Creator / SEUS / Houdini / MapInfo / Studio One 这类商业软件名时，前几页出现 `install-*` / `*-config` / `*-2026` / `*-desktop` 后缀且 0 fork 的仓库基本都是此类陷阱，落地页会引导到站外下载。
+
+**出处**（核验日期 2026-12-16，逐仓 `node scripts/audit_repo.mjs <owner/repo>`）：上述 12 个仓库；报告 [reports/2026-12-16-star-farm-5.md](reports/2026-12-16-star-farm-5.md)
+
+---
+
 ## 2026-12-15 · `O2eg/prompt-and-agent-engineering` — 四语 Agent 工程教材，内容真但不是“可跑的东西”（Track A，6.3 / 10）
 
 **结论：REJECTED，总分 6.3 / 10。非空壳，但不符合主库“可运行 / 可实测 / 范式跃迁”的收录标准。**

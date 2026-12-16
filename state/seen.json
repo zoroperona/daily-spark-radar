@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-15T09:40:00+08:00",
-  "lastUpdatedAt": "2026-12-15T09:40:00+08:00",
+  "lastCheckedAt": "2026-12-16T01:00:00.000Z",
+  "lastUpdatedAt": "2026-12-16T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -50,7 +50,24 @@
     "krishnerkar/sagrada-familia",
     "future-agi/omega",
     "O2eg/prompt-and-agent-engineering",
-    "xsser/agx"
+    "xsser/agx",
+    "walidboulanouar/freefall",
+    "HyunSeob/droidpod",
+    "felixpy/tailfin",
+    "maxliebscher/WeedsJS",
+    "CharlieDreemur/Anyone3D",
+    "chopracuong1/pixar-renderman",
+    "hasanr08/jangafx-embergen",
+    "tran-nitin/autodesk-bifrost-2026",
+    "Tarun-cook/foundry-katana-7",
+    "Junshukla78/golaem-crowd",
+    "BlackSystems317/world-creator",
+    "is1am2026/seus-shaders",
+    "yurt5179-arch/browser-automation-script",
+    "deepaksinghmourya2-web/studio-one-config",
+    "ReyesSv/sidefx-houdini-environment",
+    "mehar677/pitney-bowes-mapinfo-pro",
+    "11charts/11charts-app"
   ],
   "seenTweetIds": [],
   "seenUrls": [
@@ -95,7 +112,24 @@
     "https://github.com/krishnerkar/sagrada-familia",
     "https://github.com/future-agi/omega",
     "https://github.com/O2eg/prompt-and-agent-engineering",
-    "https://github.com/xsser/agx"
+    "https://github.com/xsser/agx",
+    "https://github.com/walidboulanouar/freefall",
+    "https://github.com/HyunSeob/droidpod",
+    "https://github.com/felixpy/tailfin",
+    "https://github.com/maxliebscher/WeedsJS",
+    "https://github.com/CharlieDreemur/Anyone3D",
+    "https://github.com/chopracuong1/pixar-renderman",
+    "https://github.com/hasanr08/jangafx-embergen",
+    "https://github.com/tran-nitin/autodesk-bifrost-2026",
+    "https://github.com/Tarun-cook/foundry-katana-7",
+    "https://github.com/Junshukla78/golaem-crowd",
+    "https://github.com/BlackSystems317/world-creator",
+    "https://github.com/is1am2026/seus-shaders",
+    "https://github.com/yurt5179-arch/browser-automation-script",
+    "https://github.com/deepaksinghmourya2-web/studio-one-config",
+    "https://github.com/ReyesSv/sidefx-houdini-environment",
+    "https://github.com/mehar677/pitney-bowes-mapinfo-pro",
+    "https://github.com/11charts/11charts-app"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -126,7 +160,13 @@
     "blendercli",
     "sagrada-familia",
     "omega",
-    "o2eg-guide"
+    "o2eg-guide",
+    "freefall",
+    "droidpod",
+    "tailfin",
+    "weedsjs",
+    "anyone3d",
+    "star-farm-5"
   ],
   "entries": [
     {
@@ -450,6 +490,66 @@
       "score": 6.3,
       "slug": "o2eg-guide",
       "report": "benchmarks/reports/2026-12-15-o2eg-guide.md"
+    },
+    {
+      "date": "2026-12-16",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "walidboulanouar/freefall",
+      "verdict": "PASS",
+      "score": 9.2,
+      "slug": "freefall",
+      "report": "benchmarks/reports/2026-12-16-freefall.md"
+    },
+    {
+      "date": "2026-12-16",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "HyunSeob/droidpod",
+      "verdict": "PASS",
+      "score": 8.9,
+      "slug": "droidpod",
+      "report": "benchmarks/reports/2026-12-16-droidpod.md"
+    },
+    {
+      "date": "2026-12-16",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "felixpy/tailfin",
+      "verdict": "PASS",
+      "score": 8.5,
+      "slug": "tailfin",
+      "report": "benchmarks/reports/2026-12-16-tailfin.md"
+    },
+    {
+      "date": "2026-12-16",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "maxliebscher/WeedsJS",
+      "verdict": "PASS",
+      "score": 8.4,
+      "slug": "weedsjs",
+      "report": "benchmarks/reports/2026-12-16-weedsjs.md"
+    },
+    {
+      "date": "2026-12-16",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "CharlieDreemur/Anyone3D",
+      "verdict": "WATCHLIST",
+      "score": 7.6,
+      "slug": "anyone3d",
+      "report": "benchmarks/reports/2026-12-16-anyone3d.md"
+    },
+    {
+      "date": "2026-12-16",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "cluster:12-repos-star-farm-5",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "star-farm-5",
+      "report": "benchmarks/reports/2026-12-16-star-farm-5.md"
     }
   ]
 }

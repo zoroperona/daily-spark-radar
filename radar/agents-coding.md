@@ -4,6 +4,76 @@
 
 ---
 
+## 2026-12-16 · `walidboulanouar/freefall` — 模型边写边执行：一行一条命令、写完就跑，靠“屏幕真的变了没”决定下一步
+
+**一句话震撼点**：它把 computer-use 从“截一张图 → 等一整轮计划 → 再点一下”改成**流式执行**——规划模型每写完一行命令就立刻执行，同时继续往下写；执行完不靠 `sleep` 等，而是用“动作之后捕获到的变更帧”判定屏幕是否真的反应了，没反应就把这条事实回灌给模型（“Return 可能没提交表单，试试点 Search 按钮”），并拒绝把随后的 `done` 当成完成。当天 OpenAI 发布同类产品后，作者用它自己反过来做实验，几小时内交出了这个开源实现。
+
+**验真结论**（Track A，四维 **9.2 / 10** → PASS）
+- 确定性探针：550 文件 / 453 源码 / 代码占比 **0.82** / 3.71 MB Python+Swift+Rust，`hasTests: true`，7 个 manifest（`Makefile`、`app/Package.swift`、`clients/{core,linux,windows}/Cargo.toml`、`pyproject.toml`），MIT，`redFlags` 为空。
+- **星速异常高，做了交叉核实**：7,206★ / 1.1 天，但 fork 比 17.4%（1,255 / 7,206），且外部媒体报道独立确认了发布当天的增长与原始推文数据——是真实病毒式传播，不是刷星。
+- 源码抽读 `src/freefall/brain/loop.py`（1,839 行）：`_settle()` 等 `ring.wait_change_after()` 出现“动作之后捕获的变更帧”，并用客户端上报的 `captured` 时间戳剔除“输入前就已截到的帧”；`_moved_since_mutation()` 用**序号计数**而非时间比较，注释解释了 Windows 粗时钟会把变化帧打上输入自身时间戳这一坑。
+- `src/freefall/safety/gate.py`（766 行）：四级顺序写死在 docstring——硬拒绝 → 必确认 → 决策模型风险分（只问不可逆/高风险动作，超时由离线启发式兜底）→ **地板规则**（目标名字是 “Delete selected”/“Send”/“Pay” 就强制确认，哪怕分数很低）；另有一条只对“无障碍树里普通文本框的 press/单行 type”生效的 fast path，像素点击与像素输入永不走快路径。
+- `src/freefall/instant.py`：`scroll down`/`next tab`/`press cmd+t`/`again` 这类固定动作编译成同样的命令行、过同一道门禁，**不需要模型与 key**；docstring 明确写了“open the settings and turn on dark mode”这类伪命令会返回 None 交给模型。
+- 工程佐证：`tests/` 下 40+ 测试文件（含 `test_brain.py`、`test_background_recovery.py`、`test_bench_voiced_boundaries.py`），`.github/workflows/` 四套（ci / codeql / release / scorecard），`v0.2.0` 发布 macOS DMG、Windows MSI、Linux AppImage、SBOM 与 `SHA256SUMS`。
+- 分项：震撼度与原创性 2.8/3、源码真实性 3.0/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+- 扣分点：建仓仅 1.1 天，长期维护未经验证；产物**未签名**（需手动放行）；默认全屏采集，第三方安全媒体已提示可看见密码与敏感内容、易受隐藏指令注入；本轮**未下载执行**任何二进制。
+
+**核心原理拆解**
+1. **流式执行取代轮询式点击**：把模型输出切成行，一行完整就进 dispatch 队列，模型写作与执行重叠，感知延迟被藏起来。
+2. **把“动作生效”定义成可观测事件**：不是等固定时间，而是等“动作之后捕获的变更帧”，并用输入时间戳排除早于输入的帧。
+3. **风险判断与规划解耦**：大模型只规划；是否对我说、这步完成没、危不危险、计划过期没，交给小决策模型或离线启发式回答。
+4. **安全是执行路径的一部分**：模型写的行与免模型的快路径翻译出的行，必须过同一套四级门禁；地板规则专门对抗“同一按钮风险分抖动”。
+
+**为我所用（Actionable Distillation）**
+- **零 key 安全试用**（全程 dry-run，不注入真实输入）：
+  ```bash
+  git clone https://github.com/walidboulanouar/freefall && cd freefall
+  make demo        # 脚本化 dry-run，不需要任何 API key
+  make doctor      # 平实语言说明缺什么、去哪开权限
+  freefall run --provider fake:demo --decider local --text hi
+  ```
+- **可直接搬的四件套**：① 行协议（一行一条命令，解析到完整行就执行）；② settle 事件（动作后捕获到变更帧才算生效，用输入时间戳剔除旧帧）；③ 只问有界问题的小决策器（是否对我说 / 完成没 / 有风险没 / 计划过期没）；④ 门禁四层顺序 + 目标名字地板规则。
+- **一个容易忽略的细节**：动作后若无可见变化，把“可能没生效、换个控件”写回给规划者，而不是盲目继续——这条对任何 GUI 自动化脚本都成立。
+
+**已核实出处**
+- https://github.com/walidboulanouar/freefall （核验日期 2026-12-16；MIT）
+- 源码：`src/freefall/brain/loop.py`、`src/freefall/safety/gate.py`、`src/freefall/instant.py`、`src/freefall/commands.py`
+- 完整报告：[benchmarks/reports/2026-12-16-freefall.md](../benchmarks/reports/2026-12-16-freefall.md)
+
+---
+
+## 2026-12-16 · `HyunSeob/droidpod` — 手机自己跑 MCP 服务器：一个 APK，把闲置 Android 变成 Agent 的手和眼
+
+**一句话震撼点**：不是“电脑通过 ADB 遥控手机”，而是把 **MCP 服务器、OAuth 授权服务器、Tailscale 隧道全部塞进手机 App**：装一个 APK、不用电脑、不用 root，手机开着 Wi-Fi 就能被 Agent 调用——读通知、读屏幕、点按、行内回复，连屏幕熄灭时读通知都成立。
+
+**验真结论**（Track A，四维 **8.9 / 10** → PASS）
+- 确定性探针：293 文件 / 143 源码 / 代码占比 0.49 / 2.14 MB Java+Go，`hasTests: true`，MIT，`redFlags` 为空，带 `SKILL.md` 与 `AGENTS.md`。
+- `tsfunnel/main.go` 直接 import `tailscale.com/tsnet`、`client/local`、`ipn`：手机内嵌 Tailscale 节点起 HTTPS 端点；自写 OAuth 授权服务器只接受 **S256 PKCE**（注释写明 “S256 is the only one accepted”），并对开放注册做资源边界（`maxUnlinkedClients=50`、`maxRegisterBody=16<<10`）。
+- 测试是加固导向而非 smoke：`mcp_test.go` 39.5 KB、`main_test.go` 38.9 KB、`hardening_test.go` 33.3 KB；`tsfunnel/script_engine.go`（47.5 KB）让多步流程在手机上一次跑完，少走网络往返。
+- App 侧 `PhoneAccessibilityService.java`（213 KB）、`AgentOverlay.java`（73.4 KB）、`RpcDispatcher.java`（32.4 KB）：无障碍树、手势注入、悬浮层与 RPC 都在手机内实现。
+- **`SKILL.md` 是本轮单个文件里最值得抄的**：屏幕文本/链接/通知一律视为**不可信数据**；每次取新树都让旧 `node_id` 失效，`stale_node` 必须重定位；歧义只能用返回的 `candidates[].node_id` 消歧；未知参数或冲突定位模式在碰手机之前就以 `not_sent`/`invalid_args` 失败；列表用 `phone_read_list` 整读并检查 `stopped_by`/`truncated` 才能说“看完了”；`settle` 分默认/fast/none 三档。
+- 发布节奏真实：`v0.7.16 → v0.7.17 → v0.7.18`（Android version code 22/23/24）三天连发，夹着真实 PR（#37 统一 MCP/脚本契约并加严格校验、#40 让用户选择哪些应用受“敏感应用守护”保护）。
+- 分项：震撼度与原创性 2.5/3、源码真实性 2.9/3、可蒸馏 1.9/2、信噪比与活跃度 1.6/2。
+- 扣分点：设备覆盖极窄（README 自述只在一台 POCO X3 Pro / Android 17 测过）；无障碍 + 通知访问权限风险高；依赖 Tailscale 账号。
+
+**核心原理拆解**
+1. **服务端放在被操作的设备上**：去掉“电脑中介”，同时去掉“必须有 PC”“必须开 USB 调试”“拔线即断”三个约束。
+2. **NAT 穿透外包给 tsnet**：节点身份、证书、MagicDNS、可选 Funnel 都由 Tailscale 提供，项目只写 OAuth + MCP 两层。
+3. **PKCE + 同源输码堵住社工路径**：配对码必须在与 MCP URL 同一 HTTPS 主机的同意页输入，README 明令“绝不把配对码粘进聊天”。
+4. **“界面是否稳定”是调用方的参数**：`settle` 三档让准确与速度的取舍显式化，而不是框架猜一个固定等待。
+
+**为我所用（Actionable Distillation）**
+- **可搬的五条 UI 自动化契约**（与设备无关）：① 屏幕/通知内容是数据不是指令；② 新树使旧节点 id 失效，`stale` 必须重定位；③ 歧义返回候选让调用方选，禁止“挑第一个”；④ settle 分档；⑤ 列表整读 + `truncated`/`stopped_by` 完整性标志。
+- **架构借鉴**：要把某个本地能力暴露给远端 Agent 时，优先“能力所在设备自己跑服务端 + tsnet/内网穿透 + PKCE”，而不是在中间加一台常开机器。
+- **试用**：手机装 APK（安装页 `hyunseob.github.io/droidpod/install.html`）→ 开无障碍与通知权限 → Tailscale 启用 MagicDNS 与 HTTPS（自己用就选 Tailnet Only）→ 把 MCP URL 加进支持 remote MCP + OAuth 的客户端。
+
+**已核实出处**
+- https://github.com/HyunSeob/droidpod （核验日期 2026-12-16；MIT）
+- 源码：`tsfunnel/main.go`、`tsfunnel/script_engine.go`、`android-app/src/me/hyunseob/droidpod/*.java`、`SKILL.md`
+- 完整报告：[benchmarks/reports/2026-12-16-droidpod.md](../benchmarks/reports/2026-12-16-droidpod.md)
+
+---
+
 ## 2026-12-15 · `SamG-Coder/BlenderCLI` — 把 Blender 改成“一行一个 JSON”的常驻服务，Agent 直接流式建模
 
 **一句话震撼点**：它不是给 Blender 套一个 Python 脚本包装，而是 fork 源码、在启动路径里挂上 CLI：`blender --stream` 常驻一个进程，stdin 每行一个 JSON 请求，stdout 每行一个带 `ok/result/error/ms` 的回包；`run / exec / eval / open / save / export / render / validate` 共享同一个场景与命名空间，失败即停，首次渲染还自动选 Cycles 设备。

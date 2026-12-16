@@ -4,6 +4,76 @@
 
 ---
 
+## 2026-12-16 · `felixpy/tailfin` — 浏览器里的 WebGPU 飞行模拟器：322 个目的地，云是光线步进算出来的
+
+**一句话震撼点**：打开一个网页就能飞——自动巡航停在少女峰上空，按 `2` 进驾驶舱、`K` 拍照、`M` 换天气；322 个目的地、可分享的 flyby 航线、参数化涂装工作室，体积云不是贴图而是在 TSL 节点图里做屏幕空间光线步进。
+
+**验真结论**（Track A，四维 **8.5 / 10** → PASS）
+- 确定性探针：461 文件 / 330 源码 / 代码占比 0.72 / 2.39 MB TypeScript+Python，`hasTests: true`，MIT，`redFlags` 为空。
+- `src/atmosphere/clouds/cloud-raymarch-shader.ts`（21.1 KB）：three.js **TSL 节点式着色**（`Fn`/`Loop`/`If`/`property`/`screenCoordinate`/`isBackgroundDepth`/`getViewPosition`），在 WebGPU 下用场景深度做全屏体积云步进，不侵入几何管线。
+- 测试是按系统拆的领域测试而非 smoke：`flight-dynamics`、`lateral-control`、`attitude`、`clouds`、`lighting`、`map-readiness`、`avionics`、`a350-clearance`、`flyby`、`flight-album`、`gamepad-input`、`flight-session`、`language` 等 30+ 个文件——**“地形瓦片是否就绪”是被断言的产品行为**。
+- 资产是脚本生成的：`studio/sr22t/fuselage.py`(20.6 KB)、`studio/sr22t/textures_livery.py`(20.0 KB) 生成机身与涂装，对应 README 的 Livery studio；`src/navigation/world-tours.catalog.ts`(28.4 KB) 是 322 个目的地目录；`scripts/playtest.mjs`(20.9 KB) 自动试飞。
+- 最近提交含真实外部 PR（#12 修 A350 主起落架舱门与轮子、#10 修贡献者头像透明度），双语 README + CONTRIBUTING/SECURITY/三类 issue 模板齐全。
+- 分项：震撼度与原创性 2.6/3、源码真实性 2.8/3、可蒸馏 1.5/2、信噪比与活跃度 1.6/2。
+- 扣分点：地形瓦片依赖外部在线地图服务，离线只剩本地小块；WebGPU 需桌面 Chrome + 硬件加速；建仓 2.5 天，机队与目的地仍在快速变化。
+
+**核心原理拆解**
+1. **姿态环 + 位置环 + auto-level**：按住持续转、松开自动回正，可关闭以保持姿态；点按做微调，键鼠/手柄/触屏共用一套语义。
+2. **屏幕空间体积云**：用场景深度与视图位置在片元里步进采样，云层不参与几何排序，能任意叠在地形与机体上。
+3. **“就绪”是显式状态**：地形加载拆成可断言的 `map-readiness`，避免飞进空区块。
+4. **分享即状态**：一次 flyby 是“机型 + 位置 + 光照 + 相机计划”的可粘贴文本，导入方先预览再飞——场景复现变成数据契约。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（桌面 Chrome + WebGPU）：
+  ```bash
+  git clone https://github.com/felixpy/tailfin.git && cd tailfin
+  pnpm install --frozen-lockfile && pnpm dev   # localhost:5173
+  ```
+- **可搬三点**：① TSL 写体积云，配合 `isBackgroundDepth` 只对天空算云；② 把资源加载拆成具名就绪态并写测试，别在 `onLoad` 里堆逻辑；③ “持续输入 + 松开回正”比“按一下固定转多少度”更好上手，且 auto-level 要做成可关闭开关。
+- **产品化**：把某个视角编码成可分享文本（机型+位置+光照+相机轨迹），既能传播，也是天然的回归测试样例。
+
+**已核实出处**
+- https://github.com/felixpy/tailfin （核验日期 2026-12-16；MIT）
+- 源码：`src/atmosphere/clouds/cloud-raymarch-shader.ts`、`src/navigation/world-tours.catalog.ts`、`studio/sr22t/*.py`
+- 完整报告：[benchmarks/reports/2026-12-16-tailfin.md](../benchmarks/reports/2026-12-16-tailfin.md)
+
+---
+
+## 2026-12-16 · `maxliebscher/WeedsJS` — 一个种子长出 95 种植物：器官原语 + 物种参数表，近景远景自动换档
+
+**一句话震撼点**：它不给你一堆 `.glb`，而是给“叶片、花、荚、芒”这些**器官原语**加一张**物种参数表**（高度/行距/根隙/柔度/LOD 档/色值），再用一个种子长出番茄、葡萄藤、蕨类、干草甸——而且能收：切甘蓝外层叶留在原地，甜菜要单独抬起，土豆得顺着匍匐茎找。
+
+**验真结论**（Track A，四维 **8.4 / 10** → PASS）
+- 确定性探针：156 文件 / 94 源码 / 代码占比 0.60 / 1.16 MB JS，`hasTests: true`，MIT，`redFlags` 为空。
+- `src/` 下 **52 个按植物学拆分的模块**（`crops.js` 47.3 KB、`grass.js` 33.8 KB、`garden-vines.js` 33.8 KB、`berry-bushes.js` 32.8 KB、`vine-form.js` 27.5 KB、`roots.js`、`stems.js`、`tissue.js`、`vineyard.js`、`marsh.js`、`great-ferns.js`…），不是一个大文件写完。
+- `src/plants.js`（792 行）：`plantBuilder(species)` 编译物种构建器；`plantShape(kind, variant, seed, compact, underground)` 同时控制变异、种子、近远景、地上/地下；导出 `helpers = {vec, direction, across, step, paint, leaf, grain, flower, pod, awn, pi, turn}` 作为器官原语。
+- `src/species.js`（9.9 KB）：`profile()` 冻结每物种的 `{height, rowSpacing, spacing, clearance, flex, detail, mid, green, gold, …}`（番茄 1.22 m / 行距 0.91 / 根隙 0.53 / flex 0.144；攀援豆 1.82 m 带 `pole: .014`）；`edible()` 定义 `harvest:'pick'` 与整株提起两种语义，并区分一年生与果园多年生。
+- 调用方 API 直接可量：`createPlantGeometry`、`getPlantData({lod, maturity})`、`createStandGeometry`、`plantCatalog.<species>.lods`。
+- 分项：震撼度与原创性 2.4/3、源码真实性 2.7/3、可蒸馏 1.7/2、信噪比与活跃度 1.6/2。
+- 扣分点：建仓 1.6 天，95 条目/23 群系只抽查了参数表与模块结构，未逐物种渲染核对；纯 CPU 生成几何，超大规模仍依赖 stand 实例化；只提供 Three.js 生态适配。
+
+**核心原理拆解**
+1. **器官原语与物种表分离**：原语管“怎么长一个器官”，参数表管“这个物种多大、多密、什么颜色”，换物种只换数据。
+2. **种子驱动变异**：`seed` 不同则形态不同，一片田不会看起来像复制粘贴。
+3. **两档表示**：近景有独立子房/花瓣/浆果，远景退化为简化形状并复用实例缓冲——这是“95 种还能跑”的关键。
+4. **收获是状态迁移**：`pick` 与整株移除语义分开，被采过的植株保留残留几何（外叶、茬），比删网格更有质感。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（只要几何，不需要渲染器）：
+  ```bash
+  git clone https://github.com/maxliebscher/WeedsJS.git && cd WeedsJS && npm install
+  # import { createPlantGeometry, getPlantData, createStandGeometry, plantCatalog } from 'weedsjs/geometry'
+  # createPlantGeometry('dandelion', { growth: 0, cutHeight: 0.022 })
+  ```
+- **可搬四条**：① 参数表冻结、几何函数只消费参数；② 器官原语化（`leaf/flower/pod/awn` 各一个函数）；③ 近景单 mesh + 远景实例化 stand，按距离切换；④ 收获/修剪做状态机，保留残留几何。
+
+**已核实出处**
+- https://github.com/maxliebscher/WeedsJS （核验日期 2026-12-16；MIT）
+- 源码：`src/plants.js`、`src/species.js` 及 `src/` 下 52 个植物模块；文档 `docs/API.md`
+- 完整报告：[benchmarks/reports/2026-12-16-weedsjs.md](../benchmarks/reports/2026-12-16-weedsjs.md)
+
+---
+
 ## 2026-12-15 · `cayden970207/nb3-pixel-character-craft` — 先程序化生成 IK 人体当底稿，再让 AI 只负责“换皮”：像素角色从此可复现
 
 **一句话震撼点**：它不指望扩散模型一次画出 8 方向一致的像素小人，而是先把两骨骼 IK 生成的灰模按 10 倍以上整数放大印到洋红底卡上，让 Nano Banana 3 只做风格迁移，再用**梯度自相关测出模型实际像素步距 + 亚像素网格相位对齐 + 块中心采样**，把结果无损抽回 1 像素精确的透明精灵图；横版左右双向只需 1 次生成，靠像素镜像补齐。

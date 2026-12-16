@@ -6,6 +6,30 @@
 
 ---
 
+## 2026-12-16 · `CharlieDreemur/Anyone3D` — 一张人像变成可编辑表情键的 Blender 头，但最硬的两环在闭源模型里（Track A，7.6 / 10）
+
+**候选是什么**：一个 Agent Skill：人像 → 三表情对照表（GPT Image）→ 可选 Tripo 底模 → Blender 对齐面部、切开唇缝、建牙齿牙龈舌头、绑 `smile`/`jawOpen` 等 shape key。探针：37 文件 / 17 源码 / 124 KB Python，代码占比 0.46，`hasTests: true`，MIT，`redFlags` 为空，1.0 天 112★。
+
+**为什么只进观望**
+- **决定成品像不像的环节不在仓库里**：表情表必须由 GPT Image 生成；从照片起步时作者“强烈推荐”Tripo 出底模。无法端到端复现，也无法判断失败是算法问题还是模型问题。
+- **代码体量小**：17 个源码文件、124 KB，核心价值集中在 `oral.py` 与流程编排，其余是多步 Blender 操作的胶水。
+- **本轮未做本地实跑**：离线 `tests/smoke.py` 需要 Blender 5.2.5 + Python 3.10+ + Pillow，本轮未安装执行；结论基于源码、测试脚本与发布元数据。
+- **建仓 1 天，只有一个示例**（Sam），对不同人种/发型的泛化稳定性未知。
+
+**已经核实为真的部分**
+- `scripts/oral.py`（23.1 KB）不是示意图：`_path()` 沿前表面按 x 分 32 个 bin 取每 bin 的最小深度来追踪唇谷，`np.minimum.at` 合并同 bin 点，能跨 UV 岛且不依赖拓扑；对“口鼻部曲率大、嘴角靠后”有专门处理。
+- 质量闸门写得具体：邻点少于 24 个抛“唇面不够密，检查正视图与缩放”，某段无有限深度抛“嘴唇稀疏或张开，检查唇缝/朝向/闭口 GLB”。
+- `tests/test_sheet.py`、`tests/test_tripo.py` 覆盖切表与 Tripo 路径；`examples/sam/points.json` 是真实标定点。
+- 发布 `sam-showcase-v1`：243 MB `.blend` + SHA-256，含 5 个表情滑杆与 240 帧时间线，标注 Blender 5.2.5 LTS 测试。
+
+**分项**：震撼度与原创性 2.3/3、源码真实性 2.3/3、可蒸馏 1.5/2、信噪比与活跃度 1.5/2 = **7.6**
+
+**触发 PASS 的条件**：给出不依赖闭源模型的本地底模路径且结果可比；或提供 3 个以上不同人像的成品对比与失败案例。任一条即可重测转正。
+
+**出处**：https://github.com/CharlieDreemur/Anyone3D （核验日期 2026-12-16；MIT）；报告 [reports/2026-12-16-anyone3d.md](reports/2026-12-16-anyone3d.md)
+
+---
+
 ## 2026-12-15 · `krishnerkar/sagrada-familia` — 144 年建造史做成可逐帧复核的两分钟电影（Track A，7.9 / 10）
 
 **候选是什么**：两分钟短片《Casa de Llum》，Blender 4.5 + Cycles、3840×2160、24 fps、17 个序列、2,880 帧，附 19 个可打开的 `.blend` 相机研究、12 组“成片 vs 视口”对照、LiDAR 与历史照片注册证据。探针：2,670 文件 / 1,103 源码 / 4.2 MB Python / `hasTests: true` / `redFlags: no-license`。

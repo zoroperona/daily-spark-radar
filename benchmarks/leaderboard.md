@@ -2,10 +2,16 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：29 组（**17 PASS** / **6 WATCHLIST** / **6 REJECTED**）
+- **总计实测**：35 组（**21 PASS** / **7 WATCHLIST** / **7 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-16 | agents-coding | A | `walidboulanouar/freefall` | **PASS** | 9.2 / 10 | 模型边写边执行，靠“屏幕真的变了没”推进，而不是等固定时间 | [报告](reports/2026-12-16-freefall.md) |
+| 2026-12-16 | agents-coding | A | `HyunSeob/droidpod` | **PASS** | 8.9 / 10 | 手机自己跑 MCP 服务器：一个 APK、不要电脑、不要 root | [报告](reports/2026-12-16-droidpod.md) |
+| 2026-12-16 | gamedev-3d | A | `felixpy/tailfin` | **PASS** | 8.5 / 10 | 浏览器里的 WebGPU 飞行模拟器，322 个目的地，云是光线步进算的 | [报告](reports/2026-12-16-tailfin.md) |
+| 2026-12-16 | gamedev-3d | A | `maxliebscher/WeedsJS` | **PASS** | 8.4 / 10 | 一个种子长出 95 种植物：器官原语 + 物种参数表，近远景自动换档 | [报告](reports/2026-12-16-weedsjs.md) |
+| 2026-12-16 | gamedev-3d | A | `CharlieDreemur/Anyone3D` | WATCHLIST | 7.6 / 10 | 人像变可编辑表情键的 Blender 头，但最硬两环在闭源模型里 | [报告](reports/2026-12-16-anyone3d.md) |
+| 2026-12-16 | gamedev-3d | A | 刷星与伪装破解站簇「第五簇」（12 仓） | REJECTED | 1.0 / 10 | 开始生成十几 KB 假源码绕过“零源码”判据，0 fork 暴露 | [报告](reports/2026-12-16-star-farm-5.md) |
 | 2026-12-15 | gamedev-3d | A | `cayden970207/nb3-pixel-character-craft` | **PASS** | 8.6 / 10 | 先程序化 IK 人体当底稿，再让 AI 只换皮：像素角色可复现 | [报告](reports/2026-12-15-nb3-pixel-character-craft.md) |
 | 2026-12-15 | agents-coding | A | `SamG-Coder/BlenderCLI` | **PASS** | 8.4 / 10 | 把 Blender 改成一行一 JSON 的常驻服务，Agent 流式建模 | [报告](reports/2026-12-15-blendercli.md) |
 | 2026-12-15 | gamedev-3d | A | `krishnerkar/sagrada-familia` | WATCHLIST | 7.9 / 10 | 144 年建造史做成逐帧可复核电影，但无 LICENSE | [报告](reports/2026-12-15-sagrada-familia.md) |
