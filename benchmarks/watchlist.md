@@ -6,6 +6,30 @@
 
 ---
 
+## 2026-12-17 · `directed-games/charbaby` — 参考图到写实 3D 角色的全管线工程，但作者自述尚未通过任何人工视觉评审（Track A，7.4 / 10）
+
+**候选是什么**：本地 headless 的“多视图参考图 → 带 53 骨骼 / 67 表情形态键 / 4K PBR 皮肤 / 发丝”的写实角色引擎，输出 GLB/FBX/USD 面向 Three.js/WebGPU、Blender/Cycles、Unreal，带 `charbaby-mcp` 与三步人工审批的 `skills/charbaby-director/SKILL.md`。探针：1,820 文件 / 556 源码 / 9.66 MB Python+JS+Rust，代码占比 0.31，`hasTests: true`，MIT，`redFlags` 为空，2.3 天 146★ / 18 fork。
+
+**为什么只进观望**
+- **作者自己声明未完成**：README 写明 “work in progress… nothing has passed independent human visual review yet, and a fresh end-to-end build is the next item on the roadmap”；路线图里多项标为“工程已合并、待新鲜渲染验证”，A12 外部人工评审**未开始**。
+- **一次性快照、历史不可复核**：提交只有 1 次 `Initial public snapshot of charbaby`（加 1 次 README 安装命令 PR 与 1 次修复提交）；ROADMAP 引用的 `rollback/*`、`checkpoint/*` 标签都在私有开发仓，公开仓无法检出。
+- **运行门槛重**：需要 Blender 5.3 + MPFB2 扩展、NVIDIA CUDA GPU（开发机 24 GB VRAM）、本地 ComfyUI/Hugging Face 缓存模型；macOS/Linux 只有 CPU 慢路径，作者自述多平台“Expect rough edges”。
+- **成品质量无法验证**：本轮未装 Blender/CUDA 实跑，仓库没有经过独立评审的成品对比；`cam_solve.py` 的先验路径里还留着开发期目录名候选。
+
+**已经核实为真的部分**
+- `tests/unit/` 下 **134 个测试文件**（`test_bald_head_v2.py` 23.9 KB、`test_canonical_scalp_and_admm_rod.py` 17.4 KB、`test_face_camera_stability.py` 16.3 KB 等）；`pyproject.toml` 定义 `charbaby` 与 `charbaby-mcp` 入口。
+- `src/charbaby/fit3d/cam_solve.py`（89.4 KB）是真实多视图相机求解：RootSIFT 互近邻 + USAC_MAGSAC 基础矩阵与 Kruppa 焦距初始化、DINOv2-Large 粗匹配 + 多焦距 EPnP RANSAC、GPU 平面单应 ZNCC 稠密跟踪、解析 Schur 补 LM 联合 BA（带 `focal_sigma_px`）、MediaPipe 478 地标 + trimmed Sim(3) ICP 配准。
+- 核心模块体量真实：`stages/bake_skin_pbr.py` 193.9 KB、`hair/hair_engine_v3.py` 175.0 KB、`benchmarks/hair/reproduce_baseline.py` 166.8 KB、`hair/canonical_scalp.py` 155.6 KB，与 README 管线阶段一一对应。
+- `docs/ROADMAP.md` 治理规则诚实：工程通过 / 独立人工视觉评审 / 发布法务批准三件事分开，禁止自证。
+
+**分项**：震撼度与原创性 2.4/3、源码真实性 2.4/3、可蒸馏 1.5/2、信噪比与活跃度 1.1/2 = **7.4**
+
+**触发 PASS 的条件**：给出一次可复现的干净端到端构建（参考图 + 命令 + 产物 + 失败案例），最好附一组独立视觉评审的前后对比；或开放可核对的提交历史。
+
+**出处**：https://github.com/directed-games/charbaby （核验日期 2026-12-17；MIT）；报告 [reports/2026-12-17-charbaby.md](reports/2026-12-17-charbaby.md)
+
+---
+
 ## 2026-12-16 · `CharlieDreemur/Anyone3D` — 一张人像变成可编辑表情键的 Blender 头，但最硬的两环在闭源模型里（Track A，7.6 / 10）
 
 **候选是什么**：一个 Agent Skill：人像 → 三表情对照表（GPT Image）→ 可选 Tripo 底模 → Blender 对齐面部、切开唇缝、建牙齿牙龈舌头、绑 `smile`/`jawOpen` 等 shape key。探针：37 文件 / 17 源码 / 124 KB Python，代码占比 0.46，`hasTests: true`，MIT，`redFlags` 为空，1.0 天 112★。

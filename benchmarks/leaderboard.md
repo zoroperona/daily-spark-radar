@@ -2,10 +2,15 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：35 组（**21 PASS** / **7 WATCHLIST** / **7 REJECTED**）
+- **总计实测**：40 组（**23 PASS** / **8 WATCHLIST** / **9 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-17 | gamedev-3d | A | `TiElixir/blender-anything` | **PASS** | 9.1 / 10 | 手机视频先解相机与平面尺寸再进 Blender，每个物体标明实测/估计/猜测 | [报告](reports/2026-12-17-blender-anything.md) |
+| 2026-12-17 | agents-coding | A | `lymvista/DeskDive` | **PASS** | 8.9 / 10 | 16 MB 原生 Rust 桌面 Agent，危险动作卡本地确认门且确认时重抓一帧复核 | [报告](reports/2026-12-17-deskdive.md) |
+| 2026-12-17 | gamedev-3d | A | `directed-games/charbaby` | WATCHLIST | 7.4 / 10 | 参考图到写实 3D 角色全管线，但作者自述未过人工视觉评审 | [报告](reports/2026-12-17-charbaby.md) |
+| 2026-12-17 | hacks-tools + gamedev-3d | A | 伪装商业软件刷星簇「第六簇」（14 仓） | REJECTED | 1.0 / 10 | 同一套 Vite 假源码模板套到 14 个商业软件名，0 fork | [报告](reports/2026-12-17-star-farm-6.md) |
+| 2026-12-17 | agents-coding | A | `icodehq/icode-dive` | REJECTED | 5.7 / 10 | 头号卖点“语音调度 12 个编码 Agent”只在 README/落地页，源码不存在 | [报告](reports/2026-12-17-icode-dive.md) |
 | 2026-12-16 | agents-coding | A | `walidboulanouar/freefall` | **PASS** | 9.2 / 10 | 模型边写边执行，靠“屏幕真的变了没”推进，而不是等固定时间 | [报告](reports/2026-12-16-freefall.md) |
 | 2026-12-16 | agents-coding | A | `HyunSeob/droidpod` | **PASS** | 8.9 / 10 | 手机自己跑 MCP 服务器：一个 APK、不要电脑、不要 root | [报告](reports/2026-12-16-droidpod.md) |
 | 2026-12-16 | gamedev-3d | A | `felixpy/tailfin` | **PASS** | 8.5 / 10 | 浏览器里的 WebGPU 飞行模拟器，322 个目的地，云是光线步进算的 | [报告](reports/2026-12-16-tailfin.md) |

@@ -4,6 +4,43 @@
 
 ---
 
+## 2026-12-17 · `TiElixir/blender-anything` — 手机拍一段房间视频，先解出真实米制相机与尺寸再进 Blender，每个物体标明“实测 / 估计 / 猜测”
+
+**一句话震撼点**：它不让模型凭画面目测建模，而是用自写的联合求解器从手机视频里**同时解出每帧相机位姿和墙面/地面/屋顶平面**，靠地砖、砖块或门高把整个场景定到真实米制，再把带标准误的尺寸交给脚本在 Blender 里重建、拟合手机逐帧曝光与灯光；扫地机器人 App 的户型图、手机 LiDAR 扫描都能拿来当“第二意见”交叉证伪。
+
+**验真结论**（Track A，四维 **9.1 / 10** → PASS）
+- 确定性探针：46 文件 / 18 源码 / 代码占比 **0.39** / 150,649 B Python，`hasTests: true`，`requirements.txt`（numpy / scipy / pillow），`skills/blender-anything/SKILL.md`，MIT，`redFlags` 为空；1.0 天 257★ / 19 fork。
+- 源码抽读 `skills/blender-anything/scripts/solve_scene.py`（25.6 KB）：自写相机模型（yaw/pitch/roll + 焦距 + k1 畸变）、统一平面约束（`vertical/level/plane` + 房间多边形角点，首个竖面固定消规范自由度）、点投影到 1–3 个所属面（超 3 面直接报错）、**图着色分组的数值雅可比** + Huber 型鲁棒代价 `2*(sqrt(1+r²)-1)` + 自适应阻尼 Levenberg–Marquardt；`resect()` 多航向搜索初值、`repair()` 摘除不一致相机/点重放、`relations` 支持已知距离（门高 2.1 m）、`grids` 把地砖接缝当精确间距；结果带 `stderr` 标准误。
+- `scripts/scan.py`（44.4 KB）：手写 PLY（ASCII/二进制含 list 面片）/OBJ/LAS 读取器，`prepare / align / feed / cameras` 分别做清理找墙、与解算结果比对偏差、用扫描距离定尺、导入 RealityScan 相机。
+- `tests/test_solver.py`：Room（含斜墙、26 机位、1.5 px 手标噪声、2% 错标、半米/15° 初值偏差）、Street（两面立面 + 斜屋顶 + 已知门高）、NoSurfaces（绕单体环拍）三套带真值场景；断言“全部相机求解 / 点中位误差 < 2 cm / 房间边长误差 ≤ 4 cm / 85% 的点落在自身 3σ 内”。`examples/{night-room,courtyard}` 各带 `clip.mp4` + `scene.json` + `truth.json`；CI 在 Python 3.10 与 3.13 上跑全部单测。
+- `SKILL.md`（9.1 KB）把流程写成 `frames → marks → solve → measure → build → light → compare` 闭环，强制 `evidence(obj, 'measured'|'estimated'|'guessed', …)` 证据表，并写明“视频里有人的家”隐私边界（不出现人、替换可读屏幕/照片/车牌、未经要求不上传素材）。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.7/3、可蒸馏 1.9/2、信噪比与活跃度 1.7/2。
+- 扣分点：建仓 1 天、单作者 6 次提交；作者自述只在 Claude Code + Claude Opus 5.5 上试过；精度表来自合成测试片（脚本放标点 + 人手级噪声），真实手机视频的模糊/遮挡泛化未知；本轮未安装 Blender 5 实跑端到端重建。
+
+**核心原理拆解**
+1. **先量后建**：先解相机与平面几何得到带 σ 的米制尺寸，再让脚本按数据建模，避免目测猜尺寸。
+2. **第二来源只做证伪**：扫地机户型图、LiDAR 扫描、RealityScan 点云用来核对墙角与比例（“墙歪 19°，地图显示 18°”），不替代解算。
+3. **证据分级进资产**：`measured` 只指求解器或三角化放下的点，不是“看着像”；`estimated` / `guessed` 必须写明理由，让下游知道哪块能信。
+4. **曝光先行再做颜色**：先拟合每帧曝光与镜头雾化，再调灯光与材质色偏，否则是在拟合手机自动曝光。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（需要 Blender 5、ffmpeg、Python 3.10+）：
+  ```bash
+  git clone https://github.com/TiElixir/blender-anything && cd blender-anything
+  python -m unittest discover tests -v
+  # Claude Code：/plugin marketplace add TiElixir/blender-anything
+  #             /plugin install blender-anything@blender-anything
+  ```
+- **可直接搬的“视频 → 带误差 3D”四件套**：① 把房间/立面/屋顶/地面统一归约成平面，点只按所属面投影；② 已知尺寸或网格间距作为关系项进最小二乘，而不是事后整体缩放；③ 每个坐标输出标准误 σ，验收看“是否落在 3σ 内”；④ 把 `evidence(level, reason, err_cm)` 写进产物，任何 AI 重建真实场景的管线都该抄。
+- **Agent Skill 写法借鉴**：把“什么时候不该用”（大片植被/地形/水面/人群直接劝退）、每步该读报告哪个字段（median miss、SCALE IS A GUESS、WEAK DEPTH）和隐私边界写成可执行指令，是约束型 Skill 的范本。
+
+**已核实出处**
+- https://github.com/TiElixir/blender-anything （核验日期 2026-12-17；MIT）
+- 源码：`skills/blender-anything/scripts/solve_scene.py`、`skills/blender-anything/scripts/scan.py`、`skills/blender-anything/SKILL.md`、`tests/test_solver.py`、`examples/{night-room,courtyard}/`
+- 完整报告：[benchmarks/reports/2026-12-17-blender-anything.md](../benchmarks/reports/2026-12-17-blender-anything.md)
+
+---
+
 ## 2026-12-16 · `felixpy/tailfin` — 浏览器里的 WebGPU 飞行模拟器：322 个目的地，云是光线步进算出来的
 
 **一句话震撼点**：打开一个网页就能飞——自动巡航停在少女峰上空，按 `2` 进驾驶舱、`K` 拍照、`M` 换天气；322 个目的地、可分享的 flyby 航线、参数化涂装工作室，体积云不是贴图而是在 TSL 节点图里做屏幕空间光线步进。

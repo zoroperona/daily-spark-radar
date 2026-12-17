@@ -6,6 +6,43 @@
 
 ---
 
+## 2026-12-17 · 伪装商业软件刷星簇「第六簇」（14 仓）— 同一套 Vite 假源码模板套到 14 个商业软件名上（Track A，1.0 / 10）
+
+**结论：REJECTED，簇评分 1.0 / 10。14 仓合计约 2,305★，无一提供可运行代码。**
+
+- **仓库（全部 0 fork、0 issue，建仓 3–4 天，星数 163–175）**：
+  - `hacks-tools`（8 仓）：`Pingpeterson/redgate-sql-compare-15`(175★)、`cnunes2002/kakoune`(166★)、`highwolf193/gams`(164★)、`davisalbert1/inductive-automation-ignition`(163★)、`bird-open-build-79/vector35-binary-ninja`(167★)、`Hubcoolstack/bruker-topspin`(165★)、`Highdeeplab81/lazygit`(164★)、`jordanjudith1990/codesys`(163★)；
+  - `gamedev-3d`（6 仓）：`lindasanders8307/foundry-modo-17`(165★)、`tiwariphilip52/sidefx-houdini-education`(165★)、`pedro-grigoriev1705/sidefx-houdini-indie-20-5`(164★)、`kofi-studio2003/thinking-particles`(165★)、`Herrerakhanh36/beast`(163★)、`dedi-wei1995/quadspinner-gaea`(165★)。
+- **构建产物指纹**：每仓都有 `docs/assets/app.<hash>.js`（14.9–15.4 KB）+ `docs/assets/dom.<hash>.js`（反复出现的 9,745 B / 10,107 B 两种体积），与第五簇 A 组同一模板。
+- **装饰性存根**：6–13 个 1.1–2.0 KB 的多语言存根（`tools/config.cpp`、`cmd/config.go`、`src/config.py`、`files/config.rs`、`lib/config.rb` 等），无 manifest、无测试，License 为 `NOASSERTION`。
+- **自相矛盾**：如 `Highdeeplab81/lazygit` 描述称 “the Go app”，探针语言却是 Rust/Ruby/Shell/C++ 且代码仅约 11.5 KB。
+
+**给读者的提醒**：搜索这些商业软件名时，带 `*-2026`、`*-demo`、`*-desktop`、`*-portable` 话题、0 fork、只有 `docs/` 与若干 1 KB 多语言存根的仓库基本都是此类陷阱。
+
+**出处**（核验日期 2026-12-17，逐仓 `node scripts/audit_repo.mjs <owner/repo>` 与 Git Trees API 比对）：上述 14 个仓库；报告 [reports/2026-12-17-star-farm-6.md](reports/2026-12-17-star-farm-6.md)
+
+---
+
+## 2026-12-17 · `icodehq/icode-dive` — 头号卖点“语音调度 12 个编码 Agent”只存在于 README 和落地页，源码里没有（Track A，5.7 / 10）
+
+**结论：REJECTED，总分 5.7 / 10。底层桌面 harness 是真的，但核心差异化能力在源码中不存在，属严重名不副实。**
+
+**候选是什么**：自述为 OpenAI Skydive 的开源替代——语音优先 computer-use harness，“一个声音同时调度桌面动作与 Claude Code、Codex、Gemini CLI、Cursor 等 12 个编码 Agent”。探针：245 文件 / 125 源码 / 804 KB（Go 414 KB + TS 289 KB），代码占比 0.51，`hasTests: true`，Apache-2.0，`redFlags` 为空；1.7 天 507★ / 17 fork，两天连发 9 个版本。
+
+**为什么淘汰**
+- **全仓代码检索证实卖点未实现**：GitHub code search API 搜 `claude-code` 仅命中 5 个文件（README + 4 个 docs HTML）；搜 `codex` 的 22 个命中全是 README/docs/图标 SVG；搜 `gemini-cli` 5 个命中全是文档；搜 `exec.Command` 只命中 macOS/Linux 桌面桥（调系统采集工具）。`desktop/src/main/main.ts`（48 KB）里也没有任何编码 Agent 启动逻辑。
+- **工具注册表只有桌面工具**：`observe, observe_region, wait_for_change, plan, mark, click, type, press, scroll, drag, open_url, open_app, done, fail`——没有任何调用编码 Agent 的 tool。
+- **文档互相矛盾**：v0.3.0 README 称已改为 realtime-only、删除了 whisper.cpp 路径；`docs/agent-voice/index.html` 仍写 “Local whisper.cpp remains the default speech path”。
+- **演示与评测口径**：demo 用离线 mock 模型 + mock 桌面桥录制；`docs/evaluation.md` 自认真实模型 benchmark 尚未发布；仓库内嵌十余个 SEO 对比/地区落地页，信噪比低。
+
+**已经核实为真的部分**：Go sidecar 的三模式 policy（dry-run/review/auto、动作上限、间隔限流、Win/Alt+F4/Ctrl+Shift+Esc 敏感键）、内存帧调度器（不落盘）、缩略图差分 `wait_for_change`、串行 tool bridge 与审批/日志都是真的，且有 167 个 Go 测试。若后续真正提交编码 Agent 调用实现并发布真实模型评测，可重新立项。
+
+**分项**：震撼度与原创性 1.5/3、源码真实性 2.2/3、可蒸馏 1.5/2、信噪比与活跃度 0.5/2 = **5.7**
+
+**出处**：https://github.com/icodehq/icode-dive （核验日期 2026-12-17；Apache-2.0）；报告 [reports/2026-12-17-icode-dive.md](reports/2026-12-17-icode-dive.md)
+
+---
+
 ## 2026-12-16 · 刷星与伪装破解站簇「第五簇」（12 仓）— 开始生成假源码来绕过“零源码”判据（Track A，1.0 / 10）
 
 **结论：REJECTED，簇评分 1.0 / 10。12 仓合计约 2,093★，无一提供可运行代码。**

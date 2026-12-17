@@ -4,6 +4,43 @@
 
 ---
 
+## 2026-12-17 · `lymvista/DeskDive` — 16 MB 原生 Rust 单二进制桌面 Agent：破坏性动作卡在本地确认门，确认时还会重抓一帧复核现场
+
+**一句话震撼点**：不是 Electron 套壳，而是把桌面采集、规划、语音、安全门和 MCP 服务器压进一个 **16.3 MB 的 Rust 二进制**：模型或 MCP 想点“Delete / Send / Pay”或往终端敲 `rm`，都会被扣在本地 `Confirm` 按钮后面——**协议里根本没有 `confirm` 字段**，而且用户点确认时它会**重新抓一帧**和提议时的画面对比，屏幕变了或超时就拒绝执行。
+
+**验真结论**（Track A，四维 **8.9 / 10** → PASS）
+- 确定性探针：182 文件 / 116 源码 / 代码占比 **0.64** / 1.58 MB（Rust 1.40 MB + Python 84.7 KB），`hasTests: true`，`Cargo.toml` + `engine/{dexter,vlx}/pyproject.toml`，`skills/deskdive/SKILL.md`，MIT OR Apache-2.0，`redFlags` 为空；1.6 天 1,167★ / 127 fork（fork 比 10.9%），6 位贡献者（含外部 PR：默认仅采集当前显示器、Dexter 点击收尾、KDE KWin ScreenShot2 采集等），48 小时内 3 个版本均带 5 平台归档 + `SHA256SUMS`。
+- `src/control/gate.rs`（8.7 KB）：`destructive()` 分词命中 `delete/remove/trash/send/submit/purchase/buy/pay/checkout/publish/grant/revoke/permissions/approve/allow` 进 `Gate::Review`；`shell()` 对**将要输入的文本**另查危险命令词（`rm/del/mkfs/dd/chmod/diskpart/remove-item…`）；`acts_on_desktop()` 用穷尽 `match` 把“看/画 HUD/停止”与“真正操作桌面”分开；`RepeatGuard` 对同一动作（点击容差 0.008）连续 4 次即拦。
+- `src/control/owner/review.rs`（4.3 KB）：`propose()` 挂起待审动作并弹带 deadline 的确认条；`confirm_review()` 先重新抓帧再 `gate::recheck(&before, &after)`，屏幕已变或超时即失败；模型只能撤回自己的提案，不能代确认。
+- `src/mcp.rs` 单测锁死 `{"update":…, "confirm":true}` 必须解析失败；`tests/mcp_suite.rs` 有 `mcp_delete_requires_local_review_no_tool_can_confirm_or_bypass_it`、`physical_pause_and_emergency_lock_reject_desktop_tools_until_explicit_resume`、`invalid_capture_constraints_never_default_to_an_unscoped_screenshot`。
+- `src/desktop/x11/capture.rs`：MIT-SHM 1.2 段用自有 fd + `read_exact_at`，避开 unsafe mmap 与崩溃残留；`src/session.rs` 探测显示服务器会检查 X lock 文件 pid 是否存活，避免把裸 Xvfb 连接重置；`mcp` 通道永不弹交互提示。
+- 工程佐证：`tests/control_suite.rs` 155.6 KB（74 个测试），`models_brain_suite.rs` 72.6 KB、`cli_suite.rs` 57.2 KB、`platform_suite.rs` 44.8 KB、`routing_suite.rs` 30.9 KB；`engine/dexter` 是带 GPU 测试的本地 CUDA 指针模型 worker；`NOTICE` 透明列出设计致谢（opendyv、open-skydive、freefall、OPENDIVE、Steelman-Labs/dexter），声明未打包上游代码与权重。
+- 分项：震撼度与原创性 2.6/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+- 扣分点：`<6 ms` 采集、`10.74 ms` 急停、RTX 4090 上 `25 ms/step` 等性能数字本轮未实跑复现；主要在 Linux X11 验证，Wayland 原生只能采集不能注入输入；站点带若干 SEO 落地页与 benchmark 海报；建仓 1.6 天，长期维护未知。
+
+**核心原理拆解**
+1. **确认门是执行路径上的状态机**：危险动作在 `gate::classify` 就进入 `Pending`，远程协议没有确认入口，只有本地 overlay 的用户点击能推进。
+2. **确认时复核现场（recheck）**：从提议到确认之间屏幕可能已变，重抓一帧比对，解决“确认的是旧画面”的 TOCTOU 问题。
+3. **危险词表覆盖“目标标签 + 输入文本 + 预期效果”**：把命令敲进终端和点击“删除”同等对待，再加连续重复动作护栏。
+4. **原生单二进制 + 进程内状态机**：Rust 直接调 X11/Win32/CoreGraphics，本地 CUDA 小模型把高频指针动作从云端摘下来。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（先读 `scripts/install.sh` 再执行；或 `cargo install --locked --git https://github.com/lymvista/DeskDive`）：
+  ```bash
+  deskdive doctor --json          # 解析缺失依赖与修复命令
+  deskdive run --text-only --prompt "Describe the active window."
+  deskdive mcp --print-config     # 打印非破坏性 stdio MCP 片段，只加 deskdive 一项
+  ```
+- **可直接搬的“桌面自动化安全门”四件套**：① 动作分类穷尽 `match`，新增动作编译期强制归类；② 提议时存基线帧、确认时重抓一帧 `recheck`，不一致或超时拒绝；③ 危险词分词表覆盖目标标签、输入文本与预期效果，加连续重复动作护栏；④ 远程协议不暴露 `confirm` 字段，并用单测锁死。
+- **工程细节**：X11 探测先看 lock 文件 pid 再决定是否连接；MCP 通道永不弹交互提示——对任何“常驻桌面服务 + Agent 接入”都实用。
+
+**已核实出处**
+- https://github.com/lymvista/DeskDive （核验日期 2026-12-17；MIT OR Apache-2.0）
+- 源码：`src/control/gate.rs`、`src/control/owner/review.rs`、`src/mcp.rs`、`src/session.rs`、`src/desktop/x11/capture.rs`、`skills/deskdive/SKILL.md`
+- 完整报告：[benchmarks/reports/2026-12-17-deskdive.md](../benchmarks/reports/2026-12-17-deskdive.md)
+
+---
+
 ## 2026-12-16 · `walidboulanouar/freefall` — 模型边写边执行：一行一条命令、写完就跑，靠“屏幕真的变了没”决定下一步
 
 **一句话震撼点**：它把 computer-use 从“截一张图 → 等一整轮计划 → 再点一下”改成**流式执行**——规划模型每写完一行命令就立刻执行，同时继续往下写；执行完不靠 `sleep` 等，而是用“动作之后捕获到的变更帧”判定屏幕是否真的反应了，没反应就把这条事实回灌给模型（“Return 可能没提交表单，试试点 Search 按钮”），并拒绝把随后的 `done` 当成完成。当天 OpenAI 发布同类产品后，作者用它自己反过来做实验，几小时内交出了这个开源实现。

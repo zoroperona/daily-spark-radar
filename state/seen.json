@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-16T01:00:00.000Z",
-  "lastUpdatedAt": "2026-12-16T01:00:00.000Z",
+  "lastCheckedAt": "2026-12-17T01:00:00.000Z",
+  "lastUpdatedAt": "2026-12-17T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -67,7 +67,27 @@
     "deepaksinghmourya2-web/studio-one-config",
     "ReyesSv/sidefx-houdini-environment",
     "mehar677/pitney-bowes-mapinfo-pro",
-    "11charts/11charts-app"
+    "11charts/11charts-app",
+    "TiElixir/blender-anything",
+    "lymvista/DeskDive",
+    "directed-games/charbaby",
+    "icodehq/icode-dive",
+    "Pingpeterson/redgate-sql-compare-15",
+    "lindasanders8307/foundry-modo-17",
+    "tiwariphilip52/sidefx-houdini-education",
+    "pedro-grigoriev1705/sidefx-houdini-indie-20-5",
+    "kofi-studio2003/thinking-particles",
+    "cnunes2002/kakoune",
+    "highwolf193/gams",
+    "davisalbert1/inductive-automation-ignition",
+    "bird-open-build-79/vector35-binary-ninja",
+    "Hubcoolstack/bruker-topspin",
+    "Highdeeplab81/lazygit",
+    "Herrerakhanh36/beast",
+    "jordanjudith1990/codesys",
+    "dedi-wei1995/quadspinner-gaea",
+    "Intelfy-Co/virality-skills",
+    "wisp17-afk/magpie-window-upscaler"
   ],
   "seenTweetIds": [],
   "seenUrls": [
@@ -129,7 +149,27 @@
     "https://github.com/deepaksinghmourya2-web/studio-one-config",
     "https://github.com/ReyesSv/sidefx-houdini-environment",
     "https://github.com/mehar677/pitney-bowes-mapinfo-pro",
-    "https://github.com/11charts/11charts-app"
+    "https://github.com/11charts/11charts-app",
+    "https://github.com/TiElixir/blender-anything",
+    "https://github.com/lymvista/DeskDive",
+    "https://github.com/directed-games/charbaby",
+    "https://github.com/icodehq/icode-dive",
+    "https://github.com/Pingpeterson/redgate-sql-compare-15",
+    "https://github.com/lindasanders8307/foundry-modo-17",
+    "https://github.com/tiwariphilip52/sidefx-houdini-education",
+    "https://github.com/pedro-grigoriev1705/sidefx-houdini-indie-20-5",
+    "https://github.com/kofi-studio2003/thinking-particles",
+    "https://github.com/cnunes2002/kakoune",
+    "https://github.com/highwolf193/gams",
+    "https://github.com/davisalbert1/inductive-automation-ignition",
+    "https://github.com/bird-open-build-79/vector35-binary-ninja",
+    "https://github.com/Hubcoolstack/bruker-topspin",
+    "https://github.com/Highdeeplab81/lazygit",
+    "https://github.com/Herrerakhanh36/beast",
+    "https://github.com/jordanjudith1990/codesys",
+    "https://github.com/dedi-wei1995/quadspinner-gaea",
+    "https://github.com/Intelfy-Co/virality-skills",
+    "https://github.com/wisp17-afk/magpie-window-upscaler"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -166,7 +206,12 @@
     "tailfin",
     "weedsjs",
     "anyone3d",
-    "star-farm-5"
+    "star-farm-5",
+    "blender-anything",
+    "deskdive",
+    "charbaby",
+    "icode-dive",
+    "star-farm-6"
   ],
   "entries": [
     {
@@ -550,6 +595,72 @@
       "score": 1,
       "slug": "star-farm-5",
       "report": "benchmarks/reports/2026-12-16-star-farm-5.md"
+    },
+    {
+      "date": "2026-12-17",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "TiElixir/blender-anything",
+      "verdict": "PASS",
+      "score": 9.1,
+      "slug": "blender-anything",
+      "report": "benchmarks/reports/2026-12-17-blender-anything.md"
+    },
+    {
+      "date": "2026-12-17",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "lymvista/DeskDive",
+      "verdict": "PASS",
+      "score": 8.9,
+      "slug": "deskdive",
+      "report": "benchmarks/reports/2026-12-17-deskdive.md"
+    },
+    {
+      "date": "2026-12-17",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "directed-games/charbaby",
+      "verdict": "WATCHLIST",
+      "score": 7.4,
+      "slug": "charbaby",
+      "report": "benchmarks/reports/2026-12-17-charbaby.md"
+    },
+    {
+      "date": "2026-12-17",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "icodehq/icode-dive",
+      "verdict": "REJECTED",
+      "score": 5.7,
+      "slug": "icode-dive",
+      "report": "benchmarks/reports/2026-12-17-icode-dive.md"
+    },
+    {
+      "date": "2026-12-17",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "cluster:14-repos-star-farm-6",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "star-farm-6",
+      "report": "benchmarks/reports/2026-12-17-star-farm-6.md",
+      "repos": [
+        "Pingpeterson/redgate-sql-compare-15",
+        "lindasanders8307/foundry-modo-17",
+        "tiwariphilip52/sidefx-houdini-education",
+        "pedro-grigoriev1705/sidefx-houdini-indie-20-5",
+        "kofi-studio2003/thinking-particles",
+        "cnunes2002/kakoune",
+        "highwolf193/gams",
+        "davisalbert1/inductive-automation-ignition",
+        "bird-open-build-79/vector35-binary-ninja",
+        "Hubcoolstack/bruker-topspin",
+        "Highdeeplab81/lazygit",
+        "Herrerakhanh36/beast",
+        "jordanjudith1990/codesys",
+        "dedi-wei1995/quadspinner-gaea"
+      ]
     }
   ]
 }
