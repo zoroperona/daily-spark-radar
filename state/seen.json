@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-17T01:00:00.000Z",
-  "lastUpdatedAt": "2026-12-17T01:00:00.000Z",
+  "lastCheckedAt": "2026-12-18T01:00:00.000Z",
+  "lastUpdatedAt": "2026-12-18T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -87,7 +87,23 @@
     "jordanjudith1990/codesys",
     "dedi-wei1995/quadspinner-gaea",
     "Intelfy-Co/virality-skills",
-    "wisp17-afk/magpie-window-upscaler"
+    "wisp17-afk/magpie-window-upscaler",
+    "xzx34/PaperDraw",
+    "voyager-so/physika",
+    "Prithvi-Web/cinematic-city-blender",
+    "Baylel-Games/susuki",
+    "nexu-io/opentv",
+    "theresarogers/chaos-v-ray-7-for-maya",
+    "Hill-rain8674/pixel-fx-designer",
+    "bayusoft2038/o3de-open-3d-engine",
+    "Blu3Plus87/godot-4-4",
+    "wei-murphy1989/chaos-v-ray-7-for-houdini",
+    "freepatch2/character-creator-4-pipeline",
+    "tiwa1997/sidefx-houdini-fx-20-5",
+    "hungross/gitui",
+    "jian-wilson9/proteus-design-suite",
+    "anhwright/gitbutler",
+    "highbearnet50/rockwell-studio-5000"
   ],
   "seenTweetIds": [],
   "seenUrls": [
@@ -169,7 +185,23 @@
     "https://github.com/jordanjudith1990/codesys",
     "https://github.com/dedi-wei1995/quadspinner-gaea",
     "https://github.com/Intelfy-Co/virality-skills",
-    "https://github.com/wisp17-afk/magpie-window-upscaler"
+    "https://github.com/wisp17-afk/magpie-window-upscaler",
+    "https://github.com/xzx34/PaperDraw",
+    "https://github.com/voyager-so/physika",
+    "https://github.com/Prithvi-Web/cinematic-city-blender",
+    "https://github.com/Baylel-Games/susuki",
+    "https://github.com/nexu-io/opentv",
+    "https://github.com/theresarogers/chaos-v-ray-7-for-maya",
+    "https://github.com/Hill-rain8674/pixel-fx-designer",
+    "https://github.com/bayusoft2038/o3de-open-3d-engine",
+    "https://github.com/Blu3Plus87/godot-4-4",
+    "https://github.com/wei-murphy1989/chaos-v-ray-7-for-houdini",
+    "https://github.com/freepatch2/character-creator-4-pipeline",
+    "https://github.com/tiwa1997/sidefx-houdini-fx-20-5",
+    "https://github.com/hungross/gitui",
+    "https://github.com/jian-wilson9/proteus-design-suite",
+    "https://github.com/anhwright/gitbutler",
+    "https://github.com/highbearnet50/rockwell-studio-5000"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -211,7 +243,13 @@
     "deskdive",
     "charbaby",
     "icode-dive",
-    "star-farm-6"
+    "star-farm-6",
+    "cinematic-city",
+    "physika",
+    "paperdraw",
+    "susuki",
+    "opentv",
+    "star-farm-7"
   ],
   "entries": [
     {
@@ -660,6 +698,79 @@
         "Herrerakhanh36/beast",
         "jordanjudith1990/codesys",
         "dedi-wei1995/quadspinner-gaea"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Prithvi-Web/cinematic-city-blender",
+      "verdict": "PASS",
+      "score": 8.8,
+      "slug": "cinematic-city",
+      "report": "benchmarks/reports/2026-12-18-cinematic-city.md"
+    },
+    {
+      "date": "2026-12-18",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "voyager-so/physika",
+      "verdict": "PASS",
+      "score": 8.5,
+      "slug": "physika",
+      "report": "benchmarks/reports/2026-12-18-physika.md"
+    },
+    {
+      "date": "2026-12-18",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "xzx34/PaperDraw",
+      "verdict": "PASS",
+      "score": 8.3,
+      "slug": "paperdraw",
+      "report": "benchmarks/reports/2026-12-18-paperdraw.md"
+    },
+    {
+      "date": "2026-12-18",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Baylel-Games/susuki",
+      "verdict": "PASS",
+      "score": 8,
+      "slug": "susuki",
+      "report": "benchmarks/reports/2026-12-18-susuki.md"
+    },
+    {
+      "date": "2026-12-18",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "nexu-io/opentv",
+      "verdict": "REJECTED",
+      "score": 5.6,
+      "slug": "opentv",
+      "report": "benchmarks/reports/2026-12-18-opentv.md"
+    },
+    {
+      "date": "2026-12-18",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "cluster:11-repos-star-farm-7",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "star-farm-7",
+      "report": "benchmarks/reports/2026-12-18-star-farm-7.md",
+      "repos": [
+        "theresarogers/chaos-v-ray-7-for-maya",
+        "Hill-rain8674/pixel-fx-designer",
+        "bayusoft2038/o3de-open-3d-engine",
+        "Blu3Plus87/godot-4-4",
+        "wei-murphy1989/chaos-v-ray-7-for-houdini",
+        "freepatch2/character-creator-4-pipeline",
+        "tiwa1997/sidefx-houdini-fx-20-5",
+        "hungross/gitui",
+        "jian-wilson9/proteus-design-suite",
+        "anhwright/gitbutler",
+        "highbearnet50/rockwell-studio-5000"
       ]
     }
   ]

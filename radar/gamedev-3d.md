@@ -4,6 +4,131 @@
 
 ---
 
+## 2026-12-18 · `Prithvi-Web/cinematic-city-blender` — 零下载资产的 8K 程序化曼哈顿：先量相机与太阳再堆细节，并配一套“视频反解相机/光影”Skill
+
+**一句话震撼点**：10 秒 8K 航拍短片里的 7,496,077 个三角形、5,454 个对象、1,311 个行人与 150 辆车**没有一样是下载的**，全部由 1.1 MB Python 在 Blender 里用代码生成，并在一台 16 GB 的 MacBook Air M5 上无风扇渲完；更值钱的是随仓发布的 `cinematic-blender-shots` Skill——`matchmove/solve.py` 用三次多项式相机路径 + 稀疏 LM 从实拍片段反解焦距/机位/尺度，`sun.py` 从人影推太阳方向，`check.py` 用 FFT 仿射拟合量抖动，把“拍得像电影”拆成 10 道带数值门槛的闸门。
+
+**验真结论**（Track A，四维 **8.8 / 10** → PASS）
+- 确定性探针：217 文件 / 100 源码 / 代码占比 0.46 / 1,162,937 B（Python 1.12 MB + Swift 25 KB + Shell 14 KB），`hasTests: true`（`lib/textures.py`、`kit_test.py`、`lookdev_test.py`），无包管理 manifest（纯脚本工程），`skill/cinematic-blender-shots/SKILL.md`（12.9 KB），MIT，`redFlags` 为空；建仓 1.8 天 231★ / 20 fork，单作者 5 次提交。
+- 发布物：Release `v1.0` 带 `Cinematic_City_8K_24fps.mp4`（202.4 MB）、`4K`（100.5 MB）与 `Cinematic_City_Blender.zip`（1.28 GB）；`media/` 47 个对照素材含 `final_frame.jpg`、逐区放大图、`evolution.jpg`、`layers.jpg`、`mistake_missing_textures.jpg` 与 8.8 MB 练习片段 `practice_clip.mp4`。
+- 源码抽读 `source/lib/core.py`（16.9 KB）：numpy 网格构建器 `MB`，`box/cbox/beam/ibeam/angle/cyl` 等原语自动生成米制 UV 与每部件随机数属性 `rnd`（材质据此做色差）、倒角与面裁剪；`lib/textures.py`（23.6 KB）程序化生成 14 种表面贴图（~50 秒）。资产模块体量真实：`kit_roof.py` 129.1 KB、`people.py` 87.7 KB（16 种行人 × 20 步态相位，步幅绑定位移不滑步，1,000+ 行人转向避让）、`street.py` 78.6 KB、`vehicles.py` 64.3 KB、`backdrop.py` 62.9 KB、`r1/r2/tower` 屋顶等 ~250 KB、`signs.py` 25 KB；`pipeline/atmos.py` 用太阳阴影贴图驱动低分辨率体积网格做无噪声光束/雾，`comp.py` 做调色合成。
+- 技能工具（9 脚本 ~38 KB）：`solve.py`（5.8 KB）三次多项式相机轨迹 + 每点 3D 坐标、稀疏 `least_squares(lsmr)`、多焦距初值（20/28/40/60/85 mm）、Cauchy 型迭代权重与 8→0.8 px 逐级剪点，输出 `GOOD SOLVE` / `WEAK SOLVE`；转角 < 4° 时拒绝给焦距并提示 `LENS NOT KNOWN`，需 `lens.py` 求焦距后 `--hold` 重解；`level.py`（6.8 KB）区分 `--known`（地面长度）与 `--tall`（高度，混用会让相机低 3 倍）；`sun.py`（1.9 KB）从人影反推太阳方向；`track.py`、`rectify.py`、`pick.py`、`zoom.py` 配套。
+- `source/check.py`（4.6 KB）：`overlay` 半透明灰盒对位；`ratio` sRGB→线性光算亮度比；`tiles` 切 1920×1080 瓦片逐块目检 8K；`shimmer` FFT 相位相关 + 高斯-牛顿仿射拟合量化镜头运动补偿后的残余抖动。
+- 可复现性与诚实性：`SKILL.md` 把流程写成 10 道硬门槛 gate（求解 < 0.8 px、灰盒角点 < 5 px、亮比 < 20%、模块 < 2 M 三角形且无 STUB、评审无 ≥ 3 级故障等）并附故障修复表；`examples/village`（新 Claude 凭 skill + 一句话 31 分钟做成 4.29 M 三角形雪村，并借此找出 13 处 skill 缺陷）与 `examples/harbour`（23 分钟；非完全盲测的相机反解 26.7 mm vs 真值 26.5 mm、39.3 m vs 40.0 m、7.2° vs 7.2°）；README 与 `docs/14-mistakes.md` 主动交代不足（陡坡砖墙像胶合板、行人不蹬车、信号灯不变、行人无面孔，仅 macOS + Blender 5.3.1 实测）。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.6/3、可蒸馏 1.9/2、信噪比与活跃度 1.5/2。
+- 扣分点：单人 1.8 天快照、仅 macOS 验证；8K 成片与 1.28 GB 场景包本轮未下载逐帧复核，三角形数/渲染耗时采信 README 与脚本输出。
+
+**核心原理拆解**
+1. **先对齐相机与太阳，再堆细节**：灰盒阶段把相机轨迹、焦距、体块、太阳方向定死后才允许加细节；错误相机上的细节全是浪费。
+2. **零件化 + 每件一个随机数**：每块木板/玻璃/桥墩独立建模并带 `rnd`，材质读取它做轻微色差，重复件靠实例化；真实感来自“没有两件完全一样”。
+3. **光在后期补**：太阳阴影贴图驱动低分辨率体积网格做光束与雾，几秒一帧且无 Monte Carlo 噪声；改 `look.json` 几秒重合成不重渲。
+4. **用像素验收而非预览验收**：每道闸门对全尺寸输出切瓦片逐块看，并用数值脚本量化对位、亮比与抖动；评审-修复循环有明确停止条件。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Blender 5.3+、Python 3 + numpy/scipy/OpenImageIO + ffmpeg；macOS 实测）：
+  ```bash
+  git clone https://github.com/Prithvi-Web/cinematic-city-blender && cd cinematic-city-blender/source
+  python3 -m pip install numpy scipy OpenImageIO
+  python3 lib/textures.py && ./assemble.sh cinematic_city.blend   # 约 45 秒重建整城
+  cd .. && ./install.sh                                            # 安装 Claude Code Skill
+  ```
+- **视频测量三件套**：
+  1. 平移/摇镜类实拍可用**三次多项式相机路径 + 稀疏 LM** 同时解相机与三角化特征点；
+  2. **焦距可观测性判据**：转角 < 4° 时焦距不可信，先由竖直/平行线求焦距再固定重解；地面长度与高度标尺分开建模；
+  3. **人影测太阳**：脚点 + 影尖即可得方位/高度角，6 个人影约 ±1°。
+- **程序化视觉工程法**：灰盒先行；零件化 + 每件随机数；阴影贴图驱动的无噪声体积雾；瓦片评审 + FFT 抖动量化；Skill 写成带门槛与停损条件的 gate 表。
+- **Agent Skill 范本**：SKILL.md 明确“不要跳过任何 gate”、每个 gate 的数值标准、常见故障表与何时停止（同一模块 8 次预览或连续 2 次无进步），并要求最终如实报告已知缺陷。
+
+**已核实出处**
+- https://github.com/Prithvi-Web/cinematic-city-blender （核验日期 2026-12-18；MIT）
+- 源码与文档：`source/lib/{core,textures}.py`、`source/assets/*`、`source/check.py`、`source/pipeline/{atmos,comp}.py`、`skill/cinematic-blender-shots/SKILL.md`、`skill/.../scripts/matchmove/{solve,lens,level,sun,track}.py`、`docs/00–14`、`examples/{village,harbour}/README.md`
+- 完整报告：[benchmarks/reports/2026-12-18-cinematic-city.md](../benchmarks/reports/2026-12-18-cinematic-city.md)
+
+---
+
+## 2026-12-18 · `voyager-so/physika` — 给 Agent 的刚体/破碎物理引擎：10 个调用、错误自带修复方案，百万骨牌 15 分钟烘完
+
+**一句话震撼点**：它在 Jolt Physics 之上自研了固定胶合接缝的断裂求解层、碎片与 CPU 烟尘，把 Blender 里“建场景 → 炸楼/百万骨牌 → 预览 → 改”压成 **10 个 Agent 友好调用**（`fracture / debris / smoke / bake / preview / help / intent / inspect / remove / clear`），任何拒绝都返回带 `fix` 的 JSON；八个双边完成场景比 Blender 内置刚体烘焙快 **2.4×–21.9×**（98 万骨牌 15 分 01 秒，10 万碎石 10.4×，14.5 万张骨牌 21.9×），且修复了 Blender 未碰先塌的问题（加固塔楼 7,174 块下坠 → 0）。
+
+**验真结论**（Track A，四维 **8.5 / 10** → PASS）
+- 确定性探针：198 文件 / 151 源码 / 代码占比 0.76 / 1,045,531 B（C++ 484 KB + Python 529 KB + CMake 19 KB + C 13 KB），`hasTests: true`，manifest 含 `engine/CMakeLists.txt` + `python/pyproject.toml`，`skills/physika/SKILL.md`，`redFlags` 为空；建仓 1.8 天 323★ / 16 fork。
+- 许可：`NOASSERTION` 实为分部件双许可（引擎与 CLI：MIT OR Apache-2.0；Blender 插件：GPL-3.0-or-later；第三方 `engine/NOTICE` 列明 Jolt 5.7.0 / Manifold 3.5.5 / xxHash 0.8.3）。
+- 发布：48 小时内 `0.1.0 → 0.2.0 → 0.2.1` 三版，每版附 macOS/Linux/Windows 扩展 ZIP、3 平台 wheel、`dominoes.blend` 与 `SHA256SUMS`；PyPI `physika 0.2.1` 已核实可查（3 个 wheel）。
+- 源码抽读 `engine/CMakeLists.txt`（17.8 KB）：`FetchContent` 锁定 Jolt commit + SHA256，再对 5 个 Jolt 源文件做带逐文件哈希校验的 overlay 补丁（上游变动直接 configure 失败），说明不是简单套壳。自研核心：`engine/solvers/fracture/glue.cpp`（44.4 KB）做胶合接缝的力/力矩平衡与断裂，`cut.cpp`（17.8 KB）+ `equilibrium.h`（5.1 KB），`rigid/{solver,bodies,mesh,fields,impact}.cpp` 共 ~99 KB，`debris/chips.cpp` 11.7 KB，`dust/{cloud,solids}.cpp` 24.8 KB，`world/{rigid,runtime}.cpp` 75.5 KB；`core/vsim/` 是带 manifest/checkpoint/inspect 与 Philox 确定性随机流的场景容器；`engine/README.md` 写明 C ABI 2、resume、cgroup v2 配额感知线程池与碎片稳定 ID。
+- Blender 插件与 Python 层 ~220 KB（17 文件）：`__init__.py` 25.4 KB、`export.py` 47.3 KB、`fracture.py` 14.2 KB（Manifold 实体切分、保留三角面 ID 重贴 UV）、`relief.py` 13.1 KB、`fields.py` 14.6 KB、`debris.py` 13.3 KB、`dust.py` 6.9 KB、`schema.py` 13.4 KB 等；`SKILL.md` 写清 10 个调用、`precut` 与 `impact` 两种破碎模式、材质预设与 JSON 错误示例（含 “Did you mean ‘voxel’?” 与 `fix`）。
+- 测试：`blender/test_headless.py` 115 KB（约 34 组）、`test_take.py`、`test_upgrade.py`；`engine/tests/check_engine.py` 74.9 KB（29 个检查：resume / resting_hull / host_fields / publication_limits / mesh_inertia / debris / dust_output / dust_collisions / impact_emission / collision_shapes / invalid_inputs / timing / breaking / structures / sleep / fracture_load_checks 等）外加 `capi.c`/`core.cpp`/`vsim.cpp`/`world.cpp`；`python/test_{cli,standalone,vsim}.py`；`examples/test_examples.py`。
+- 基准文档 `docs/benchmarks.md` 给出三次原始计时、帧数/fps/子步/迭代、测试机（Blender 5.2.1 LTS，EPYC 9B14）、逐场景判定口径，并诚实标注估计项（百万骨牌 Blender 为按 10,458 块外推，写 “estimate only”）与失败项（Galton 板 Blender 跑到 80.98 GiB 被停），同时声明“两求解器在相同设置下运动可不同，这些是场景特定结果而非普遍物理精度”。
+- 分项：震撼度与原创性 2.6/3、源码真实性 2.6/3、可蒸馏 1.8/2、信噪比与活跃度 1.5/2。
+- 扣分点：公开历史只有 3 次 squash 提交、GitHub 贡献者列表为空（作者署名 “Physika” 未绑定账号），开发过程不可复核；基准与“15×”为作者自测，本轮未装 Blender 5.2 实跑；仅 CPU 刚体/破碎/首版烟尘，平面切口且烟尘每柱上限 1,048,576 粒子。
+
+**核心原理拆解**
+1. **预切 + 胶合接缝的混合破坏**：提前把网格切成带体积的块（或 `mode="impact"` 碰撞超阈时再断），块间由带强度上限的 Fixed 胶合键连接；刚体由 Jolt 解算，接缝受力/断裂由自研 `Glue` 接触监听与平衡求解完成，兼顾真实碎裂与大规模稳定。
+2. **为 Agent 设计的接口面**：固定 10 个动词、每个参数可 `help()` 自描述、每个拒绝返回 `code/message/fix` 的 JSON；`preview(frames)` 让 Agent 看图后再改，而不是盲跑。
+3. **确定性可续跑的烘焙格式**：vsim 容器 + manifest + tick 索引 + checkpoint/resume + Philox(scene seed, emitter) 随机流；碎片带 64 位稳定 ID 与区间，渲染阶段不依赖插件。
+4. **速度来自工程取舍**：网格按真实表面碰撞（去掉 Blender 隐式 4 cm 余量）、确定性多核求解、避免百万级对象上的逐对象 Python 回调。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Blender 4.5+，macOS Apple Silicon / Linux x64 glibc 2.38+ / Windows x64，无需 GPU）：
+  ```bash
+  uvx physika install-blender
+  uvx physika doctor --json
+  blender -b --disable-autoexec --python-exit-code 1 -P examples/run.py -- tower-split physika --tiny
+  # 同一场景用 Blender 内置对照：把 physika 换成 blender
+  ```
+- **“Agent 友好工具接口”四件套**：
+  1. **错误即数据**：`{ok:false, code:"module.reason", message, fix}`，`fix` 必须给可执行下一步，Python API 与 CLI `--json` 同构；
+  2. **`help(name)` 自描述**：单位、范围、预设、一个示例，不逼 Agent 背文档；
+  3. **写入 → 预览 → 看图 → 清除重来** 的闭环；
+  4. **场景是数据、求解器是纯批处理**：天然可 checkpoint/resume 与跨端复现。
+- **图形/物理借鉴**：预切块 + 可断 Fixed 接缝；去掉碰撞余量贴合真实网格；确定性 RNG 按“场景种子 + 命名发射器”派生；上游依赖补丁用哈希锁死。
+- **基准写法范本**：三次原始值 + 中位数 + CPU 绑定 + 判定口径 + 失败/估计标注（“estimate only”），可直接套用到自己的 benchmark 文档。
+
+**已核实出处**
+- https://github.com/voyager-so/physika （核验日期 2026-12-18；引擎 MIT OR Apache-2.0，Blender 插件 GPL-3.0-or-later）
+- 发布：GitHub Releases `v0.1.0` / `v0.2.0` / `v0.2.1`；PyPI `physika 0.2.1`
+- 源码：`engine/CMakeLists.txt`、`engine/NOTICE`、`engine/README.md`、`engine/solvers/fracture/glue.cpp`、`blender/physika/fracture.py`、`blender/test_headless.py`、`engine/tests/check_engine.py`、`skills/physika/SKILL.md`、`docs/benchmarks.md`、`python/pyproject.toml`
+- 完整报告：[benchmarks/reports/2026-12-18-physika.md](../benchmarks/reports/2026-12-18-physika.md)
+
+---
+
+## 2026-12-18 · `Baylel-Games/susuki` — 像素风“精灵堆叠”WebGPU 引擎：12 万切片 2 ms 画完，还能无头截图/录音/自动通关
+
+**一句话震撼点**：它把像素画对象做成多层“精灵堆叠”，每片切片实例化成一个 quad 并按抬升高度写深度——**完全不用排序**，相机从俯视转到近侧视都自然遮挡，镜头 pass 再读高度图一次性算光照/描边/灯晕/地面投影与雨雾；更对 Agent 胃口的是 `--bench` 无头模式：`--shot` 出帧、`--wav` 出声、`--video` 出片、`--scene fight-test` 让机器人自动打完并打印 PASS/FAIL。
+
+**验真结论**（Track A，四维 **8.0 / 10** → PASS）
+- 确定性探针：1,229 文件 / 87 源码 / 代码占比 0.07（约 1,056 个文档/美术资源文件，仓库 ~290 MB 主要来自赛车示例资产）/ 566,505 B（Rust 322.9 KB + WGSL 40.6 KB + HTML 122.3 KB + JS 80.7 KB），`hasTests: true`，`Cargo.toml`，`AGENTS.md` + `CLAUDE.md`，MIT，`redFlags` 为空；建仓 4.1 天 150★ / 11 fork，3 位贡献者 51 次提交（andthattoo 45 / ardasem 5 / duckducknomi 1）。
+- 引擎（`src/` 21 文件）：`render.rs` 44.5 KB 实现 5 个 pass（slices → effects → lamps → spread → light），切片实例 64 B，`DEPTH_RANGE = 1024.0` 把抬升高度除以 1024 当深度；`shaders/slices.wgsl` 12.2 KB 按 `un-squash → un-rotate → floor` 精确复刻参考 JS 渲染器采样，含风弯曲（按高度整像素侧移）、`TREAD` 踩草凹坑、pusher 遮挡窗口镂空；`shaders/light.wgsl` 20.5 KB 单次全屏 pass 做光照/描边/灯晕（1/8 灯掩码）/地面/阴影/昼夜/溪流/雨雾/有序抖动；`app.rs` 64.3 KB 定义 `Play` trait（`update/auto/done/report/focus/ui/sound/paused`）与 `--bench/--shot/--shot-frame/--shot-scale/--frames/--wav/--video/--size/--day/--rain/--fog/--scene` 等无头参数；`scene.rs` 54.5 KB、`collide.rs` 28.6 KB、`ui.rs` 21.6 KB、`sound.rs` 18.2 KB、`sprites.rs` 17.3 KB、`save.rs` 15.6 KB（带备份与损坏恢复）、`level.rs` 8.4 KB、`files.rs` 4.0 KB（桌面/浏览器打包）。
+- 四个可玩游戏：`field`（`game.rs` 75.9 KB：34,527 个对象、120 Hz 固定步长战斗、格挡/旋风/气流、脚本化 `fight-test` PASS/FAIL 且失败退出码 1）、`lamplighter`、`rainstrike`（6 区港口格斗）、`viraj`（Aegean Rally：26 车 10 赛段 + 自动驾驶 PASS/FAIL，占约 240 MB 资产）。
+- 测试与自检：`tests/native_save.rs` 13.1 KB；`--compare` 与参考渲染器逐像素比对（93 张图无像素差 > 2/255；城市 5 对象 15 图共 904,000 像素仅 250 个因光晕舍入不同）；`AGENTS.md` 8.6 KB 把无头命令、`Play::auto/report` 优先实现原则与引擎陷阱（仅最近 16 盏灯、移动 Still 对象要 `regrid`、120 Hz tick 计时、Opus 不支持等）写死。
+- 实测数据（README，RTX 5080/Vulkan/release 离屏）：城市 10,104 对象 960×540 下 0.5 ms/帧（14,000 切片）、1080p 1.3 ms（50,000 切片）、整城 5504×3620 9.2 ms（375,000 切片）；field 34,527 对象 960×540 下 2.0 ms/帧（118,000 切片）；10 万对象 1080p 1.6 ms；“Not done yet” 诚实列出十余条（无真人手感调参、仅一张桌面 GPU 与一个 Chromium 短测、无 CI、透视物体点窗未在运动中观察等）。
+- 分项：震撼度与原创性 2.3/3、源码真实性 2.4/3、可蒸馏 1.7/2、信噪比与活跃度 1.6/2。
+- 扣分点：代码占比仅 0.07；原型阶段、只在 Windows/Vulkan 一台机器与一个 Chromium 短测、无 CI；帧耗时与 `--compare` 本轮未在本机编译复现。
+
+**核心原理拆解**
+1. **切片即实例，高度即深度**：每片一个实例化 quad，抬升高度映射为深度缓冲，天然遮挡无需排序；一片一像素映射保证像素画精确不糊。
+2. **几何 pass 写高度，光照单 pass 统一算**：切片 pass 同时写 Rg16Uint（高度 + 灯/影/对象标志），`light` pass 据邻域高度差推导墙面/受光边/描边，灯晕先经 1/8 掩码筛掉无灯区域；雨雾/昼夜/抖动同 pass 完成。
+3. **引擎不知游戏，游戏全可自测**：`Play::auto/report` 让游戏自己玩并输出 PASS/FAIL，配合 `--bench --shot --wav --video` 让 Agent 不看窗口也能验收。
+4. **像素一致性保险**：`--compare` 把新渲染器与原 JS skill 渲染器逐像素对照，重构改坏了画面能被数字抓住。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Rust 工具链；`cargo test` 不需 GPU）：
+  ```bash
+  git clone --filter=blob:none --no-checkout https://github.com/Baylel-Games/susuki && cd susuki
+  git sparse-checkout set --no-cone '*' '!examples/viraj/**' && git checkout main
+  cargo test --release
+  cargo run --release --example field -- --bench --scene fight-test
+  cargo run --release --example field -- --bench --size 640x360 --frames 342 --shot out/shot.png --shot-scale 2
+  ```
+- **“Agent 可验证游戏/图形项目”范式四件套**：无头参数固定输入/输出；`Play::auto()` + `report() -> bool` 自带断言；与参考实现逐像素回归；`AGENTS.md` 只写陷阱硬规则。
+- **图形技巧**：切片按高度写深度替代排序；R16Uint 携带高度/标志供全屏后处理；1/8 掩码 + 扩散限缩灯光循环；风与踩草用整像素侧移/切片裁剪保持像素网格。
+
+**已核实出处**
+- https://github.com/Baylel-Games/susuki （核验日期 2026-12-18；MIT）；站点 https://susuki.baylel.games
+- 源码：`src/render.rs`、`src/app.rs`、`src/shaders/{slices,light}.wgsl`、`src/{scene,save,ui,sound}.rs`、`examples/field/{main,game,field}.rs`、`tests/native_save.rs`、`AGENTS.md`、`Cargo.toml`
+- 完整报告：[benchmarks/reports/2026-12-18-susuki.md](../benchmarks/reports/2026-12-18-susuki.md)
+
+---
+
 ## 2026-12-17 · `TiElixir/blender-anything` — 手机拍一段房间视频，先解出真实米制相机与尺寸再进 Blender，每个物体标明“实测 / 估计 / 猜测”
 
 **一句话震撼点**：它不让模型凭画面目测建模，而是用自写的联合求解器从手机视频里**同时解出每帧相机位姿和墙面/地面/屋顶平面**，靠地砖、砖块或门高把整个场景定到真实米制，再把带标准误的尺寸交给脚本在 Blender 里重建、拟合手机逐帧曝光与灯光；扫地机器人 App 的户型图、手机 LiDAR 扫描都能拿来当“第二意见”交叉证伪。

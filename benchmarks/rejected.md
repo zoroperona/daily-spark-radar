@@ -6,6 +6,45 @@
 
 ---
 
+## 2026-12-18 · 伪装商业软件刷星簇「第七簇」（11 仓）— 换皮不换模板：Click 落地页 + 7.5 KB 假源码 + 0 fork（Track A，1.0 / 10）
+
+**结论：REJECTED，簇评分 1.0 / 10。11 仓合计 1,731★，无一提供可运行代码。**
+
+- **仓库（全部 0 fork、0 issue，建仓 2.1–4.9 天，星数 127–192）**：
+  - `gamedev-3d`（7 仓，966★）：`tiwa1997/sidefx-houdini-fx-20-5`(191★)、`theresarogers/chaos-v-ray-7-for-maya`(134★)、`Hill-rain8674/pixel-fx-designer`(129★)、`bayusoft2038/o3de-open-3d-engine`(129★)、`Blu3Plus87/godot-4-4`(128★)、`wei-murphy1989/chaos-v-ray-7-for-houdini`(128★)、`freepatch2/character-creator-4-pipeline`(127★)；
+  - `hacks-tools`（4 仓，765★）：`jian-wilson9/proteus-design-suite`(192★)、`anhwright/gitbutler`(192★)、`highbearnet50/rockwell-studio-5000`(191★)、`hungross/gitui`(190★)。
+- **构建产物指纹**：每仓都有同一套 Vite 落地页 `docs/assets/app.<hash>.js`（约 7.4–7.7 KB，比第六簇的 ~15 KB 缩水一半）+ `docs/assets/dom.<hash>.js`（严格 9,745 B 或 10,107 B 两种）+ `docs/assets/site.<hash>.css`（~8.8 KB）+ `assets/Click-dark.svg`/`Click-light.svg` + 660–680 KB `cover.png`；README 顶部是 “🖱️ Click to Install” 按钮，指向 `<owner>.github.io/<repo>/` 诱导落地页，正文编造 2025–2026 的版本更新日志。
+- **装饰性存根**：每仓 8–13 个 700 B–1.4 KB 假源码（`files/{config,registry,installer,paths,version}.rs`、`internal/config.go`、`cmd/cli.go`、`app/config.ts`、`lib/paths.py`、`tools/check.sh` 等），语言随机拼为 Rust + Go/TypeScript/Python/Shell/C++/PHP/Lua/Ruby；**无 manifest、无测试，License 均为 `NOASSERTION`**。
+- **与前六簇关系**：第六簇把星数压到 163–175、本簇压到 127–192 并拉长建仓时间到 2–5 天，但模板指纹与诱导落地页完全同源。
+
+**给读者的提醒**：在 GitHub 搜商业软件/工具名时，遇到 0 fork、语言标 Rust 却无 `Cargo.toml`、只有 `docs/assets/dom.*.js`（9,745/10,107 B）+ `assets/Click-*.svg` + 1 KB `files/*.rs` 存根、README 带 “Click to Install” 的仓库基本都是此类陷阱。
+
+**出处**（核验日期 2026-12-18，逐仓 `node scripts/audit_repo.mjs` 与 Git Trees API 比对）：上述 11 个仓库；报告 [reports/2026-12-18-star-farm-7.md](reports/2026-12-18-star-farm-7.md)
+
+---
+
+## 2026-12-18 · `nexu-io/opentv` — 17 MB TS 大应用是真的，但头号卖点“210+ 模板”不在仓内，营销与导流浓度过高（Track A，5.6 / 10）
+
+**结论：REJECTED，总分 5.6 / 10。不是造假仓，而是产品化/营销过载、原创增量与可蒸馏价值偏低的团队派生项目。**
+
+**候选是什么**：自称“开源版 Higgsfield & LibTV”，面向短剧/漫剧的本地优先 Agent 原生无限画布视频工作室，Electron 桌面端 + Web + 43+ 个 `opentv_*` 无头 MCP 工具，接入 Claude Code / Codex / DeepSeek 等 20+ 编码 Agent。探针：1,779 文件 / 1,188 源码 / 代码占比 0.67 / **17.0 MB**（TypeScript 15.18 MB），`hasTests: true`（`tests/` 323 文件），Apache-2.0，`redFlags` 为空；3.4 天 1,037★ / 208 fork / 33 open issue；贡献者 `heggria` 269 次、`open-design-crew[bot]` 160 次、多人工成员；同组织主仓 `nexu-io/open-design` 112,620★；48 小时内连发 `v0.1.1–v0.1.4-test.2` 多版安装包。
+
+**核实为真的部分**：`server/mcp/tools.ts` 3,868 行、按注册名提取出 43 个 `opentv_*` 工具（项目/画布/节点、`batch_build_workflow`、`run_workflow`、`stitch_video`、`build_3d_sculta` 等）；`server/agents/runtime.ts` 250 KB、`server/workflows/executor.ts` 194 KB；`examples/` 有真实产出的 `final.mp4`/`final.srt`/`cost-report.json`/`.glb`；`REVIEW.md` 给出可执行的 PR 审查规则。
+
+**为什么淘汰**
+- **头号卖点在仓内核不实**：README 写 “210+ One-Click Remixable Short Drama Workflows”，但 `templates/workflows/` 只有 4 个模板，`shared/interactive-templates.json` 只有 7 条，`templates/workflow-downloads.json` 为空 `{"schemaVersion":1,"templates":{}}`；其余目录依赖外部 Cloudflare R2 / 私有 CDN 在线下发，普通 clone 拿不到。“49 Headless MCP tools” 按工具名统计为 43 个。
+- **营销与商业导流密度高**：标题 “💸 Cut AI Video Cost 10×, 🚀 Ship 1M-View Viral Hits & $100K Dramas”，README 内嵌 `go.open-design.ai?utm_source=github&utm_medium=referral&utm_campaign=opentv` 推广链接、英/中/日/韩四语 README、社群入口与 SaaS 订阅文案；`PRODUCT_SPEC.md` 把 OpenDesign Cloud 登录与多家付费模型网关写入核心设计。
+- **原创增量有限**：实质是团队主仓 OpenDesign 体系派生/换皮的短剧产品化分支（`NOTICE` 写明改编自 OpenDesign / OpenGame / OpenMotion；提交中可见 “Rename the desktop app and release artifacts to OpenDesign TV” 与大量 `OPEND-xxxx` 工单号），核心是业务编排与供应商胶水，而非可迁移的新范式。
+- **可蒸馏价值低**：17 MB 强耦合 Electron/React/供应商/计费代码，难以抽出小而有用的通用架构。
+
+**分项**：震撼度与原创性 1.4/3、源码真实性 2.6/3、可蒸馏 0.9/2、信噪比与活跃度 0.7/2 = **5.6**
+
+**转正条件**：把宣称的模板目录（或一批可离线复现的模板与成片对照）实际放进仓库、去除导流性表述，并提炼出独立于产品的 Agent 编排/MCP 工具硬核设计。
+
+**出处**：https://github.com/nexu-io/opentv （核验日期 2026-12-18；Apache-2.0）；报告 [reports/2026-12-18-opentv.md](reports/2026-12-18-opentv.md)
+
+---
+
 ## 2026-12-17 · 伪装商业软件刷星簇「第六簇」（14 仓）— 同一套 Vite 假源码模板套到 14 个商业软件名上（Track A，1.0 / 10）
 
 **结论：REJECTED，簇评分 1.0 / 10。14 仓合计约 2,305★，无一提供可运行代码。**

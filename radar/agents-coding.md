@@ -4,6 +4,49 @@
 
 ---
 
+## 2026-12-18 · `xzx34/PaperDraw` — 论文配图的“多画师竞稿 + 确定性质检”：模型只管画，PDF 印刷错误与图上数字由脚本兜底
+
+**一句话震撼点**：它不把“画论文 Figure 1”丢给一个 Agent 一把梭，而是把流程拆成**主对话只当导演、4 个模型画师各自在隔离上下文独立出稿、作者肉眼选稿、2 个模型 + 1 个脚本并发校对**；更狠的是两个确定性检查——`figcheck.py` 直接读印刷出来的 PDF 查缺嵌字体、< 7 pt 字号、溢出、压字、线穿字与 < 0.4 pt 细线，`round.py` 的 `strays()` 把图上每个数字拿去和论文正文/数据文件比对，编造或笔误的数字一个都漏不掉。
+
+**验真结论**（Track A，四维 **8.3 / 10** → PASS）
+- 确定性探针：49 文件 / 13 源码 / 代码占比 0.27 / 79,565 B Python（约 1,535 行），`hasTests: false`，`requirements.txt`（pymupdf / fonttools / pillow / numpy / matplotlib），`SKILL.md` + `AGENTS.md` + `CLAUDE.md`，Apache-2.0，`redFlags` 为空；建仓 1.1 天 620★ / 36 fork，单作者 6 次提交。
+- `scripts/figcheck.py`（6.0 KB）：PyMuPDF 读第 1 页——页宽必须等于 LaTeX 栏宽（默认 468 pt，容差 0.75 pt）、不得多于 1 页；每个字体必须嵌入（未嵌入 ERROR、Type 3 WARN）；最小字号 7 pt；`ink_box()` 去掉行盒上下留白按文字方向收紧墨迹框，两段不同行文字重叠 > 0.5 pt² 报 “text on text”（halo 重复描边自动豁免）；`seg_hits()` 用 Liang–Barsky 线段裁剪查“线穿文字”；描边 < 0.4 pt 报 WARN。
+- `scripts/round.py`（7.1 KB）：`strays()` 从 PDF 提取数字并与论文正文（自动剔除原图 float 与 `\ref`）+ `records/` 数据文件做集合比对，按小数位数给 0.5 ulp 容差、百分比双向匹配；`proof()` 让两个模型家族 + 脚本并发校对并输出 before/after 对照图；`draw()` 支持 4 画师并行、`--carry` 继承旧稿、`--from` 三路强调（色彩/层次/细节）与四套配色重画。
+- `scripts/artist.py`（17.7 KB）+ `models.py` + `interface/{claude_code,codex}.py`：每位画师独立沙盒会话，论文不含附录、只收任务所需素材；organizer 被禁止读画师计划/校对报告或改图；`incomplete()` 每次回合检查缺文件/超页/宽度不符并最多自动催 2 次；`models.py` 用文件锁做全局并发名额（4 路），识别额度/登录错误后自动切换模型家族。
+- 审美指南约 34 KB（`kinds/*/guide.md`、`roles/{artist,planner,proofreader}.md`、`references/{plots,tables}.md`、`STANDARDS.md`）：首图信息密度、多级配色、字体白名单（Lexend / Roboto Serif / Optima / Times）、明确列出“AI 味”黑名单（中圆点分隔、卡通/齿轮/放大镜图标、巨型标题、默认蓝底等）；`figkit.py`（12.8 KB）按印刷点排版并注册字体，`references/plots.md` 列出 `tight_layout`、hatch 误报、CJK otf 印空等真实坑。
+- 成品佐证：`docs/attention-figure-1.png` 是真实重绘的《Attention Is All You Need》Figure 1（4 版选 1 后 1 轮校对 + 1 轮小改），并非占位图；`python3 -m py_compile scripts/*.py interface/*.py` 全部通过。
+- 分项：震撼度与原创性 2.5/3、源码真实性 2.4/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+- 扣分点：建仓 1 天、单作者 32 分钟内完成 6 次提交；无自动化测试；未附完整一次运行的 studio 目录/日志，README 里的 token 消耗无法复核；本轮未装 Chrome/tectonic 端到端重绘。
+
+**核心原理拆解**
+1. **主对话只当导演**：organizer 只派活、展示、转达作者原话；画师/规划师/校对都在全新瘦上下文里工作，多轮改稿不被日志和画稿污染。
+2. **审美靠参考图 + 可改的明文指南**：把“色彩层次、版式、字体、禁用 AI 习惯”写成可编辑规则，参考图让画师对齐“水准”而不是抄构图。
+3. **确定性探针兜底事实与印刷**：PDF 级排版检查 + 图上数字与论文/数据的白名单比对，都是不依赖模型的硬约束，错误清单直接回喂原画师做最小修正。
+4. **多模型可替换与降级**：统一 `turn()` 接口兼容订阅与 API Key，家族失败或触达额度自动换人接手。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（macOS/Linux/WSL，Python 3.10+，Chrome/Chromium，`tectonic` 或 `latexmk`）：
+  ```bash
+  git clone https://github.com/xzx34/PaperDraw && cd PaperDraw
+  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+  # Claude Code：Read INSTALL.md in PaperDraw and complete the installation.
+  # 之后：Use PaperDraw to draw Figure 1 for the paper in /path/to/paper.
+  ```
+- **任何“图/表生成 Agent”都该抄的质检四件套**：
+  1. 槽宽 = 输出宽度、字体全嵌入、最小字号 ≥ 7 pt；
+  2. 用收紧后的墨迹框做两两重叠 + Liang–Barsky 线穿字检测（比行盒少误报）；
+  3. `strays` 数字溯源：图上的数字必须在论文正文或数据文件里找得到；
+  4. 每轮修订存 before/after 对比图，校对报告落盘。
+- **AI 味黑名单**可直接复用（禁 `·` 分隔、禁默认蓝底、禁通用图标、禁面板字母 + 长句标题）。
+- **编排借鉴**：人只做审美裁决；长上下文读论文/写 SVG/改稿隔离到短命子会话；同一位画师跨轮次持续推进同一张图保证风格连续。
+
+**已核实出处**
+- https://github.com/xzx34/PaperDraw （核验日期 2026-12-18；Apache-2.0）
+- 源码：`scripts/{figcheck,round,artist,models,figkit}.py`、`interface/claude_code.py`、`roles/{artist,planner,proofreader}.md`、`kinds/first-figure/guide.md`、`ORGANIZER.md`、`STANDARDS.md`、`docs/attention-figure-1.png`
+- 完整报告：[benchmarks/reports/2026-12-18-paperdraw.md](../benchmarks/reports/2026-12-18-paperdraw.md)
+
+---
+
 ## 2026-12-17 · `lymvista/DeskDive` — 16 MB 原生 Rust 单二进制桌面 Agent：破坏性动作卡在本地确认门，确认时还会重抓一帧复核现场
 
 **一句话震撼点**：不是 Electron 套壳，而是把桌面采集、规划、语音、安全门和 MCP 服务器压进一个 **16.3 MB 的 Rust 二进制**：模型或 MCP 想点“Delete / Send / Pay”或往终端敲 `rm`，都会被扣在本地 `Confirm` 按钮后面——**协议里根本没有 `confirm` 字段**，而且用户点确认时它会**重新抓一帧**和提议时的画面对比，屏幕变了或超时就拒绝执行。

@@ -2,10 +2,16 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：40 组（**23 PASS** / **8 WATCHLIST** / **9 REJECTED**）
+- **总计实测**：46 组（**27 PASS** / **8 WATCHLIST** / **11 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-18 | gamedev-3d | A | `Prithvi-Web/cinematic-city-blender` | **PASS** | 8.8 / 10 | 零下载资产的 8K 程序化曼哈顿：先量相机与太阳再堆细节，附带视频反解相机 Skill | [报告](reports/2026-12-18-cinematic-city.md) |
+| 2026-12-18 | gamedev-3d | A | `voyager-so/physika` | **PASS** | 8.5 / 10 | 给 Agent 的刚体/破碎引擎：10 个调用、错误自带 fix，百万骨牌烘 15 分钟 | [报告](reports/2026-12-18-physika.md) |
+| 2026-12-18 | agents-coding | A | `xzx34/PaperDraw` | **PASS** | 8.3 / 10 | 论文配图多画师竞稿 + PDF 印刷检查 + 图上数字溯源，模型只管画 | [报告](reports/2026-12-18-paperdraw.md) |
+| 2026-12-18 | gamedev-3d | A | `Baylel-Games/susuki` | **PASS** | 8.0 / 10 | 像素风精灵堆叠 WebGPU 引擎，12 万切片 2 ms，无头截图/录音/自动通关 | [报告](reports/2026-12-18-susuki.md) |
+| 2026-12-18 | hacks-tools + gamedev-3d | A | 伪装商业软件刷星簇「第七簇」（11 仓） | REJECTED | 1.0 / 10 | Click 落地页 + 7.5 KB 假源码 + 0 fork，换皮不换模板 | [报告](reports/2026-12-18-star-farm-7.md) |
+| 2026-12-18 | agents-coding | A | `nexu-io/opentv` | REJECTED | 5.6 / 10 | 17 MB 应用是真的，但“210+ 模板”不在仓内且营销导流过重、增量有限 | [报告](reports/2026-12-18-opentv.md) |
 | 2026-12-17 | gamedev-3d | A | `TiElixir/blender-anything` | **PASS** | 9.1 / 10 | 手机视频先解相机与平面尺寸再进 Blender，每个物体标明实测/估计/猜测 | [报告](reports/2026-12-17-blender-anything.md) |
 | 2026-12-17 | agents-coding | A | `lymvista/DeskDive` | **PASS** | 8.9 / 10 | 16 MB 原生 Rust 桌面 Agent，危险动作卡本地确认门且确认时重抓一帧复核 | [报告](reports/2026-12-17-deskdive.md) |
 | 2026-12-17 | gamedev-3d | A | `directed-games/charbaby` | WATCHLIST | 7.4 / 10 | 参考图到写实 3D 角色全管线，但作者自述未过人工视觉评审 | [报告](reports/2026-12-17-charbaby.md) |

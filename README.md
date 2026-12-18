@@ -17,17 +17,17 @@
 
 | 赛道 | 关注重点 | 已收录 | 入口 |
 | :--- | :--- | :---: | :--- |
-| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 6 | [radar/agents-coding.md](radar/agents-coding.md) |
-| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 13 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 7 | [radar/agents-coding.md](radar/agents-coding.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 16 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
 | **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 0 | [radar/prompts-skills.md](radar/prompts-skills.md) |
 | **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 4 | [radar/hacks-tools.md](radar/hacks-tools.md) |
 
 ### 验真档案与日志
 
 - **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
-- **全量验真总榜（40 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **全量验真总榜（46 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
 - **观望 / 条件受限档案（8 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
-- **打假 / 淘汰档案（9 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
+- **打假 / 淘汰档案（11 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
 - **每日巡检日志**：[daily-log/](daily-log/)
 
 ---
@@ -55,6 +55,7 @@ node scripts/sanitize_check.mjs
 
 ## 最近更新
 
+- **2026-12-18** — 4 条震撼信号入主库：`cinematic-city-blender`（零下载资产的 8K 程序化曼哈顿，先量相机与太阳再堆细节，附视频反解相机 Skill，8.8）、`physika`（给 Agent 的刚体/破碎物理引擎，10 个调用、错误自带 fix，百万骨牌 15 分钟烘完，8.5）、`PaperDraw`（论文配图多画师竞稿 + PDF 印刷检查 + 图上数字溯源，8.3）、`susuki`（像素风精灵堆叠 WebGPU 引擎，12 万切片 2 ms，无头截图/录音/自动通关，8.0）；淘汰 `nexu-io/opentv`（真实大应用但“210+ 模板”不在仓内、营销导流过重，5.6）并端掉 11 个伪装商业软件刷星仓（第七簇）。详见 [daily-log/2026-12-18.md](daily-log/2026-12-18.md)。
 - **2026-12-17** — 2 条震撼信号入主库：`blender-anything`（手机拍一段房间视频，自写求解器先解出真实米制相机与平面尺寸再进 Blender，每个物体标明实测/估计/猜测，9.1）、`DeskDive`（16 MB 原生 Rust 单二进制桌面 Agent，危险动作卡在本地确认门且确认时重抓一帧复核，8.9）；`charbaby` 以 7.4 进观望；淘汰 `icode-dive`（头号卖点“语音调度 12 个编码 Agent”只在文档里，源码不存在，5.7）并端掉 14 个伪装商业软件刷星仓（第六簇）。详见 [daily-log/2026-12-17.md](daily-log/2026-12-17.md)。
 - **2026-12-16** — 4 条震撼信号入主库：`freefall`（模型边写边执行，一行一条命令、靠“屏幕真的变了没”推进，9.2）、`droidpod`（手机自己跑 MCP 服务器，一个 APK、不要电脑、不要 root，8.9）、`tailfin`（浏览器里的 WebGPU 飞行模拟器，322 个目的地，云是光线步进算的，8.5）、`WeedsJS`（一个种子长出 95 种植物，器官原语 + 物种参数表，8.4）；`Anyone3D` 以 7.6 进观望；端掉 12 个伪装商业软件破解与刷星仓（第五簇）。详见 [daily-log/2026-12-16.md](daily-log/2026-12-16.md)。
 - **2026-12-15** — 2 条震撼信号入主库：`nb3-pixel-character-craft`（先程序化 IK 人体当底稿、再让 AI 只换皮，像素角色逐像素可复现，8.6）、`BlenderCLI`（把 Blender 改成一行一 JSON 的常驻服务，Agent 流式建模，8.4）；`sagrada-familia` 以 7.9、`omega` 以 7.7 进观望；`O2eg` 教材以 6.3 淘汰。详见 [daily-log/2026-12-15.md](daily-log/2026-12-15.md)。
