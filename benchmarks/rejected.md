@@ -6,6 +6,27 @@
 
 ---
 
+## 2026-12-19 · 伪装商业软件刷星簇「第八簇」（6 仓）— 星数压到 269–272，模板指纹不变：Click 落地页 + 7.6 KB 假源码 + 0 fork（Track A，1.0 / 10）
+
+**结论：REJECTED，簇评分 1.0 / 10。6 仓合计 1,622★，全部在 48 分钟内（2026-12-15T22:22–23:10Z）批量建仓，无一提供可运行代码。**
+
+- **仓库（全部 0 fork、0 issue，建仓 3.1 天，星数 269–272，主语言标 Rust，License `NOASSERTION`）**：
+  - `Alexandera2004/otoy-octanerender-for-blender`（272★，10 源码 / 8,680 B）
+  - `Jain-naledi/world-machine-basic`（271★，12 / 11,598 B）
+  - `LukmanDogan/adobe-substance-3d-designer-2026`（271★，11 / 11,086 B）
+  - `Sbozkurt41/luxion-keyshot-2025`（270★，13 / 12,815 B）
+  - `kgomez4734/sidefx-houdini-20-5`（269★，12 / 11,280 B）
+  - `zainabnguyen/e-on-vue-xstream`（269★，11 / 9,998 B）
+- **构建产物指纹**：每仓同一套 Vite 落地页 `docs/assets/dom.<hash>.js`（严格 **9,745 B** 或 **10,107 B** 两种）+ `app.<hash>.js`（7.56–7.66 KB，抽查 `CONFIG.version = "4.18.38"`、`installUrl: "" // filled from the network — never hardcoded`）+ `assets/Click-*.svg` + ~cover.png；README 顶部 “Setup Assistant / Click to Install” 徽章指向 `<owner>.github.io/<repo>/` 诱导页，正文编造 2025 年版本更新日志、迁移说明与 FAQ。
+- **装饰性存根**：每仓 8–13 个 0.9–1.9 KB 假源码（`files/{telemetry,errors,registry,installer,logger,config,cli}.rs`、`src/config.py`、`bin/cli.rb`、`app/config.ts`、`pkg/config.go`、`lib/store.ts` 等，语言随机拼 Rust+Python+TS+Go+Ruby），**无 manifest、无测试**；7–8 次提交信息清一色 `Hardcode install link in app bundle/landing page`、`Rewrite README`、`WIP`。
+- **与前七簇关系**：与第六簇（14 仓）、第七簇（11 仓）完全同源——第七簇把星数压到 127–192，本簇压到 269–272 但模板指纹（`dom.*.js` 字节数、`app.*.js` 体积、Click SVG、0 fork、无 manifest）一字不差。6 仓全部写入 `state/seen.json`，本仓库不访问其 Pages、不下载、不执行。
+
+**避坑要点**：0 fork + 标称 Rust 却无 `Cargo.toml` + `dom.*.js` 恰好 9,745/10,107 B + `app.*.js` ~7.6 KB + `Click-*.svg` + `files/*.rs` 存根 + README “Click to Install” 即为此类陷阱。
+
+**出处**（仅作证据留档，不建议访问）：https://github.com/Alexandera2004/otoy-octanerender-for-blender 等 6 个仓库（核验日期 2026-12-19）；完整报告见 [reports/2026-12-19-star-farm-8.md](reports/2026-12-19-star-farm-8.md)
+
+---
+
 ## 2026-12-18 · 伪装商业软件刷星簇「第七簇」（11 仓）— 换皮不换模板：Click 落地页 + 7.5 KB 假源码 + 0 fork（Track A，1.0 / 10）
 
 **结论：REJECTED，簇评分 1.0 / 10。11 仓合计 1,731★，无一提供可运行代码。**

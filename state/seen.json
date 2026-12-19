@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-18T01:00:00.000Z",
-  "lastUpdatedAt": "2026-12-18T01:00:00.000Z",
+  "lastCheckedAt": "2026-12-19T01:00:00.000Z",
+  "lastUpdatedAt": "2026-12-19T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -103,7 +103,20 @@
     "hungross/gitui",
     "jian-wilson9/proteus-design-suite",
     "anhwright/gitbutler",
-    "highbearnet50/rockwell-studio-5000"
+    "highbearnet50/rockwell-studio-5000",
+    "web-casa/divemakeup",
+    "jd-opensource/AnyDive",
+    "huizhi-ai/AI-IAM",
+    "A7s-AI/a7s-builder",
+    "Alexandera2004/otoy-octanerender-for-blender",
+    "Jain-naledi/world-machine-basic",
+    "LukmanDogan/adobe-substance-3d-designer-2026",
+    "Sbozkurt41/luxion-keyshot-2025",
+    "kgomez4734/sidefx-houdini-20-5",
+    "zainabnguyen/e-on-vue-xstream",
+    "maxliebscher/animaJS",
+    "0xm3trix/elden-native",
+    "juggrnaute/rayengine"
   ],
   "seenTweetIds": [],
   "seenUrls": [
@@ -201,7 +214,20 @@
     "https://github.com/hungross/gitui",
     "https://github.com/jian-wilson9/proteus-design-suite",
     "https://github.com/anhwright/gitbutler",
-    "https://github.com/highbearnet50/rockwell-studio-5000"
+    "https://github.com/highbearnet50/rockwell-studio-5000",
+    "https://github.com/web-casa/divemakeup",
+    "https://github.com/jd-opensource/AnyDive",
+    "https://github.com/huizhi-ai/AI-IAM",
+    "https://github.com/A7s-AI/a7s-builder",
+    "https://github.com/Alexandera2004/otoy-octanerender-for-blender",
+    "https://github.com/Jain-naledi/world-machine-basic",
+    "https://github.com/LukmanDogan/adobe-substance-3d-designer-2026",
+    "https://github.com/Sbozkurt41/luxion-keyshot-2025",
+    "https://github.com/kgomez4734/sidefx-houdini-20-5",
+    "https://github.com/zainabnguyen/e-on-vue-xstream",
+    "https://github.com/maxliebscher/animaJS",
+    "https://github.com/0xm3trix/elden-native",
+    "https://github.com/juggrnaute/rayengine"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -249,7 +275,13 @@
     "paperdraw",
     "susuki",
     "opentv",
-    "star-farm-7"
+    "star-farm-7",
+    "divemakeup",
+    "animajs",
+    "anydive",
+    "rayengine",
+    "a7s-builder",
+    "star-farm-8"
   ],
   "entries": [
     {
@@ -771,6 +803,74 @@
         "jian-wilson9/proteus-design-suite",
         "anhwright/gitbutler",
         "highbearnet50/rockwell-studio-5000"
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "web-casa/divemakeup",
+      "verdict": "PASS",
+      "score": 9.0,
+      "slug": "divemakeup",
+      "report": "benchmarks/reports/2026-12-19-divemakeup.md"
+    },
+    {
+      "date": "2026-12-19",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "maxliebscher/animaJS",
+      "verdict": "PASS",
+      "score": 8.9,
+      "slug": "animajs",
+      "report": "benchmarks/reports/2026-12-19-animajs.md"
+    },
+    {
+      "date": "2026-12-19",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "jd-opensource/AnyDive",
+      "verdict": "PASS",
+      "score": 8.6,
+      "slug": "anydive",
+      "report": "benchmarks/reports/2026-12-19-anydive.md"
+    },
+    {
+      "date": "2026-12-19",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "juggrnaute/rayengine",
+      "verdict": "PASS",
+      "score": 8.4,
+      "slug": "rayengine",
+      "report": "benchmarks/reports/2026-12-19-rayengine.md"
+    },
+    {
+      "date": "2026-12-19",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "A7s-AI/a7s-builder",
+      "verdict": "WATCHLIST",
+      "score": 6.6,
+      "slug": "a7s-builder",
+      "report": "benchmarks/reports/2026-12-19-a7s-builder.md"
+    },
+    {
+      "date": "2026-12-19",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "cluster:6-repos-star-farm-8",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "star-farm-8",
+      "report": "benchmarks/reports/2026-12-19-star-farm-8.md",
+      "repos": [
+        "Alexandera2004/otoy-octanerender-for-blender",
+        "Jain-naledi/world-machine-basic",
+        "LukmanDogan/adobe-substance-3d-designer-2026",
+        "Sbozkurt41/luxion-keyshot-2025",
+        "kgomez4734/sidefx-houdini-20-5",
+        "zainabnguyen/e-on-vue-xstream"
       ]
     }
   ]

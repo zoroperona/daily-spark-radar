@@ -2,10 +2,16 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：46 组（**27 PASS** / **8 WATCHLIST** / **11 REJECTED**）
+- **总计实测**：52 组（**31 PASS** / **9 WATCHLIST** / **12 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-19 | agents-coding | A | `web-casa/divemakeup` | **PASS** | 9.0 / 10 | 纯 Go 开源 Skydive：语音看屏 + 穿透标注，只读由链接期隔离与 fail-closed 隐私管线焊死 | [报告](reports/2026-12-19-divemakeup.md) |
+| 2026-12-19 | gamedev-3d | A | `maxliebscher/animaJS` | **PASS** | 8.9 / 10 | 263 种野生动物由参数表程序化长出，步态与捕食生态全是代码、模拟不依赖 Three.js | [报告](reports/2026-12-19-animajs.md) |
+| 2026-12-19 | agents-coding | A | `jd-opensource/AnyDive` | **PASS** | 8.6 / 10 | 可随时插话打断的双工语音链路，同时操作电脑与机器人，DSL 批次 + delete 审批标记 | [报告](reports/2026-12-19-anydive.md) |
+| 2026-12-19 | gamedev-3d | A | `juggrnaute/rayengine` | **PASS** | 8.4 / 10 | 5 天造出真路径追踪游戏引擎：参考追踪当 ground truth，自研时域降噪 + 编辑器 MCP | [报告](reports/2026-12-19-rayengine.md) |
+| 2026-12-19 | gamedev-3d | A | 伪装商业软件刷星簇「第八簇」（6 仓） | REJECTED | 1.0 / 10 | 48 分钟批量建仓、0 fork，Click 落地页 + 7.6 KB 假源码模板再换皮 | [报告](reports/2026-12-19-star-farm-8.md) |
+| 2026-12-19 | agents-coding | A | `A7s-AI/a7s-builder` | WATCHLIST | 6.6 / 10 | 真实的 Cloudflare AI 产品脚手架，但本质商业 SaaS 模板且联盟导流过重、fork 比异常 | [报告](reports/2026-12-19-a7s-builder.md) |
 | 2026-12-18 | gamedev-3d | A | `Prithvi-Web/cinematic-city-blender` | **PASS** | 8.8 / 10 | 零下载资产的 8K 程序化曼哈顿：先量相机与太阳再堆细节，附带视频反解相机 Skill | [报告](reports/2026-12-18-cinematic-city.md) |
 | 2026-12-18 | gamedev-3d | A | `voyager-so/physika` | **PASS** | 8.5 / 10 | 给 Agent 的刚体/破碎引擎：10 个调用、错误自带 fix，百万骨牌烘 15 分钟 | [报告](reports/2026-12-18-physika.md) |
 | 2026-12-18 | agents-coding | A | `xzx34/PaperDraw` | **PASS** | 8.3 / 10 | 论文配图多画师竞稿 + PDF 印刷检查 + 图上数字溯源，模型只管画 | [报告](reports/2026-12-18-paperdraw.md) |

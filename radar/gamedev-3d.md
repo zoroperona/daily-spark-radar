@@ -4,6 +4,93 @@
 
 ---
 
+## 2026-12-19 · `maxliebscher/animaJS` — 263 种野生动物由参数表程序化长出，步态与捕食生态全是代码
+
+**一句话震撼点**：它不是一堆下载的动物模型，而是用 30+ 个构造器 + 物种比例表程序化长出 **263 个模型 / 42 包 / 210 个欧洲栖息地配置**：马能按 ↑/↓ 在 walk→trot→canter→gallop 之间连续混合步态而不丢机位，猫会追着自己的爪子洗脸，红隼俯冲抓田鼠、椋鸟群飞、萤火虫求偶；最狠的是整个生态模拟（固定 30 Hz 积分、确定性种子、饥饿/警觉/捕食/繁殖/迁徙、近远两档 LOD）**完全不依赖 Three.js**，单测可直接对事件流断言。
+
+**验真结论**（Track A，四维 **8.9 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：309 文件 / 138 源码 / 代码占比 0.45 / **1,682,476 B**（JS 1.59 MB + TS 50 KB），`hasTests: true`（`test/*.test.mjs` 约 10 个 + `tsc -p test/tsconfig.json`），MIT，`redFlags` 为空；3.8 天 124★ / 25 fork / 4 issue，单作者（与 12-16 入主库的 `WeedsJS` 同作者），`0.5.1`。
+- 目录体量：`src/` 584 KB（`wildlife.js` 55.3 KB、`wildlife-motion.js` 33.6 KB、`ungulates.js` 34.2 KB、`carnivores.js` 32.1 KB、`woodland.js` 24.3 KB、`gamebirds.js` 23.6 KB、`ecology.js` 12.5 KB、`groom.js`、`wildlife-gaits.js`、`stride-blend.js`、`footfall.js`、`joints.js` 等 40+ 模块）、`tools/` 650 KB（`birds.mjs` 33.8 KB、`poultry.mjs` 31 KB、`livestock.mjs` 28.3 KB、`portraits.mjs`、`ungulates.mjs`、`carnivore-heads.mjs`、`butterflies.mjs` 等 30+ 生成器）、`test/` 268 KB（`animals.test.mjs` 31.7 KB、`mustelids.test.mjs` 22.7 KB、`wildlife.test.mjs` 12.2 KB、`types.ts` 50.4 KB）、`extras/` 22.4 MB 可选雕刻资产、`assets/` 214.9 MB GLB 包、`docs/` 15.2 MB（`API.md` 36 KB、`REGIONS.md` 24.7 KB、`WILDLIFE.md` 15.5 KB、`VALIDATION.md` 15.5 KB、`MOTION.md` 11.1 KB）。
+- `tools/birds.mjs` 确为比例表驱动：按 `torso x/y/z, head, bill, tail, leg, wing chord` 给 round/thrush/finch/wren/owl/falcon/stork/heron/kingfisher 等 30+ 体型表，配合 `bird-colours.mjs` 羽色规则生成变体；`src/animals.js` 16.2 KB 汇总物种目录。
+- `src/wildlife.js`：`createWildlife({seed, limit, population, patches, near, far, environmentAt, canSee, walkable, profiles, bounds})` 校验非法输入（NaN、未知物种、重复 id、`__proto__`），内部 `newSeed` 确定性 LCG、空间索引 `spatialIndex()`（动物 near 7 / far 26 两档）、事件日志最多 192 条、行为状态集与捕食/求偶/育幼/避雨/迁徙逻辑；注释明确“无需 Three.js 对象或 GLB，Actor 在两次绘制间保留；宿主可加速季节而不加速扇翅”。
+- 测试断言：`test/wildlife.test.mjs` 要求每个区域物种都有食物/避难所/可达亲属、速度 ≤ 冲刺、视觉 ≥ 警觉、猎物合法，并验证饥饿会动态选择可见食物、非法输入抛 `RangeError`/`TypeError`。
+- 诚实披露：README 列出当前已知视觉问题（胡须几何与近景胡须重叠、部分猫姿势颈部扭转），并说明 24 个活体遭遇与 12 个可选雕刻资产对比方式。
+- 分项：震撼度与原创性 2.7/3、源码真实性 2.8/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+- 扣分点：单作者、仓库因资产体积偏重；本轮未本地运行 `npm test` 或浏览器 Demo，视觉观感依据文档/媒体与源码推断。
+
+**核心原理拆解**
+1. **物种 = 一行参数表**：躯体比例、羽色/毛色、步态与行为档案都是数据，构造器统一展开成带关节/变体的网格，扩展 20 个物种只需加表与少量特例。
+2. **步态是连续混合的物理节奏**：步幅/支撑相/摆动相由实测比例驱动，速度控制 walk/trot/canter/gallop 权重；落脚接触标记与地形采样对齐，避免穿地滑步。
+3. **生态与渲染解耦**：固定 30 Hz 积分 + 生物钟双时钟、注意力错峰、远近 LOD；`createWildlife` 可在无 WebGL 环境跑单测，宿主只负责把 Actor 画出来。
+4. **生态筛选先于加载**：`ecology.js` 用九维生境（季节/小时/湿度/天气/覆盖/水/花/人工光/生物群系）先筛物种清单，按需加载 GLB 与雕刻资产。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Three.js r185）：
+  ```bash
+  npm install three@0.185.1 https://github.com/maxliebscher/animaJS/archive/main.tar.gz
+  node -e "import('animajs').then(m=>console.log(Object.keys(m)))"   # 查看导出 API
+  npm test        # node --test test/*.test.mjs && tsc -p test/tsconfig.json
+  ```
+  在线看效果：`https://maxliebscher.github.io/animaJS/?species=kestrel&activity=hunt&biome=meadow`、`?living=kestrel`、`?species=horse&activity=walk&contacts=1`。
+- **可迁移的四招**：
+  1. **参数表 + 构造器**生成大量物种变体，而不是手工资产堆叠；
+  2. **接触标记（contacts）**把足/翅与地形的接触点可视化并断言，是检查步态穿模的低成本工具；
+  3. **无渲染生态核心**：固定时钟 + 确定性种子 + 事件日志，让行为逻辑可单测、可回放；
+  4. **两档空间索引 LOD**：近处 30 Hz 完整思考、远处降频更新，支撑 256 Actor 上限。
+- **游戏直接用**：把 `createWildlife` 当野外/农场 NPC 行为层，GLB 包放进 `public/animals/` 即可接入自己的 Three.js 场景。
+
+**已核实出处**
+- https://github.com/maxliebscher/animaJS （核验日期 2026-12-19；MIT）
+- 在线 Demo：https://maxliebscher.github.io/animaJS/
+- 探针与源码抽读：`README.md`、`package.json`、`src/wildlife.js`、`src/wildlife-gaits.js`、`src/ecology.js`、`tools/birds.mjs`、`test/wildlife.test.mjs`、`test/types.ts`
+- 完整报告：[benchmarks/reports/2026-12-19-animajs.md](../benchmarks/reports/2026-12-19-animajs.md)
+
+---
+
+## 2026-12-19 · `juggrnaute/rayengine` — 5 天造出真·路径追踪游戏引擎：参考追踪当 ground truth，自研时域降噪 + 编辑器 MCP
+
+**一句话震撼点**：它不是“把传统光栅渲染再加个光追开关”，而是从第一行就只做路径追踪：天空云、体积雾、带岸线尾迹的水、玻璃、地形、粒子和天气全部由同一套追踪光照明；引擎自带一个**慢而精确的参考路径追踪器**当 ground truth，自研 **RayDenoiser** 时域网络（从 Intel OIDN 权重再训练）负责实时画面，还能把整条相机轨迹抓帧给降噪器打分；编辑器里所有操作都是可撤销的 `Command`，并直接暴露成本机 HTTP MCP 给 Agent。
+
+**验真结论**（Track A，四维 **8.4 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：919 文件 / 777 源码 / 代码占比 **0.85** / **10,689,581 B**（C++ 9.35 MB + HLSL 1.17 MB + CMake 91 KB + Python 40 KB），`hasTests: true`（`tests/` 139 文件 2.18 MB），CMake 构建，`CLAUDE.md` 8.1 KB，Apache-2.0，`redFlags` 为空；5.1 天 85★ / 10 fork / 0 issue，单作者，5 天连发 `v0.1.3`→`v0.1.7-alpha`，最新 `RayEngine.v0.1.7-alpha.zip` 48.3 MB。
+- 渲染本体：`src/` 468 文件 6.39 MB——`LightingPass.cpp` 95.2 KB、`PathTracePass.cpp` 22.2 KB（NVRHI binding layout：≤128 B push constants、TLAS、多路 SRV/UAV 纹理与缓冲）、`SkyPass.cpp` 36.5 KB、`FogPass.cpp` 34.1 KB、`PostPass.cpp` 35.7 KB、`ParticlePass.cpp` 29.2 KB、`SceneUpload.cpp` 38 KB、`OceanPass.cpp`、`DeformPass.cpp`、`RayDenoiser{Stage,Temporal,Network,File,Check}.cpp`；`shaders/` 172 文件 1.52 MB——`PathTraceDxr.hlsl`、`Brdf.hlsli` 17.2 KB、`SceneAccess.hlsli` 52.3 KB、`LightTree.h` 12.6 KB、`shaders/raydenoiser/Frame.hlsl` 79.2 KB、`Conv3x3*.hlsl`、`Renderer.hlsl`。
+- 编辑器 / Agent：`src/agents/{McpServer,McpHttp,McpBridge,EditTools,SceneTools}.cpp`（18.5 + 6.2 + 8.4 + 32.7 + 33.2 KB），本机 HTTP MCP 暴露场景编辑；`CLAUDE.md` 写明所有编辑器改动走命名场景 ID 的 `Command`（撤销/重做/MCP 共用），相机/命令/控制台无 GPU 依赖且可测。
+- 工程诚实度：`docs/decisions/` **21 份 ADR**（场景/预置格式、GPU 场景契约、表面着色器、地形/草/树、D3D12 Agility SDK、Jolt 物理、体积云、声音、Ogg 编码等）；`docs/release-notes.md` 逐日记录可感知变化与测量口径（RTX 4070 Super 上 0.3–0.4 ms 等）；`docs/reference.html` ~2 MB 单页手册由 `tools/docs` 生成且测试防陈旧；`tests/` 含 `GameCodeTests.cpp` 135.7 KB、`ProjectContentTests.cpp` 77.2 KB、`EditorTests.cpp` 59.1 KB、`CloudTests.cpp` 59 KB、`NestedPrefabTests.cpp` 52.8 KB、`McpTests.cpp` 42.5 KB 等 139 文件；`RayPlayer.exe` 可脱离编辑器运行 `Game.raypack` + `Code.dll`（zstd 压缩、手改拒读）。
+- 依赖与许可：17 个第三方全部走 git submodule（Donut/NVRHI、flecs、Jolt、ImGui、ufbx、Recast、miniaudio、FreeType、HarfBuzz、bc7enc 等），`THIRD_PARTY.md` 逐项列许可证；NVIDIA 专有 DLSS 库不随仓/不打包，仅用户主动在编辑器安装时从 NVIDIA 获取。`NOTICE` 写明 Copyright 2026 Tyler Ray、Apache-2.0、RayDenoiser 网络由 Intel OIDN 权重再训练。
+- 平台门槛（已核实）：Windows 10/11 x64 + 硬件光追 GPU + **Shader Model 6.10** 驱动（2026-12 仅 AMD Agility 26.20.12.04 / Intel Beta 32.0.101.9261 / NVIDIA 开发者驱动 635.05）、Visual Studio 2026；首次构建下载 DXC 与 Agility SDK。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.8/3、可蒸馏 1.4/2、信噪比与活跃度 1.4/2。
+- 扣分点：Windows + SM 6.10 硬件强绑定，本轮无法本地编译运行；单作者 5 天 Alpha；`THIRD_PARTY.md` 首句“license pending”与 `NOTICE`/LICENSE 不一致（陈旧文案）；未见 CI 配置。
+
+**核心原理拆解**
+1. **双追踪器互为证伪**：实时路径追踪每帧独立（不靠累积），噪点交给 RayDenoiser；编辑器内置慢速精确参考追踪器与 `--capture/--capture-targets` + `tools/capture/score.py` 对同一帧/整条相机轨迹打分，降噪器好坏变成可测数字。
+2. **时域降噪按“是否可信”保留历史**：光照突变、物体移动的阴影、亚像素抖动都会让历史失效，RayDenoiser 用运动/阴影/光照标记决定保留多少过去；网络输入按字节紧凑打包，输出半精度直通放大。
+3. **镜面走主表面替换、多灯走光树**：平滑金属反射直接追踪镜面背后的表面并直接照明，保持清晰；数百灯用自建 light tree 采样；玻璃/水/雾/粒子共享同一套追踪光照。
+4. **编辑器即命令日志**：所有 UI 改动生成 `Command`，天然支持撤销/重做与 MCP 工具调用；运行时打包只收游戏真正引用的场景与资产，`raypack` 单文件携带并拒绝手改。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Windows 10/11 x64 + RTX/光追 GPU + SM 6.10 驱动 + VS 2026）：
+  ```powershell
+  git clone --recursive https://github.com/juggrnaute/rayengine
+  cd rayengine
+  cmake -S . -B build -G "Visual Studio 18 2026" -A x64
+  cmake --build build --config Release --target RayEngine
+  build\bin\RayEngine.exe --new-project C:\Games\Demo --create-scene Scenes/Field.scene --scatter 100000
+  build\bin\RayEngine.exe --project C:\Games\Demo --create-fog-sample
+  ```
+- **可直接吸取的四个设计**：
+  1. **参考实现当 ground truth** + 自动轨迹抓帧打分：任何实时降噪/实时 GI/超分项目都该内置“慢速精确模式”并 CI 打分；
+  2. **时域历史信任标记**：光照变化/移动阴影区域降历史权重，解决静态场景干净、一动就拖影/鬼影的老问题；
+  3. **编辑器 Command 化再暴露 MCP**：先有可撤销命令层，Agent 工具只是命令的另一个调用方；
+  4. **游戏打包只收引用闭包**：`raypack` 按场景→资产闭包递归收集、zstd 压缩并校验，避免整库打包。
+- **给 Agent 的规则文件写法**：`CLAUDE.md` 把“每项行为变更同提交测试与文档”“不碰 external/”“用户可感知变化必须写 release notes”“影响 >0.2 ms 要带开关”写成可检查约束，而非泛泛而谈。
+
+**已核实出处**
+- https://github.com/juggrnaute/rayengine （核验日期 2026-12-19；Apache-2.0）
+- 探针与源码抽读：`README.md`、`CLAUDE.md`、`NOTICE`、`THIRD_PARTY.md`、`.gitmodules`、`docs/release-notes.md`、`docs/decisions/`、`src/render/`、`src/agents/`、`shaders/raydenoiser/`、`tests/`、GitHub Releases `v0.1.3–v0.1.7-alpha`
+- 完整报告：[benchmarks/reports/2026-12-19-rayengine.md](../benchmarks/reports/2026-12-19-rayengine.md)
+
+---
+
 ## 2026-12-18 · `Prithvi-Web/cinematic-city-blender` — 零下载资产的 8K 程序化曼哈顿：先量相机与太阳再堆细节，并配一套“视频反解相机/光影”Skill
 
 **一句话震撼点**：10 秒 8K 航拍短片里的 7,496,077 个三角形、5,454 个对象、1,311 个行人与 150 辆车**没有一样是下载的**，全部由 1.1 MB Python 在 Blender 里用代码生成，并在一台 16 GB 的 MacBook Air M5 上无风扇渲完；更值钱的是随仓发布的 `cinematic-blender-shots` Skill——`matchmove/solve.py` 用三次多项式相机路径 + 稀疏 LM 从实拍片段反解焦距/机位/尺度，`sun.py` 从人影推太阳方向，`check.py` 用 FFT 仿射拟合量抖动，把“拍得像电影”拆成 10 道带数值门槛的闸门。

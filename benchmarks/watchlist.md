@@ -6,6 +6,28 @@
 
 ---
 
+## 2026-12-19 · `A7s-AI/a7s-builder` — 真材实料的 Cloudflare 原生 AI 产品脚手架，但本质是商业 SaaS 模板 + 联盟导流过重（Track A，6.6 / 10）
+
+**候选是什么**：面向 coding agent 的“愿望驱动（wish-driven）”全栈脚手架：10 个可渐进 `--add` 的 Cloudflare 原生模块（Workers + D1 + R2 + Containers + 3 家支付网关 + 积分账本 + 管理后台 + `/mcp` + 8 语文案），配 9 个内置 Agent Skills（`security-scan`、`a7s-site-admin`、`deploy-cf` 等）与 196 KB 的 `START.md` Agent 百科。探针：695 文件 / 511 源码 / 代码占比 0.74 / 6.49 MB TS+JS，`hasTests: true`，MIT，`redFlags` 为空；4.4 天 598★ / **271 fork**，4 位贡献者约 70 次提交，最新 `v1.2.0`。
+
+**为什么只进观望**
+- **本质是商业级 SaaS 脚手架**：核心价值是“更快上线 AI 付费产品”，不是新范式或硬核技术跃迁；可蒸馏的硬机制集中在 `security-scan` 两层门禁、不可变迁移（`0001..0008`）与幂等账本，增量有限。
+- **联盟/赞助导流过重**：README 大量篇幅是 BF16.ai（“+20% 首充返利”联盟链接）、EvoLink、Waffo Pancake、Dodo Payments 赞助文案，微信公众号与小程序二维码，与 Supastarter/MakerKit/TurboStarter/ShipAny/ShipFast 的对比表，以及 “Raphael AI 3M+ MAU” 背书与 X 发布长文；`START.md` 把赞助商写成默认路由。
+- **Fork/Star 比异常**：4.4 天 271 fork vs 598 star（45.3%），远超正常开源项目，需观察热度结构。
+- **未做端到端复现**：本轮未实跑 `pnpm create:starter`、`pnpm dev` 与 Cloudflare 部署，6.5 MB 代码的可运行性从模块/测试/Skill 文件推断。
+
+**已经核实为真的部分**
+- 工程体量真实：`period-reconciler.ts` 97.8 KB、`admin-service.ts` 91 KB、`webhook-apply.ts` 70.9 KB、`redeem.ts` 57.1 KB、`design-compiler.mjs` 71.2 KB、Commerce `integrity-regressions.test.ts` 264.6 KB 等。
+- `template/.agents/skills/security-scan/SKILL.md` 确实是可执行的两层门禁：Node 24 零依赖扫描器查 `.dev.vars`/`.env*`、`sk_live_*`/`whsec_*`、`a7s_sk_*` 误入浏览器 `src/`、改动不可变迁移、符号链接等，再叠加 Cloudflare Workers/TanStack Start 语义清单。
+
+**分项**：震撼度 1.5/3、源码真实性 2.6/3、可蒸馏 1.4/2、信噪比与活跃度 1.1/2 = **6.6**
+
+**触发 PASS 的条件**：去除赞助返利导流并把核心架构拆成独立可复用 Skill/模板；本地 `$0` 预览端到端跑通并可复现；fork/star 增长结构回归正常。
+
+**出处**：https://github.com/A7s-AI/a7s-builder （核验日期 2026-12-19；MIT）；完整报告见 [reports/2026-12-19-a7s-builder.md](reports/2026-12-19-a7s-builder.md)
+
+---
+
 ## 2026-12-17 · `directed-games/charbaby` — 参考图到写实 3D 角色的全管线工程，但作者自述尚未通过任何人工视觉评审（Track A，7.4 / 10）
 
 **候选是什么**：本地 headless 的“多视图参考图 → 带 53 骨骼 / 67 表情形态键 / 4K PBR 皮肤 / 发丝”的写实角色引擎，输出 GLB/FBX/USD 面向 Three.js/WebGPU、Blender/Cycles、Unreal，带 `charbaby-mcp` 与三步人工审批的 `skills/charbaby-director/SKILL.md`。探针：1,820 文件 / 556 源码 / 9.66 MB Python+JS+Rust，代码占比 0.31，`hasTests: true`，MIT，`redFlags` 为空，2.3 天 146★ / 18 fork。

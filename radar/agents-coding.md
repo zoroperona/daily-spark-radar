@@ -4,6 +4,89 @@
 
 ---
 
+## 2026-12-19 · `web-casa/divemakeup` — 纯 Go 开源版 Skydive：语音实时看屏 + 点击穿透标注，“只读”由链接期隔离与 fail-closed 隐私管线焊死
+
+**一句话震撼点**：它不做 Electron 套壳，而是用 100% Go + `mygo` 原生 GPU 做出约 30 MB 的跨平台桌面导师：实时看屏、语音讲解、在屏幕上画可点击穿透的标注；默认 M1 **只读**不是口头承诺——默认二进制根本不链接输入注入/执行器，写能力锁在独立 `cmd/dive-approval` 进程 + 350 ms 预武装手势之后，改屏幕前还有四道像素/隐私闸门（敏感窗、自污染、窗口排除、字节预算）默认拒绝外发。
+
+**验真结论**（Track A，四维 **9.0 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：539 文件 / 357 源码 / 代码占比 **0.68** / **4,511,503 B**（Go 4.32 MB），`hasTests: true`（**140 个 `_test.go` / 1.35 MB**），`go.mod` + `Makefile` + `qa/midscene/package.json`，`AGENTS.md` 5.9 KB，Apache-2.0，`redFlags` 为空；1.9 天 766★ / 45 fork / 1 issue，2 位贡献者 38 次提交。
+- 发布真实：`v0.5.1`（2026-12-18）起每版 **15 个资产**（macOS dmg / app.tar.gz arm64+amd64、Linux deb/rpm preview、Windows 安装包），Go 1.27.5、`CGO_ENABLED=0` 跨 6 目标交叉编译，依赖克制（`egoist/mygo`、`modelcontextprotocol/go-sdk`、`coder/websocket`、`purego`、`modernc/sqlite`）。
+- `AGENTS.md` 隔离门：M1 只读内核包禁止依赖 `mygo`；默认 `./cmd/dive` 禁止链接 `internal/broker`、`platform/takeover`、`internal/input`、`internal/executor`、`internal/store`、`internal/mcpserver`、`internal/launcher` 与 sqlite；`internal/platform/observe` 与 `internal/privacy` 用 AST Gate 2b 禁止 OS 写/焦点注入符号，纯 Go 核心用 Gate 2c 禁止 `os/exec`/`unsafe`/`syscall`/`purego`/`x/sys`；`cmd/dive-approval` 禁止导入模型 DSL、Overlay 渲染器与 `ActionProposer`。
+- `internal/privacy/pipeline.go`：零值 `ShareMode` 直接 `ErrShareDisabled`（fail-closed）；前台为密码管理器/安全输入框/敏感弹窗时 `ErrCaptureBlockedSensitive` 不出帧；自身 overlay 像素漏入判 `ErrSelfPollutedCapture`；自身窗口排除未验证则 `ErrExclusionFailed`；单屏 64M / 总 100M 像素硬上限，超字节预算先自适应降质再降分辨率，仍超 `ErrEncodedSizeExceeded`。
+- `internal/engine/tutor/engine.go`（65.9 KB）：冻结 `SessionPolicy`、`StopCoordinator`、`SessionBudget`、`SentFrameRegistry`、不可信标注校验与逐屏 overlay 投影；`ErrTurnInProgress` 强制先中断、`ErrStaleTurnEpoch` 拦 provenance 过期、`ErrProviderMismatch` 拦提供方与策略不一致。`internal/control/issues.go` 定义 17 种结构化运行时问题与纯声明式动作，纯核心永不直接执行 OS 命令。
+- 工程面：`internal/ui/settings_models_v042.go` 130 KB、`session_core.go` 109 KB、`app.go` 95.5 KB；Gemini/Qwen/OpenAI/Doubao/Custom/Mock 实时适配器均带 `fuzz_test.go`；`docs/adr/` 6 份决策记录（只读边界、M1.5 受控执行、统一 launcher/RoleUI IPC、CLI 订阅桥信任边界等）；支持 MCP 2.0 stdio + loopback HTTP/SSE 与 BYOK（Qwen Omni、Gemini Live、OpenAI、Doubao、Ollama/本地 llama-server），内置 3 个零密钥离线沙盒。
+- 分项：震撼度与原创性 2.6/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.7/2。
+- 扣分点：建仓 1.9 天、更新节奏极快；本轮未在 macOS 本地编译运行 Go GUI 与 `go test -race`；`qa/midscene` 仅核对目录存在。
+
+**核心原理拆解**
+1. **权限靠依赖图而不是 if**：默认只读二进制在链接期就不含输入注入/执行器/sqlite，发布前用 AST 依赖门逐平台目标检查；模型再怎么被提示注入也调不到不存在的写能力。
+2. **外发截屏前四道闸**：敏感窗检测 → 自污染检测 → 自身窗口排除验证 → 像素/字节预算；任一未验证或失败就 fail-closed 不出帧。
+3. **审批进程彻底分家 + 预武装手势**：`dive-approval` 不导入模型可影响的解析/渲染代码，挑战 nonce 只在 `SafetyBroker`；窗口真正显示后才起 350 ms 计时并要求新的按下+抬起，防“自动聚焦 + 回车”误确认。
+4. **冻结会话策略与纪元校验**：每轮观测/音频带 provenance 与 epoch，策略会话内不可放宽，提供方身份必须匹配，所有错误都有结构化 Issue 与声明式恢复动作。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（macOS 14+ / Windows 10/11 / Linux；从 Releases 下载对应安装包，或 Go 1.27.5+ 源码构建）：
+  ```bash
+  git clone https://github.com/web-casa/divemakeup && cd divemakeup
+  ./scripts/check_gates.sh        # 先跑隔离/依赖门禁
+  CGO_ENABLED=1 go test -race ./...
+  make build                      # 产出 cmd/dive；先选离线沙盒即可零 Key 体验标注
+  ```
+- **桌面 Agent 安全基线四件套**（可直接搬到自己的 computer-use 项目）：
+  1. 把写操作拆到独立进程/独立二进制，主程序在链接期不引入写能力，并加 AST 依赖门；
+  2. 截屏外发统一走 fail-closed 管线：敏感窗阻断、自身 UI 排除验证、像素/字节上限；
+  3. 危险动作审批用独立窗口 + 显示后才开始的预武装计时 + 新按下抬起手势，nonce 只存 broker；
+  4. 会话策略对象不可变 + 每轮 epoch 校验，错误枚举化并配声明式用户动作。
+- **多模型实时语音接入**：同一 `adapters/realtime/*` 接口接 Gemini Live / Qwen Omni / OpenAI Realtime / Doubao / 自定义，BYOK 且有离线 mock 适配器可做确定性测试。
+
+**已核实出处**
+- https://github.com/web-casa/divemakeup （核验日期 2026-12-19；Apache-2.0）
+- 探针与源码抽读：`AGENTS.md`、`internal/privacy/pipeline.go`、`internal/engine/tutor/engine.go`、`internal/control/issues.go`、`internal/broker/broker.go`、`docs/adr/`、GitHub Releases `v0.5.1`
+- 完整报告：[benchmarks/reports/2026-12-19-divemakeup.md](../benchmarks/reports/2026-12-19-divemakeup.md)
+
+---
+
+## 2026-12-19 · `jd-opensource/AnyDive` — 一条可随时插话打断的双工语音链路，同时操作电脑与机器人
+
+**一句话震撼点**：它把“实时语音控制桌面”做成可验证的双工系统：本地 VAD 一听到人说话就**立刻扣住下一次输入**、记录已敲出的字符数、支持只读提问后回到原任务，再把同一套协议扩到机械臂模拟（LIBERO/RoboDojo）与“机器人操作电脑”（ROSWorld），实现 CUA + RUA 一个框架；模型只能输出 16 行以内的受限 DSL 批次，删除动作必须前一行显式声明 `delete` 交人工审批。
+
+**验真结论**（Track A，四维 **8.6 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：367 文件 / 263 源码 / 代码占比 **0.72** / **1,914,497 B**（JS 1.03 MB + Python 713 KB + HTML 87 KB + Swift/Java/C），`hasTests: true`（`anydive/test/` 约 20 个 JS 测试 + `benchmarks/tests/` 多个 Python 测试），`anydive/package.json` + `Makefile` + `rosworld/requirements.txt` + `mobile_anydive/requirements.txt`，Apache-2.0，`redFlags` 为空；1.8 天 652★ / 19 fork / 3 issue，**10 位贡献者 51 次提交**。
+- 发布：`macos-v0.1.0-preview.2`（dmg + sha256）、`windows-v0.1.0-preview.2`（Setup.exe + `SHA256SUMS.txt`）；桌面端为 Electron 完整应用（`app/main.js` 64 KB、`safeStorage`、`desktopCapturer`、全局快捷键/托盘），支持 OpenAI/Gemini/OpenRouter/Vercel/Codex/DeepSeek 与本地视觉/Whisper。
+- `anydive/app/pilot/dsl.js`：桌面指令 DSL 白名单 `move/click/double/right/down/up/drag/scroll/press/hotkey/keydown/keyup/release/type/paste/sleep/wait/inspect/observe/display/label/box/circle/highlight/line/arrow/clear/delete/done`，坐标固定 0..1000 整屏归一化，最多 16 行；工具用 Lark grammar 约束输出，禁止 shell/凭据/安全设置；任何删除动作前必须写 `delete "..."` 作为人工审批标记，且禁止拆批绕过。
+- `anydive/app/input-guard.js`：接管判定状态机——120 px 偏移或持续 300 ms 移动触发暂停，225 ms 静默才放行轻碰、5 px 严格阈值用于拖动/按住修饰键，防“用户碰了下鼠标导致误点别处”。
+- 流式基准真实：`benchmarks/core/duplex_agent.py` 37.8 KB 的 `AdaptiveEffortController` 按 `diff_score` 与停滞次数在 low/medium/xhigh 升降档；`StreamingAgentConfig` 定义 2.5 Hz 流、1.5 s 心跳、0.012 运动阈值、0.18 打断阈值、`replan_during_motion`（最小重规划间隔 0.5 s）；`benchmarks/sim/{libero,robodojo,rosworld}` 控制器与 `tests/test_streaming_video.py` 21.4 KB。
+- 诚实继承：`anydive/README.md` 明确基于 OpenSky 并改编 Freefall 的 dry run/输入检查/屏幕变化检测/重复保护；相对 Freefall 的新增是双工可打断语音（本地 Silero 检测、~288–480 ms 断句合并、128 段/约 2 分钟缓冲上限）与 RUA 机器人控制/模拟/轨迹评分。
+- 分项：震撼度与原创性 2.6/3、源码真实性 2.7/3、可蒸馏 1.7/2、信噪比与活跃度 1.6/2。
+- 扣分点：预览安装包 ad-hoc/未签名；Electron 资源占用；本轮未实跑 DMG 或基准；建仓 1.8 天长期维护待观察。
+
+**核心原理拆解**
+1. **语音打断先于模型**：本地 VAD 检测到说话立即暂停下一步输入并记录已键入字符数，断句合并后把纠正压入任务，不等当前动作跑完。
+2. **输出协议即安全边界**：只有固定动词的 0..1000 坐标批次能被解析，工具 schema 用 grammar 约束；破坏性动作必须前置 `delete` 标记，由本地审批而不是模型自觉。
+3. **接管判定是连续采样状态机**：以偏移量 + 持续时间 + 静默窗口区分轻碰与接管；拖动与修饰键用严格阈值，避免把用户的微小抖动变成目标漂移。
+4. **同一双工内核覆盖 CUA 与 RUA**：流式帧门控（`AdaptiveFrameGate`/`FrameRingBuffer`）、画面差分驱动推理档位、运动中的最小间隔重规划，被复用到机械臂模拟与机器人键鼠操作。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 24 / npm，macOS 或 Windows 预览包）：
+  ```bash
+  git clone https://github.com/jd-opensource/AnyDive && cd AnyDive/anydive
+  npm ci && npm test
+  npm start        # 默认 Preview 模式只给方案不动手；切 Control 才执行
+  ```
+- **可直接搬的桌面 Agent 四件套**：
+  1. **受限 DSL 批次**：固定动词 + 归一化坐标 0..1000 + 行数上限 + 语法约束输出，比让模型写任意脚本安全得多；
+  2. **破坏性动作前置标记**：删除前必须显式 `delete` 行，本地审批，禁止拆批；
+  3. **智能接管阈值**：5/10/16 px 分模式阈值 + 225 ms 静默 + 120 px/300 ms 接管，拖动保持严格阈值；
+  4. **本地 VAD 抢跑打断**：检测到人声先扣输入、记已输入字符，再合并断句下发纠正。
+- **流式评测思路**：用画面差分分数与停滞计数调推理档位，并把 `stream_hz / motion_threshold / interrupt_threshold / min_replan_interval` 写成可复现配置，便于做 A/B。
+
+**已核实出处**
+- https://github.com/jd-opensource/AnyDive （核验日期 2026-12-19；Apache-2.0）
+- 探针与源码抽读：`README.md`、`anydive/README.md`、`anydive/app/main.js`、`anydive/app/pilot/dsl.js`、`anydive/app/input-guard.js`、`benchmarks/core/duplex_agent.py`、`benchmarks/README.md`、`mobile_anydive/`、GitHub Releases
+- 完整报告：[benchmarks/reports/2026-12-19-anydive.md](../benchmarks/reports/2026-12-19-anydive.md)
+
+---
+
 ## 2026-12-18 · `xzx34/PaperDraw` — 论文配图的“多画师竞稿 + 确定性质检”：模型只管画，PDF 印刷错误与图上数字由脚本兜底
 
 **一句话震撼点**：它不把“画论文 Figure 1”丢给一个 Agent 一把梭，而是把流程拆成**主对话只当导演、4 个模型画师各自在隔离上下文独立出稿、作者肉眼选稿、2 个模型 + 1 个脚本并发校对**；更狠的是两个确定性检查——`figcheck.py` 直接读印刷出来的 PDF 查缺嵌字体、< 7 pt 字号、溢出、压字、线穿字与 < 0.4 pt 细线，`round.py` 的 `strays()` 把图上每个数字拿去和论文正文/数据文件比对，编造或笔误的数字一个都漏不掉。
