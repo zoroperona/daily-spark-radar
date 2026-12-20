@@ -6,6 +6,27 @@
 
 ---
 
+## 2026-12-20 · 伪装商业软件刷星簇「第九簇」（7 仓）— 两套 Click 模板 + 跨语言 12 KB 存根 + 提交早于建仓（Track A，1.0 / 10）
+
+**结论：REJECTED，簇评分 1.0 / 10。7 仓合计 1,936★，分两批（2026-12-14T00:19–00:33Z 四仓、2026-12-15T22:09–23:13Z 三仓）批量建仓，全部 0 fork / 0 issue，无一提供可运行代码。**
+
+- **仓库（主语言标 Rust，License `NOASSERTION`，无任何 manifest/测试）**：
+  - `Dustewart/houdini-indie-20`（395★，21 文件 / 13 源码 / 12,063 B）
+  - `HasanWeb03/gaea-2-indie`（393★）
+  - `Stackcommitsoft/blender-4-3`（393★）
+  - `Raniamendoza1993/dassault-isight-2024`（189★）
+  - `Krisna-yadav1/altair-compose-2024`（189★）
+  - `sandlake30/jetbrains-aqua-2024-3`（189★）
+  - `rreed89/redgate-sql-change-automation-5`（188★）
+- **模板指纹**：README 顶部统一 `Status Stable · Windows 10/11 · Type Reference · License MIT · Version 2026` 徽章 + `assets/cover.png` + `Click-dark/light.svg` 指向 `<owner>.github.io/<repo>/` 诱导页；`docs/assets/app.<hash>.js` 6.8–7.7 KB、`dom.<hash>.js` 7.6–10.1 KB、`site.<hash>.css` 8.8 KB；假源码是 0.7–2.0 KB 的跨语言存根（`files/*.rs`、`internal/cli.go`、`pkg/config.go`、`lib/config.lua/php`、`src/config.cpp`、`cmd/cli.go` 等）。
+- **提交同构**：7 仓都在 2026-12-17T16:44–16:56Z 的 12 分钟内以 `Hardcode install link in app bundle` + `Hardcode install link in landing page` 收尾；后四仓提交历史回填到 2026-12-08/09（早于 12-14 建仓），前 3 仓同样有提交早于建仓。与第六/七/八簇同一生成器换皮，本簇星数进一步抬到 188–395。7 仓全部写入 `state/seen.json`，本仓库不访问其 Pages、不下载、不执行。
+
+**避坑要点**：0 fork + 标称 Rust 却无 `Cargo.toml` + 数 KB 跨语言存根 + `assets/Click-*.svg` + `docs/assets/{app,dom,site}.<hash>.js` + README “Type Reference / Click to Install” + 提交早于建仓。
+
+**出处**（仅作证据留档，不建议访问）：https://github.com/Dustewart/houdini-indie-20 等 7 个仓库（核验日期 2026-12-20）；完整报告见 [reports/2026-12-20-star-farm-9.md](reports/2026-12-20-star-farm-9.md)
+
+---
+
 ## 2026-12-19 · 伪装商业软件刷星簇「第八簇」（6 仓）— 星数压到 269–272，模板指纹不变：Click 落地页 + 7.6 KB 假源码 + 0 fork（Track A，1.0 / 10）
 
 **结论：REJECTED，簇评分 1.0 / 10。6 仓合计 1,622★，全部在 48 分钟内（2026-12-15T22:22–23:10Z）批量建仓，无一提供可运行代码。**

@@ -17,17 +17,17 @@
 
 | 赛道 | 关注重点 | 已收录 | 入口 |
 | :--- | :--- | :---: | :--- |
-| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 9 | [radar/agents-coding.md](radar/agents-coding.md) |
-| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 18 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 10 | [radar/agents-coding.md](radar/agents-coding.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 20 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
 | **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 0 | [radar/prompts-skills.md](radar/prompts-skills.md) |
-| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 4 | [radar/hacks-tools.md](radar/hacks-tools.md) |
+| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 6 | [radar/hacks-tools.md](radar/hacks-tools.md) |
 
 ### 验真档案与日志
 
 - **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
-- **全量验真总榜（52 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **全量验真总榜（58 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
 - **观望 / 条件受限档案（9 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
-- **打假 / 淘汰档案（12 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
+- **打假 / 淘汰档案（13 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
 - **每日巡检日志**：[daily-log/](daily-log/)
 
 ---
@@ -55,6 +55,7 @@ node scripts/sanitize_check.mjs
 
 ## 最近更新
 
+- **2026-12-20** — 5 条震撼信号入主库：`swash`（浏览器里实时模拟整片海滩：浅水 + 沙侵蚀 + 单厚度场泡沫 + 模拟驱动浪声，9.2）、`bob`（1.09 MB 零依赖 3D 建模 + 路径追踪引擎，每零件回结构化检查让 Agent 自纠，9.1）、`tsubunova`（离线浏览器 3D 特效编辑器：受限 shader 子集 + Unreal/Unity/Godot 导出 + 本地 MCP，8.8）、`chonk.cpp`（95B MoE 在 24 GB RTX 3090 上 108 tok/s，router-ahead 预取重叠 + MTP-2 状态回滚，8.3）、`rustyard`（Rust 应用商店 + Agent 安装信任边界，8.2）；端掉 7 个伪装商业软件刷星仓（第九簇）。详见 [daily-log/2026-12-20.md](daily-log/2026-12-20.md)。
 - **2026-12-19** — 4 条震撼信号入主库：`divemakeup`（纯 Go 30 MB 开源 Skydive，语音看屏 + 穿透标注，只读由链接期隔离与 fail-closed 隐私管线焊死，9.0）、`animaJS`（263 种野生动物由参数表程序化长出，步态与捕食生态全是代码、模拟不依赖 Three.js，8.9）、`AnyDive`（可随时插话打断的双工语音链路，同时操作电脑与机器人，DSL 批次 + delete 审批标记，8.6）、`rayengine`（5 天造出真路径追踪游戏引擎，参考追踪做 ground truth + 自研时域降噪 + 编辑器 MCP，8.4）；`a7s-builder` 以 6.6 进观望；端掉 6 个伪装商业软件刷星仓（第八簇）。详见 [daily-log/2026-12-19.md](daily-log/2026-12-19.md)。
 - **2026-12-18** — 4 条震撼信号入主库：`cinematic-city-blender`（零下载资产的 8K 程序化曼哈顿，先量相机与太阳再堆细节，附视频反解相机 Skill，8.8）、`physika`（给 Agent 的刚体/破碎物理引擎，10 个调用、错误自带 fix，百万骨牌 15 分钟烘完，8.5）、`PaperDraw`（论文配图多画师竞稿 + PDF 印刷检查 + 图上数字溯源，8.3）、`susuki`（像素风精灵堆叠 WebGPU 引擎，12 万切片 2 ms，无头截图/录音/自动通关，8.0）；淘汰 `nexu-io/opentv`（真实大应用但“210+ 模板”不在仓内、营销导流过重，5.6）并端掉 11 个伪装商业软件刷星仓（第七簇）。详见 [daily-log/2026-12-18.md](daily-log/2026-12-18.md)。
 - **2026-12-17** — 2 条震撼信号入主库：`blender-anything`（手机拍一段房间视频，自写求解器先解出真实米制相机与平面尺寸再进 Blender，每个物体标明实测/估计/猜测，9.1）、`DeskDive`（16 MB 原生 Rust 单二进制桌面 Agent，危险动作卡在本地确认门且确认时重抓一帧复核，8.9）；`charbaby` 以 7.4 进观望；淘汰 `icode-dive`（头号卖点“语音调度 12 个编码 Agent”只在文档里，源码不存在，5.7）并端掉 14 个伪装商业软件刷星仓（第六簇）。详见 [daily-log/2026-12-17.md](daily-log/2026-12-17.md)。

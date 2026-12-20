@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-19T01:00:00.000Z",
-  "lastUpdatedAt": "2026-12-19T01:00:00.000Z",
+  "lastCheckedAt": "2026-12-20T01:00:00.000Z",
+  "lastUpdatedAt": "2026-12-20T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -116,7 +116,23 @@
     "zainabnguyen/e-on-vue-xstream",
     "maxliebscher/animaJS",
     "0xm3trix/elden-native",
-    "juggrnaute/rayengine"
+    "juggrnaute/rayengine",
+    "Bndrwe/bob",
+    "xuliang2024/lowb",
+    "c4nxha/sol-s-rng-automation",
+    "Dustewart/houdini-indie-20",
+    "HasanWeb03/gaea-2-indie",
+    "Stackcommitsoft/blender-4-3",
+    "Zicore/swash",
+    "cayden970207/pixel-barista",
+    "zeeekh35k/stock-signals",
+    "HarukiExplorer/tsubunova",
+    "Raniamendoza1993/dassault-isight-2024",
+    "Krisna-yadav1/altair-compose-2024",
+    "sandlake30/jetbrains-aqua-2024-3",
+    "rreed89/redgate-sql-change-automation-5",
+    "rustyardorg/rustyard",
+    "V3sr/chonk.cpp"
   ],
   "seenTweetIds": [],
   "seenUrls": [
@@ -227,7 +243,23 @@
     "https://github.com/zainabnguyen/e-on-vue-xstream",
     "https://github.com/maxliebscher/animaJS",
     "https://github.com/0xm3trix/elden-native",
-    "https://github.com/juggrnaute/rayengine"
+    "https://github.com/juggrnaute/rayengine",
+    "https://github.com/Bndrwe/bob",
+    "https://github.com/xuliang2024/lowb",
+    "https://github.com/c4nxha/sol-s-rng-automation",
+    "https://github.com/Dustewart/houdini-indie-20",
+    "https://github.com/HasanWeb03/gaea-2-indie",
+    "https://github.com/Stackcommitsoft/blender-4-3",
+    "https://github.com/Zicore/swash",
+    "https://github.com/cayden970207/pixel-barista",
+    "https://github.com/zeeekh35k/stock-signals",
+    "https://github.com/HarukiExplorer/tsubunova",
+    "https://github.com/Raniamendoza1993/dassault-isight-2024",
+    "https://github.com/Krisna-yadav1/altair-compose-2024",
+    "https://github.com/sandlake30/jetbrains-aqua-2024-3",
+    "https://github.com/rreed89/redgate-sql-change-automation-5",
+    "https://github.com/rustyardorg/rustyard",
+    "https://github.com/V3sr/chonk.cpp"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -281,7 +313,13 @@
     "anydive",
     "rayengine",
     "a7s-builder",
-    "star-farm-8"
+    "star-farm-8",
+    "swash",
+    "bob",
+    "tsubunova",
+    "chonk",
+    "rustyard",
+    "star-farm-9"
   ],
   "entries": [
     {
@@ -871,6 +909,75 @@
         "Sbozkurt41/luxion-keyshot-2025",
         "kgomez4734/sidefx-houdini-20-5",
         "zainabnguyen/e-on-vue-xstream"
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Zicore/swash",
+      "verdict": "PASS",
+      "score": 9.2,
+      "slug": "swash",
+      "report": "benchmarks/reports/2026-12-20-swash.md"
+    },
+    {
+      "date": "2026-12-20",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "Bndrwe/bob",
+      "verdict": "PASS",
+      "score": 9.1,
+      "slug": "bob",
+      "report": "benchmarks/reports/2026-12-20-bob.md"
+    },
+    {
+      "date": "2026-12-20",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "HarukiExplorer/tsubunova",
+      "verdict": "PASS",
+      "score": 8.8,
+      "slug": "tsubunova",
+      "report": "benchmarks/reports/2026-12-20-tsubunova.md"
+    },
+    {
+      "date": "2026-12-20",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "V3sr/chonk.cpp",
+      "verdict": "PASS",
+      "score": 8.3,
+      "slug": "chonk",
+      "report": "benchmarks/reports/2026-12-20-chonk.md"
+    },
+    {
+      "date": "2026-12-20",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "rustyardorg/rustyard",
+      "verdict": "PASS",
+      "score": 8.2,
+      "slug": "rustyard",
+      "report": "benchmarks/reports/2026-12-20-rustyard.md"
+    },
+    {
+      "date": "2026-12-20",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "cluster:7-repos-star-farm-9",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "star-farm-9",
+      "report": "benchmarks/reports/2026-12-20-star-farm-9.md",
+      "repos": [
+        "Dustewart/houdini-indie-20",
+        "HasanWeb03/gaea-2-indie",
+        "Stackcommitsoft/blender-4-3",
+        "Raniamendoza1993/dassault-isight-2024",
+        "Krisna-yadav1/altair-compose-2024",
+        "sandlake30/jetbrains-aqua-2024-3",
+        "rreed89/redgate-sql-change-automation-5"
       ]
     }
   ]

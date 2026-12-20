@@ -4,6 +4,80 @@
 
 ---
 
+## 2026-12-20 · `V3sr/chonk.cpp` — 让 95B 稀疏 MoE 在 24 GB RTX 3090 上跑到 108 tok/s：router-ahead 预取重叠 + MTP-2 状态回滚
+
+**一句话震撼点**：49.7 GiB 的 95B MoE 权重塞不进 24 GB 显存，它不是简单 offload 到内存慢慢读，而是给 `llama.cpp` 打了约 2,680 行内核补丁：VRAM 专家 LRU 缓存 + **路由结果一确定就发起 PCIe 预取并与共享 FFN 计算重叠** + 选择性借用缓冲流式 prefill + MTP-2 投机解码配 24 MiB 紧凑循环状态回滚；同一张 3090 上相对原版 llama.cpp 解码提升约 2.26–2.45×，8 并发聚合 209 tok/s。
+
+**验真结论**（Track A，四维 **8.3 / 10** → PASS）
+- 确定性探针 + 公开信号：231★ / 17 fork / 5 issue；Hacker News `Show HN: 107.9 tok/s on one RTX 3090 with Mistral 5 Nano (95B)` **412 pts / 116 comments**（2026-12-18）；MIT，`redFlags` 为空；`tests/` 8 个测试覆盖补丁应用、启动器、构建与发布。
+- 发布真实：`v1.2.1`（2026-12-19）提供 Linux/Windows CUDA 包（~890 MB）与 Vulkan 包（~17 MB）+ `SHA256SUMS.txt`；`scripts/build_linux_cuda.sh` 固定上游 `llama.cpp` commit `80ca635e13fe0baadbb82861e5937b0400ce7ba2` 并依次应用补丁，支持 `--dry-run`。
+- 源码抽读 `release_bundle/chonk-v1.1.patch`（196,852 B，39 文件，约 2,680 行新增）：真实改动 `src/llama-moe-cache.cpp`、`src/llama-graph.cpp`、`src/llama-context.cpp`、`common/speculative.cpp`、`ggml/src/ggml-cuda/*`、`src/models/nemochonk.cpp`、`tools/server/server-context.cpp` 等；`patches/chonk-v2-broadening.patch`（42.7 KB）把 `LLAMA_CHONK_MOE_PREFETCH` 从专用 arch 推广开并在 `build_moe_ffn` 中 `defer_after_lookup`，处理 borrowed decode banks 与 prefill 流式。
+- README 报告：RTX 3090 24 GB 上 95B 模型 diverse 4K 解码 108.2 tok/s、warm short code 119.3 tok/s；A4000 16 GB 上 chonk 115.9 tok/s vs 原版 `-cmoe` 23.2 tok/s；8 并发 PCIe 流量 161.5 → 47.8 MiB/tok；Q8_0-MXFP4 相对 BF16-MXFP4 PPL +0.17%、top-1 一致 98.1%。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.5/3、可蒸馏 1.8/2、信噪比与活跃度 1.2/2。
+- 扣分点：以补丁 + 预编译二进制 + 文档为主体，依赖特定模型与自备 NVIDIA/Vulkan GPU（12–48 GB 卡需 64 GB+ 主机内存）；全部性能为自报回执，本轮无 GPU 未复测；卡片/回执视觉化偏重、自命名品牌感强。
+
+**核心原理拆解**
+1. **router-ahead 预取与计算重叠**：MoE 路由先确定选中专家，立刻发起专家权重填充，同时并行计算不依赖该专家的共享 FFN / mixer 部分，隐藏 PCIe 延迟。
+2. **VRAM 专家缓存 + 借用缓冲 + prefill 流式**：高频专家常驻设备 LRU 缓存，冷专家流式补齐；prefill 阶段借用空闲设备缓冲预取，解码用 borrowed decode banks 避免额外分配。
+3. **投机解码配紧凑状态回滚**：MTP-2 草稿一次草拟多 token，被拒时用 24 MiB GDP3 压缩循环状态精确回滚，避免整段重算；新增目标贪心 argmax 测试守住无损。
+4. **并发批处理摊薄 PCIe**：多请求的专家访问合并成批，8 并发时每 token PCIe 字节降 70%。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Linux/Windows + NVIDIA GPU 或 Vulkan；先读 `scripts/install.sh`）：
+  ```bash
+  git clone https://github.com/V3sr/chonk.cpp.git && cd chonk.cpp
+  ./scripts/build_linux_cuda.sh --dry-run
+  ./scripts/build_linux_cuda.sh --v2 --cuda-archs 86
+  python3 tests/test_chonk_v2_broadening.py    # 无需 GPU 的结构单测
+  ```
+- **可迁移优化清单**：① 取权重前置到路由结果出来那一刻，与共享计算重叠；② 设备端 LRU 缓存 + 借用缓冲区分冷热路径；③ 投机解码必须配低成本状态回滚；④ 在线服务用批处理合并专家访问，用「每 token PCIe 字节」而非只看 tok/s 定位瓶颈。
+- **补丁型项目工程模板**：pinned commit + 可重放 patch + SHA256SUMS + 测试覆盖补丁干净应用与安装器护栏。
+
+**已核实出处**
+- https://github.com/V3sr/chonk.cpp （核验日期 2026-12-20；MIT）
+- Hacker News Show HN（412 pts / 116 comments，2026-12-18）
+- 源码与文档：`README.md`、`release_bundle/chonk-v1.1.patch`、`patches/chonk-v2-*.patch`、`scripts/build_linux_cuda.sh`、`chonk_launch.py`、`tests/`、Release `v1.2.1`
+- 完整报告：[benchmarks/reports/2026-12-20-chonk.md](../benchmarks/reports/2026-12-20-chonk.md)
+
+---
+
+## 2026-12-20 · `rustyardorg/rustyard` — Rust 应用的“应用商店 + 包管理器”，并把 Agent 安装工具的信任边界写成了产品规范
+
+**一句话震撼点**：输入 VS Code / grep / TeamViewer，它告诉你 Rust 替代品（Zed / ripgrep / RustDesk）以及替代程度（direct/partial）和“还做不到什么”，校验 SHA-256 后一键装/升/卸；`oxidize` 只扫本机不卸载，把能换的常用工具找出来；最值得抄的是它的 **MCP 安装边界**：无校验和下载、系统安装器、需管理员权限、Homebrew 之外包管理器一律拒绝并返回人类命令，外部应用描述只当数据永不当指令。
+
+**验真结论**（Track A，四维 **8.2 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：788 文件 / 113 源码 / 代码占比 0.14（注册表与 76 个文档拉低）/ **2,130,237 B**（Rust 2.06 MB），`hasTests: true`（108 个 `.rs`、25 个测试相关路径），8 个 `Cargo.toml`，MIT，`redFlags` 为空；5.5 天 663★ / 56 fork / 21 issue；贡献者 `mskre` 148、`byggmesterPRO` 74、`Oscar-west` 40 等。
+- 注册表真实：`registry/apps/` 有 **530 个应用 TOML 清单**，`registry/index.json` 快照（`generated_at 2026-12-17`）172 条，每条含 `alternatives_to [{name, relation: direct|partial, notes}]`、各平台包管理器、Release 资产 URL + 大小 + `sha256:` 摘要；README 截图提到 467 个应用（快照与线上/清单存在口径差，已记录观察）。`v0.38.11`（2026-12-19）38 个发布资产，官网 HTTP 200。
+- 源码抽读 `crates/rustyard/src/mcp.rs`（45.2 KB）：手写 stdio JSON-RPC 2.0 MCP（仅依赖 serde_json，不引入 async runtime）；安装前强刷注册表与冷却检查；支持 MCP elicitation 确认；拒绝无校验和、系统安装器、管理员权限与非 Homebrew 管理器；`INSTRUCTIONS` 明确应用元数据是数据不是指令，`install/update/uninstall` 仅用户点名时使用。
+- `crates/core/src/oxidize.rs`：同时扫 PATH 与系统应用菜单，区分“主要用 Rust 写”与 `partial_rust`（只告知不推荐），全程本地、不卸载。`policy.rs`：`Block { app, versions, sha256, reason, date }` 随索引下发；`established()` 以「≥1000 星，或 ≥100 星且建仓 ≥183 天」标成熟仓库，其余标 New project。
+- 工程面：`crates/core/src/` 含 `replace.rs` 51.4 KB、`registry.rs` 41.2 KB、`console.rs` 35.9 KB、`self_update.rs` 31.0 KB、`manifest.rs`、`pkgmgr.rs`、`install/`、`receipts.rs`；`bin/rustyard-site.rs` 251.5 KB、`bin/rustyard-registry.rs` 91.7 KB、`worker/` 提供 Cloudflare Worker 远程只读 MCP（工具 `search_apps / get_app / find_alternatives / list_categories`，已登记官方 MCP Registry）。
+- 分项：震撼度与原创性 2.2/3、源码真实性 2.9/3、可蒸馏 1.7/2、信噪比与活跃度 1.4/2。
+- 扣分点：应用商店品类本身偏常规工具；注册表三处数量口径不一致；`semantic-release-bot` 自动发布让提交数含水分；本轮未在本机安装实跑。
+
+**核心原理拆解**
+1. **Agent 安装器默认拒绝变更**：写操作拆成独立工具且仅用户点名可调；无校验和/系统安装器/提权/非 Homebrew 全部拒绝并输出人类命令，把提示注入的破坏面压到最小。
+2. **外部描述是不可信数据**：MCP 指令显式禁止把应用文案当指令；读操作与写操作分本地/远程两套服务（远程只读无需 Key）。
+3. **替代关系而非“同类推荐”**：`relation: direct|partial` + `notes` 直接说明“哪里像、还缺什么”，按你在用的软件名反查替代品。
+4. **信任分级与可撤销**：星标/仓龄成熟度分级 + 按应用/版本/精确 SHA-256 的 blocklist 随索引扩散，已安装副本也能被警告。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（macOS 11+ / Linux / Windows；先读安装脚本或从 Releases 取包）：
+  ```bash
+  brew install --cask rustyardorg/tap/rustyard
+  rustyard search vscode && rustyard oxidize
+  claude mcp add rustyard -- rustyard mcp
+  claude mcp add --transport http rustyard-web https://api.rustyard.store/mcp
+  ```
+- **可直接搬的“Agent 装软件信任清单”**：① 下载必须带 SHA-256；② 拒绝静默提权/系统安装器/会跑构建脚本的包管理器并返回人类命令；③ 变更工具需显式批准，读写分服；④ 安装前强刷索引 + 新版本冷却期 + 外部描述按不可信数据；⑤ 显式 blocklist 按应用/版本/哈希下发。
+- **产品架构借鉴**：TOML 清单注册表 → 生成 JSON 索引 + 校验和；CLI/GUI 客户端、远程只读 MCP、站点生成器拆独立 crate。
+
+**已核实出处**
+- https://github.com/rustyardorg/rustyard （核验日期 2026-12-20；MIT）；官网：https://rustyard.store
+- 源码与文档：`README.md`、`docs/MCP.md`、`crates/rustyard/src/mcp.rs`、`crates/core/src/{oxidize.rs,policy.rs,registry.rs,replace.rs}`、`registry/apps/`、`registry/index.json`、Release `v0.38.11`
+- 完整报告：[benchmarks/reports/2026-12-20-rustyard.md](../benchmarks/reports/2026-12-20-rustyard.md)
+
+---
+
 ## 2026-12-14 · `Jonnyhlkw/muse-xkit` — 3,850 行标准库，把“免登录读 X”做成七路通道链 + stdio MCP
 
 **一句话震撼点**：它不依赖 X 官方 API、账号 Cookie 或任何 key，而是把七条免费公共通道（Nitter 实例池、SearXNG、DuckDuckGo、Startpage、Tavily keyless、You.com keyless、Exa MCP）并行跑、按优先级合并去重，单条腿失败一次就换下一条；最后用纯标准库包成 stdio MCP，Agent 直接当工具调用。每次运行还会打印真正产出结果的通道名与耗时——**把“数据从哪来”变成可审计的一行日志**。

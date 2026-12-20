@@ -4,6 +4,43 @@
 
 ---
 
+## 2026-12-20 · `Bndrwe/bob` — 给 Agent 的 3D 建模 + 路径追踪引擎：1.09 MB 零依赖单文件，每个零件都回结构化检查让模型自纠
+
+**一句话震撼点**：它不是“Blender 的 Python 包装”，而是用 Rattle 语言从零写成的建模 + CSG + CPU 路径追踪引擎，压成**单个 1.09 MB 静态二进制、零依赖**；语言 spec 一屏（约 1,300 tokens），每次 `bob eval --json` 都回报每个零件的 `watertight / components / genus / volume / bbox / warnings`（连“两部分差 0.0055 几乎没接触”都会告警），错误带行列与修法——Agent 靠回包就能自己修到水密、自渲染、导出 GLB/STL/OBJ。
+
+**验真结论**（Track A，四维 **9.1 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：374 文件 / 86 源码 / 代码占比 0.23 / 807,345 B，`hasTests: true`（`bench/fuzz.py` 41.8 KB、`bench/blender_bench.py` 44.4 KB、`bench/tests.sh`），`skills/bob/SKILL.md`，MIT，`redFlags` 为空；1.2 天 1,240★ / 110 fork，贡献者 `Bndrwe` 177、`claude` 142 等。
+- 发布真实：`v0.1.8`（2026-12-20）资产含 `bob-linux-x86_64` **1,093,104 B**（与仓内 `dist/` 一致）+ `SHA256SUMS`；2026-12-19 23:56–12-20 00:16 仍在合并 PR #48–#50 并发布。
+- 源码抽读 `src/main.rt`（声明 `#![targets("x86_64-linux")]`，仅 `cli` 可做 IO）、`src/csg.rt`（Newell 法线 + BSP 平面分裂 + 顶点焊接/T-junction 修复求水密流形）、`src/render.rt`（扁平 BVH + Principled BSDF + 程序化纹理 + 边缘感知降噪 + ACES/AgX）；`src/` 13 个 `.rt` 模块约 636 KB（`lang.rt` 131 KB、`render.rt` 102 KB、`csg.rt` 95.9 KB、`ops.rt` 61.2 KB、`mesh.rt` 54.6 KB）。
+- `tools/mcp/bob-mcp.py`（28.7 KB）纯标准库 stdio JSON-RPC MCP，兼容新旧协议，`render` 直接回 PNG；`skills/bob/SKILL.md` 固定闭环：写 `.pipe` → `eval --json` 修到零告警 → `--preview --render` 400px/8spp → 终稿 `--out s.glb --render s.png`。
+- 基准公开方法：32 个零件、5 次中位数，报告 Bob 0.1.7 相对 Blender 4.0.2 全流程几何平均快约 183.5×、建模步约 22.8×、峰值 RSS 约 1/112，同时如实写明 32 件中 29 件体积在 0.5% 内一致、chess_pawn 建模步更慢、共享机噪声；`Limits` 诚实披露 CPU 渲染耗时、仅 x86-64 Linux（macOS 走 Docker/QEMU）、仅兼容 630/719 个 Sculta 脚本、降噪器简单。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.8/3、可蒸馏 1.9/2、信噪比与活跃度 1.6/2。
+- 扣分点：本轮未执行 Linux 二进制（macOS 无 x86-64 Linux 环境），性能为仓库自跑；基准零件小、Blender 冷启动占比高；外部 Rattle 编译器不在仓内；建仓仅 1.2 天。
+
+**核心原理拆解**
+1. **检查即输出**：每个零件返回水密性、连通分量、亏格（genus）、体积、包围盒与 `warnings`，让 Agent 把“看起来对”变成“数值上对”，并且不用渲染就能发现几乎没接触的装配错误。
+2. **一屏 spec + 管道式 DSL**：`bob spec` 约 1,300 tokens 写明全部语法与操作，脚本是 `box(...) | bevel(...) | cut(...) | mat(...)` 链式组合，降低模型学习成本与错误率。
+3. **错误即修复指令**：报错带行/列/修法，未知选项直接报错而非静默忽略；`--preview` 亚秒低采样出图，把“看一眼”变成廉价步骤。
+4. **零依赖单文件的工程取舍**：静态二进制冷启动极快、无动态库和数据文件，CSG 的 BSP + 焊接 + T-junction 修复保证导出 GLB/STL/OBJ 可直接进 Blender、3D 打印或游戏引擎。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Linux x86-64 原生，macOS 走 Docker、Windows 走 WSL；先读安装脚本再执行）：
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/bndrwe/bob/main/tools/install.sh | sh
+  bob spec
+  bob eval --json --out plate.glb --render plate.png plate.pipe
+  python3 tools/mcp/bob-mcp.py   # 作为 stdio MCP 接入 Agent
+  ```
+- **可直接搬的“Agent 自验收”四件套**：① 每个产物回可机读完整性指标并把常见错误升格为 `warnings`；② 提供亚秒预览档 + 完整档两档，Agent 默认走预览；③ 工具说明短到一屏、报错带位置与修法；④ 导出参数语义明确（`--out` 只存最后一个零件，`--scene` 存全部）。
+- **给模型造工具的接口范式**：建模语言只做声明式几何（无 IO、无任意代码），执行器单二进制，结果既能导出标准格式也能回 PNG 给多模态模型看。
+
+**已核实出处**
+- https://github.com/Bndrwe/bob （核验日期 2026-12-20；MIT）
+- 源码与文档：`README.md`、`skills/bob/SKILL.md`、`src/{main,csg,render}.rt`、`tools/mcp/bob-mcp.py`、`bench/results/BLENDER.md`、Release `v0.1.8`
+- 完整报告：[benchmarks/reports/2026-12-20-bob.md](../benchmarks/reports/2026-12-20-bob.md)
+
+---
+
 ## 2026-12-19 · `web-casa/divemakeup` — 纯 Go 开源版 Skydive：语音实时看屏 + 点击穿透标注，“只读”由链接期隔离与 fail-closed 隐私管线焊死
 
 **一句话震撼点**：它不做 Electron 套壳，而是用 100% Go + `mygo` 原生 GPU 做出约 30 MB 的跨平台桌面导师：实时看屏、语音讲解、在屏幕上画可点击穿透的标注；默认 M1 **只读**不是口头承诺——默认二进制根本不链接输入注入/执行器，写能力锁在独立 `cmd/dive-approval` 进程 + 350 ms 预武装手势之后，改屏幕前还有四道像素/隐私闸门（敏感窗、自污染、窗口排除、字节预算）默认拒绝外发。

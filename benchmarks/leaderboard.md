@@ -2,10 +2,16 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：52 组（**31 PASS** / **9 WATCHLIST** / **12 REJECTED**）
+- **总计实测**：58 组（**36 PASS** / **9 WATCHLIST** / **13 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-20 | gamedev-3d | A | `Zicore/swash` | **PASS** | 9.2 / 10 | 浏览器实时模拟整片海滩：浅水 + 沙侵蚀 + 单厚度场泡沫 + 模拟驱动浪声 | [报告](reports/2026-12-20-swash.md) |
+| 2026-12-20 | agents-coding | A | `Bndrwe/bob` | **PASS** | 9.1 / 10 | 1.09 MB 零依赖建模+路径追踪引擎，每个零件回结构化几何检查让 Agent 自纠 | [报告](reports/2026-12-20-bob.md) |
+| 2026-12-20 | gamedev-3d | A | `HarukiExplorer/tsubunova` | **PASS** | 8.8 / 10 | 离线浏览器 3D 特效编辑器：受限 shader 子集 + 三引擎导出 + 本地 MCP | [报告](reports/2026-12-20-tsubunova.md) |
+| 2026-12-20 | hacks-tools | A | `V3sr/chonk.cpp` | **PASS** | 8.3 / 10 | 95B MoE 在 24 GB 3090 上 108 tok/s：router-ahead 预取重叠 + MTP-2 状态回滚 | [报告](reports/2026-12-20-chonk.md) |
+| 2026-12-20 | hacks-tools | A | `rustyardorg/rustyard` | **PASS** | 8.2 / 10 | Rust 应用商店 + Agent 安装信任边界：无校验和/提权一律拒绝、元数据不当指令 | [报告](reports/2026-12-20-rustyard.md) |
+| 2026-12-20 | gamedev-3d + hacks-tools | A | 伪装商业软件刷星簇「第九簇」（7 仓） | REJECTED | 1.0 / 10 | 两套 Click 模板 + 跨语言 12 KB 存根 + 提交早于建仓 + 0 fork | [报告](reports/2026-12-20-star-farm-9.md) |
 | 2026-12-19 | agents-coding | A | `web-casa/divemakeup` | **PASS** | 9.0 / 10 | 纯 Go 开源 Skydive：语音看屏 + 穿透标注，只读由链接期隔离与 fail-closed 隐私管线焊死 | [报告](reports/2026-12-19-divemakeup.md) |
 | 2026-12-19 | gamedev-3d | A | `maxliebscher/animaJS` | **PASS** | 8.9 / 10 | 263 种野生动物由参数表程序化长出，步态与捕食生态全是代码、模拟不依赖 Three.js | [报告](reports/2026-12-19-animajs.md) |
 | 2026-12-19 | agents-coding | A | `jd-opensource/AnyDive` | **PASS** | 8.6 / 10 | 可随时插话打断的双工语音链路，同时操作电脑与机器人，DSL 批次 + delete 审批标记 | [报告](reports/2026-12-19-anydive.md) |

@@ -4,6 +4,76 @@
 
 ---
 
+## 2026-12-20 · `Zicore/swash` — 浏览器里实时模拟一整片海滩：浅水 + 沙面侵蚀 + 单厚度场泡沫 + 模拟驱动实时浪声
+
+**一句话震撼点**：它不是一个海面着色器 Demo，而是把**浅水方程水求解器、沙面高度/湿度/侵蚀求解器、冲流与泡沫、石头互动**全搬上 WebGPU（three.js + Rapier）：浪冲刷上来又退回去，留下冲刷痕、把沙打湿，你能第一人称挖沙、扔石头、走进水里；最狠的是**海浪声由模拟能量实时合成**，没有一条音频素材，近处的浪声里能听出独立气泡颗粒。
+
+**验真结论**（Track A，四维 **9.2 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：619 文件 / 443 源码 / 代码占比 **0.72** / **4,136,505 B**（TypeScript 2.65 MB + WGSL 932 KB + JS 408 KB + Python 86 KB），`hasTests: true`（`lab/` **187 个文件**：`sea/checks.ts` 39.0 KB、`sandsim/checks.ts` 37.8 KB、`physics/headless.ts` 43.6 KB、`sky/checks.ts` 21.9 KB、`audio/check.mjs` 13.6 KB、`resolution/check.ts` 16.7 KB 等），MIT，`redFlags` 为空；1.6 天 149★ / 27 fork，在线 Demo HTTP 200。
+- 运行时依赖仅 `three` + `@dimforge/rapier3d-compat`；`docs/notes/` 13 篇设计笔记（`sand-in-hand.md` 64.6 KB、`ocean-scales.md` 45.2 KB、`sharpening.md`、`audio.md`、`gpu-load.md`、`stones-in-sand.md` 等）。
+- 源码抽读 `src/shaders/foam.wgsl`（57.8 KB）：不是噪声贴图，而是**单一连续厚度场 T** 驱动所有泡沫形态——`0..0.5` 单气泡→气泡筏穹顶，`0.25..0.95` 1–2.6 mm 细泡填隙，`>0.6` 细泡壁围出暗坑、堆起泡沫丘并散布 9–33 mm 大泡；所有尺度用物理毫米/厘米常量与错位旋转矩阵写死。
+- `src/shaders/surf.wgsl`（40.3 KB）：头部注释写清每帧管线 `damp → compose → spread → faces → roller / foam → reduce`，并明确“锋面不反馈进求解器，求解器从不读取被绘制的表面”；绑定 35 个纹理/存储缓冲。`src/sim/` 含 `surf.wgsl` 40.3 KB、`sand/grid.wgsl` 64.9 KB、`sand/detail.wgsl` 33.5 KB、`water.wgsl` 16.1 KB、`Rills.ts` 30.9 KB、`Water.ts` 25 KB、`SandNext.ts`。
+- `src/audio/dsp/surf.ts` 头注释：8 个世界固定方向、每扇区 6 个频段噪声，增益跟随破碎/冲流/泡沫/远浪能量谱并多时间尺度漂移，再叠加逐个渲染的气泡（越近颗粒越多）；`src/app/photo/` 提供全画幅参数照片模式（长快门多子帧平均）；`resolution.ts` 在 GPU timestamp 可用时只在 GPU 是瓶颈时降分辨率，否则试探步进并指数退避。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.7/2。
+- 扣分点：本轮未本地启动 WebGPU 页面跑 `npm run dev` / `lab/` 全套；资产走 Git LFS；单作者、新仓、无可见 CI。
+
+**核心原理拆解**
+1. **求解器与画面彻底解耦**：水与沙的物理在 `src/sim` 独立推进；`surf.wgsl` 只读求解器状态派生锋面、滚晶与泡沫，不把渲染用的平滑表面写回求解器，保住稳定性与离线校验可复现。
+2. **一个厚度场管所有泡沫外观**：局部泡沫厚度 T 映射到气泡穹顶/筏/细泡/暗坑/泡沫丘等不同物理尺度，远处退化为响应表查表，近看有毫米级气泡、远景不闪烁。
+3. **声音从模拟里长出来**：模拟输出各方向破碎/冲流/泡沫能量 → 6 频段噪声增益 + 颗粒气泡，浪大则响、退潮则静，无需音频素材与手工混音。
+4. **刷新率与分辨率闭环**：按显示刷新率整除排帧（144 Hz 屏显 60 时刷新均匀交替），GPU timestamp 区分 GPU/CPU 瓶颈后再决定是否降内部渲染分辨率。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 22 + Git LFS + 支持 WebGPU 的 Chrome/Edge 113+）：
+  ```bash
+  git lfs install && git clone https://github.com/Zicore/swash.git && cd swash
+  npm install && npm run dev     # http://localhost:5173 ；或直接打开在线 Demo
+  ```
+- **可迁移技巧**：① **统一标量场驱动材质**——把泡沫/积雪/水渍/锈蚀压成一个连续厚度场 + 分段物理尺度响应；② **模拟→渲染单向管线**，反向只走显式 impulse；③ **能量谱驱动 DSP**，模拟类 demo 零素材也能有可信声音；④ **自适应分辨率状态机**——有 GPU timestamp 才区分 GPU/CPU 瓶颈，升档被迟到窗口打回则指数延长重试间隔。
+
+**已核实出处**
+- https://github.com/Zicore/swash （核验日期 2026-12-20；MIT）；在线 Demo：https://zicore.github.io/swash/
+- 源码与文档：`src/shaders/{foam,surf}.wgsl`、`src/sim/{surf.wgsl,sand/grid.wgsl}`、`src/audio/dsp/surf.ts`、`docs/notes/`、`lab/`、`package.json`
+- 完整报告：[benchmarks/reports/2026-12-20-swash.md](../benchmarks/reports/2026-12-20-swash.md)
+
+---
+
+## 2026-12-20 · `HarukiExplorer/tsubunova` — 离线浏览器 3D 特效编辑器：自研受限 shader 子集 + 真三引擎导出 + 本地 MCP
+
+**一句话震撼点**：它不把“浏览器特效”停在播放页：粒子 + 自研受限着色器语言（只允许标量表达式、白名单函数、≤256 操作，禁循环/条件/重赋值/纹理），240 个部件 / 72 种组合离线可编辑，直接导出到 **Unreal Engine / Unity / Godot**（仓内是真 C++/C#/ShaderLab 插件）或 64 帧透明 PNG 翻页图集/视频，并通过本地 MCP 让 Codex/Claude 设计、预览、比对与打包特效。
+
+**验真结论**（Track A，四维 **8.8 / 10** → PASS）
+- 确定性探针 `audit_repo.mjs`：364 文件 / 273 源码 / 代码占比 **0.75** / **2,258,217 B**（JS 1.80 MB + C++ 160 KB + C# 137 KB + CSS 95 KB + HLSL 12 KB + WGSL 10.9 KB + ShaderLab 3.9 KB），`hasTests: true`（`test/` **75 个文件**），MIT，`redFlags` 为空；4.5 天 166★ / 17 fork，在线 Demo HTTP 200。
+- 目录体量：`web/` 134 文件（`tsubunova.wasm` 1.85 MB、`shader.mjs` 16.7 KB、四语 locales）、`scripts/` 28（`verify{,-shaders,-unreal,-godot,-gpu,-parts}.mjs`、`build.mjs`、`check-release.mjs`）、`unreal/` 13、`unity/` 11（`TsubuNovaSimulation.cs` 51.4 KB）、`godot/` 9、`core/` 6（`preview.cpp` + `surface.inc / spatial.inc / forces.inc / animation.inc / fog.inc`）、`lib/` 23、`mcp/` 6。
+- 发布真实：`v4.6.0`（2026-12-19）资产 `TsubuNova-Windows-x64.zip` 52.0 MB、`TsubuNova-Node.zip` 15.8 MB、`TsubuNova-Parts.zip` 7.8 MB、`TsubuNova-Flipbooks.zip` 281.4 MB + `SHA256SUMS.txt`。
+- 源码抽读 `scripts/build.mjs`：用 `clang++ --target=wasm32 -mbulk-memory -nostdlib -fno-exceptions -fno-rtti core/preview.cpp` 编出 `web/tsubunova.wasm`（导出 `noise/cloud/shade/addLayer/solveVolume/rayRow` 等 30+ 符号），并从 Unity `.cginc` 单源生成 Unreal `.inl` 与 GLSL `web/optics.mjs`。
+- `web/shader.mjs`：`compileShader()` 做 token 化、≤3072 字符/≤256 操作上限与白名单函数校验，产出 AST 供 GPU 编译器或 CPU 解释器；`shaderGuide` 把输入变量、surface 形态与示例写给模型。`mcp/server.mjs`（32.6 KB）用 JSON Schema + id 正则约束工具入参（禁裸路径），支持 `previousManifestId` 增量 patch 导出；`test/` 75 个测试覆盖 MCP 导出/编辑、表面几何、部件复用、音效、Providers。
+- 分项：震撼度与原创性 2.7/3、源码真实性 2.8/3、可蒸馏 1.8/2、信噪比与活跃度 1.5/2。
+- 扣分点：README 极长、营销感偏重、4.5 天发到 4.6.0 节奏很猛；wasm 为预编译产物（本轮未重编）；未本地启动编辑器实跑 `node --test` / `verify`。
+
+**核心原理拆解**
+1. **受限 shader DSL 换安全与可校验**：标量赋值 + 白名单函数，无循环/条件/重赋值/纹理采样；同一 AST 既可编译 GPU 也能 CPU 解释，模型生成的 shader 无法越权或死循环。
+2. **单源多端渲染统一**：C++ core 编 wasm 供浏览器，构建脚本从 Unity CGINC 生成 Unreal 与 Web GLSL 版本，使光照/表面模型在三端一致。
+3. **项目即数据 + Schema 校验**：特效保存为 `.tsubunova.json`/可编辑 PNG，项目 schema 直接约束 MCP 入参（`additionalProperties:false`、数量上限、id 正则），模型只能组合合法层与预设。
+4. **面向游戏落地的导出**：引擎插件代码 + 事件表 + 音效清单 + `SetTargetLocation / SetRadius / Play` 复用接口，支持增量补丁导出与多级质量 ID。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 22.15+ 或 Windows 便携包；离线零 API Key）：
+  ```bash
+  npm test && node scripts/verify-shaders.mjs
+  node server.mjs          # http://127.0.0.1:4317/
+  node mcp/server.mjs      # 本地 stdio MCP
+  ```
+- **可直接搬的“模型可写 shader”沙箱**：标量表达式 + `return vec4`、禁循环/条件/重赋值/纹理；硬预算（≤3072 字符、≤256 操作、≤8 shader/场景）；AST 双后端（GPU 编译 + CPU 解释）；把语言手册压成一段 guide 给模型。
+- **Agent 素材工具模板**：MCP 入参用 JSON Schema + 正则限 id 禁路径，预览工具直接回渲染图，导出走 `previousManifestId` 增量 patch ZIP。
+
+**已核实出处**
+- https://github.com/HarukiExplorer/tsubunova （核验日期 2026-12-20；MIT）；在线 Demo：https://tsubunova-demo.h72067341.workers.dev/
+- 源码与文档：`web/shader.mjs`、`mcp/server.mjs`、`scripts/build.mjs`、`scripts/verify-*.mjs`、`core/surface.inc`、`unity/TsubuNovaSimulation.cs`、`unreal/.../TsubuNovaCore.h`、`test/`、Release `v4.6.0`
+- 完整报告：[benchmarks/reports/2026-12-20-tsubunova.md](../benchmarks/reports/2026-12-20-tsubunova.md)
+
+---
+
 ## 2026-12-19 · `maxliebscher/animaJS` — 263 种野生动物由参数表程序化长出，步态与捕食生态全是代码
 
 **一句话震撼点**：它不是一堆下载的动物模型，而是用 30+ 个构造器 + 物种比例表程序化长出 **263 个模型 / 42 包 / 210 个欧洲栖息地配置**：马能按 ↑/↓ 在 walk→trot→canter→gallop 之间连续混合步态而不丢机位，猫会追着自己的爪子洗脸，红隼俯冲抓田鼠、椋鸟群飞、萤火虫求偶；最狠的是整个生态模拟（固定 30 Hz 积分、确定性种子、饥饿/警觉/捕食/繁殖/迁徙、近远两档 LOD）**完全不依赖 Three.js**，单测可直接对事件流断言。
