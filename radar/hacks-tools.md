@@ -4,6 +4,48 @@
 
 ---
 
+## 2026-12-21 · `ESP-DECT/esp-dect` — 把 $5 ESP32-S3 的 Wi-Fi 射频当 SDR 调到 1.9 GHz：无 DECT 芯片，普通无绳话机真注册、真通话
+
+**一句话震撼点**：不用任何 DECT 芯片或外接电台，把 ESP32-S3 的 Wi-Fi 收发器软件调谐到 1.88–1.90 GHz，靠 2.88 ms 无间隙 16 MS/s 原始 I/Q 捕获 + 40 MS/s DAC 发射，在 MCU 上跑完整 DECT 协议栈（GFSK、TDD 10 ms 帧 / 24 时隙、A/B 字段、加扰、LAPC、NWK/DSAA、G.726 32 kbit/s），让一台普通 GAP 无绳话机注册上来打真电话；PC 侧桥接还能接 SIP、Home Assistant Assist、网络电台，甚至用 HTTP API 把话机当门铃。Hacker News Show HN **150 pts / 49 comments**。
+
+**验真结论**（Track A，四维 **9.3 / 10** → PASS）
+- 确定性探针 + 公开信号：153★ / 8 fork / 2 issue，建仓 1.0 天，87 文件 / 68 源码（占比 **0.78**）/ 498 KB（C 350 KB + Python 143 KB + CMake/Shell/Makefile），AGPL-3.0，`redFlags` 仅 `weak-or-missing-description`（仓库 description 为空，README 完整）；HN `Show HN: ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip`（item 50972864，150 pts / 49 comments，2026-12-20）。
+- **本地实测**：浅克隆后运行 `make -C host test`——C 物理层/协议栈测试 `test_phy` **all passed**（clean 60/60、40 kHz CFO + DC 泄漏 60/60、倒频谱 60/60、14 dB SNR 150/150、10 dB SNR 150/150、弱信号 60/60、纯噪声 20 次捕获 0 误包、奇数接缝 decim 4 / decim 2 各 60/60）；Python 桥接测试 30 项中 27 项通过，3 项 `TestSip` 因本机 Python 3.9.6 不支持 `sip.py:190` 的嵌套同引号 f-string（PEP 701，Python 3.12+ 合法）在导入期报语法错，非逻辑失败。
+- 源码抽读 `components/dect_phy/dect_rx.c`（17.9 KB）：16 MS/s 原始 I/Q → 混频 → boxcar + 2 倍抽取 → FM 鉴频 → S-field 相关 → 切片 → A/B 字段；含纯整数前端（8 样本 NCO 周期、定点 atan2 查表）；`dect_gfsk.c` / `dect_mac.c` / `dect_dlc.c` / `dect_nwk.c` / `dect_auth.c` / `g726.c` 分层清晰且可在 PC 单测。
+- `firmware/dect_scan/main/app_main.c`（35.5 KB）+ `fp_mac.c`（32.6 KB）+ `pp_mac.c`（24.4 KB）+ `hlink.c`：ESP 侧控制台命令与 `A5 5A type len payload` 二进制帧混流；`host/dectbridge/` 含手写 SIP UA（36.7 KB，UDP + digest + G.711 + RFC 4733 DTMF，无 SIP 库）、`clock.py` 晶振标定、`http_api.py`、`hass.py`、`gigaset.py` 等。
+- 诚实披露：README 顶部声明代码/文档主要由 LLM Agent（Claude Code、OpenAI Codex）在人类指导下编写并在硬件上实测；状态表逐项 ✅/🧪/❌（多话机 ❌、美国 DECT 6.0 从未发射、ESP 当话机约 50 cm 勉强）；明确监管警告：该板未获 DECT 型号认证，在许可频段发射可能不合法。
+- 分项：震撼度与原创性 3.0/3、源码真实性 2.9/3、可蒸馏 1.9/2、信噪比与活跃度 1.5/2。
+- 扣分点：仅在一套硬件（M5Stamp S3 + Gigaset A415，EU 频段，最低增益 5–10 m）验证；发射处于许可频段且未认证；仓库无 description；本机无 ESP32-S3/话机，未复现空口注册与通话。
+
+**核心原理拆解**
+1. **Wi-Fi 基带当 SDR**：ESP32-S3 射频可软件调谐 100–6000 MHz；低于 2210 MHz 时用 6/5 PLL + 5/6 分频把 VCO 留在 2256–2316 MHz；RX 以 16 MS/s 分 2.88 ms 无间隙 span 抓原始 I/Q，TX 用 40 MS/s DAC 在精确 CPU 周期起发。
+2. **实时边界分层**：MCU 只跑时间敏感层（MAC/DLC/NWK/DSAA/G.726），每 DECT 帧经 USB 流一帧音频到 PC；SIP、Home Assistant、电台、HTTP API 全在 PC 侧，MCU 无需联网。
+3. **关射频的晶振标定**：DECT 话机只锁几 ppm 内的基站；桥接让 ESP 只发计时帧，PC 用 NTP 时钟比对得 ppb 偏移并按 USB 序列号存盘，无需 SDR 或邻近基站。
+4. **安全停发**：只有 `fp`/`beacon` 运行时才发射，桥接进程消失 10 s 后自动停发。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（ESP32-S3 原生 USB + ≥4 MB flash、GAP 话机、Linux PC + ESP-IDF 6.1+；先确认当地法规）：
+  ```bash
+  git clone https://github.com/ESP-DECT/esp-dect.git && cd esp-dect
+  make -C host test                       # PC 上跑物理层/协议栈/桥接测试
+  python3 host/dect_bridge.py --calibrate # 关射频，用 NTP 测本板晶振 ppb
+  source $IDF_PATH/export.sh
+  (cd firmware/dect_scan && idf.py set-target esp32s3 && idf.py build flash)
+  python3 host/dect_bridge.py --open --minutes 10   # 话机注册 PIN 0000
+  python3 host/dect_bridge.py --minutes 30          # 拨 1 回声 / 2 测试音
+  ```
+- **可迁移技巧**：① 用主机 NTP 标定 MCU 射频晶振（MCU 只发定时脉冲，射频关闭）；② 硬实时留 MCU、业务留主机，串口用“魔数帧 + 控制台文本”混流；③ 共享/许可频段实验固件默认“桥接消失 N 秒自动停发”；④ 硬件类项目用逐功能 ✅/🧪/❌ 状态表 + 测试硬件清单 + 合规警告写 README。
+- **可复用资产**：`components/dect_phy/` 是完整的 PC 可测 DECT GFSK/MAC/DLC/NWK/DSAA/G.726 纯 C 实现，适合做 DECT 嗅探、协议教学或 SDR 解码参考。
+
+**已核实出处**
+- https://github.com/ESP-DECT/esp-dect （核验日期 2026-12-21；AGPL-3.0-or-later）
+- Hacker News：`Show HN: ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip`（150 pts / 49 comments，2026-12-20）
+- 本地实测：`make -C host test`（C 全过；Python 27/30，3 项为本机 Python 3.9.6 语法兼容问题）
+- 源码与文档：`README.md`、`components/dect_phy/dect_rx.c`、`firmware/dect_scan/main/app_main.c`、`host/Makefile`、`host/dectbridge/sip.py`、`host/dectbridge/clock.py`
+- 完整报告：[benchmarks/reports/2026-12-21-esp-dect.md](../benchmarks/reports/2026-12-21-esp-dect.md)
+
+---
+
 ## 2026-12-20 · `V3sr/chonk.cpp` — 让 95B 稀疏 MoE 在 24 GB RTX 3090 上跑到 108 tok/s：router-ahead 预取重叠 + MTP-2 状态回滚
 
 **一句话震撼点**：49.7 GiB 的 95B MoE 权重塞不进 24 GB 显存，它不是简单 offload 到内存慢慢读，而是给 `llama.cpp` 打了约 2,680 行内核补丁：VRAM 专家 LRU 缓存 + **路由结果一确定就发起 PCIe 预取并与共享 FFN 计算重叠** + 选择性借用缓冲流式 prefill + MTP-2 投机解码配 24 MiB 紧凑循环状态回滚；同一张 3090 上相对原版 llama.cpp 解码提升约 2.26–2.45×，8 并发聚合 209 tok/s。

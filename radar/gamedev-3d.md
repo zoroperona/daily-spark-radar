@@ -4,6 +4,81 @@
 
 ---
 
+## 2026-12-21 · `3merillon/mote` — 不训练、不排序、不用三角网格：把密度场现场做成 Gaussian splats 画整个世界，从行星轨道 LOD 到 1.4 mm 砂砾
+
+**一句话震撼点**：传统 3DGS 要先拍摄再训练；mote.gs 在 WebGPU compute shader 里**直接由 SDF 密度场现场生成 splat**——29 级 LOD 从 60,000 km 轨道一直细到 1.4 mm 砂砾，子 splat 从父外观滑向自己所以不 pop、不裂缝，每个 splat 用一次 64-bit 原子写入“最近度 + 编号”实现**无排序 nearest-wins**，再用地面嵌套 chart 逐像素算太阳阴影/天光/反弹光；RTX 3080 上 2560×1440 约 10 ms/帧，X 演示视频 1,084 likes / 266,000 views。
+
+**验真结论**（Track A，四维 **9.4 / 10** → PASS）
+- 确定性探针 + X 核实：283★ / 25 fork / 3 issue，建仓 1.4 天，107 文件 / 75 源码（占比 **0.70**）/ 654 KB（TypeScript 364 KB + **WGSL 271 KB**），MIT，`redFlags` 为空；2 位贡献者（作者 9 次提交 + 外部 PR #1 让 half precision 可选并在 GTX 1080 Ti 跑通）；在线 Demo https://mote.gs HTTP 200；`--verify-tweet` 核实 @3merillon 2026-12-18 推文 1,084 likes / 92 RT / 942 bookmarks / 266,000 views。
+- 源码抽读 `src/shaders/field.wgsl`（19.7 KB）：16³ cells/brick、19³ 三次 B-spline 权重、子 brick = 父级精确细化 + 一层新细节八度；权重以 16-bit half 两两打包进 32-bit word，并手写 `nearest_half()` 复现 f16 舍入，使无 `shader-f16` 的卡也得到同一世界；坐标用 **1/256 m 整数步 + 余量**，`altitude()` 用整数平方差公式在 6,371 km 半径上保持毫米级精度。
+- 源码抽读 `src/shaders/choose.wgsl`（21.6 KB）：brick 的生死/优先级/间接 dispatch 订单全在 compute shader 内完成；512 方向 × 64 距离环 skyline 表只排“先造谁”不影响绘制正确；经验常量（`AHEAD 1.05`、`OUT 0.55`、`SLIDE_OVER 0.82`、`LATE_SLIDE 0.16`、`KEEP_SEEN 0.9`、`KEEP_MOST 2.0`）都带实测注释。
+- 校验闭环 `scripts/check.ts` + `src/check/`：`npm run check` 在真实 Chrome 上编译全部 shader，并把画面与精确球/同场光线步进逐像素对照；`docs/log.md` 按日记录改动、Before/Now 指标表与代价，最新一条记录 80 项 check 全部通过。
+- 分项：震撼度与原创性 3.0/3、源码真实性 2.8/3、可蒸馏 2.0/2、信噪比与活跃度 1.6/2。
+- 扣分点：建仓仅 1.4 天、无 Release/CI；仅支持桌面 Chrome/Edge 157+ 且要求 64-bit atomics 等特性；本机无法复跑 WebGPU 校验与性能数字。
+
+**核心原理拆解**
+1. **Made, not trained**：每个 brick 被需要时由密度场一次性算出 splat 的位置/朝向/颜色/粗糙度，不逐帧逐像素重算；过小细节平均进颜色而非丢弃。
+2. **场金字塔消 pop**：子 brick 由父级精确细化 + 新八度；子 splat 从父外观滑向自己，8 个孩子等父级滑完才展开，粗细地面永远接在同一表面。
+3. **Nearest-wins 无排序**：64-bit 原子写 `(近度, 编号)`；实心 cell 的隐藏 hull 遮挡背后并兜空隙；滤波按真实位置混合相邻 splat。
+4. **整数大世界坐标 + 逐像素光照**：1/256 m 整数步保证行星尺度稳定；太阳阴影/天光/地面反弹光来自嵌套地面 chart，不烘在 splat 上以免滞后。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 24 + 桌面 Chrome/Edge 157+）：
+  ```bash
+  git clone https://github.com/3merillon/mote.git && cd mote
+  npm install && npm run dev        # http://localhost:5200 ；?scene=marbles 10.5M splats；?room=1 减半地面存储
+  npm run check                      # 真实 Chrome 跑 shader 像素级校验
+  ```
+- **可迁移模式**：① 程序化地形/体积/云的“父级精确细化 + 一层八度”隐式 LOD；② WebGPU 半透明点云的 64-bit atomic nearest-wins + 隐藏 hull；③ 把 f16 打包进 u32 并手写舍入保证跨卡确定性；④ 行星级固定点坐标与整数平方差高度公式；⑤ 用真实浏览器 + 解析真值做像素级视觉回归。
+- **文档范式**：`docs/log.md` 的“改动 → Before/Now 表 → 代价 → Left as it is”可直接作为画质/性能敏感项目的变更日志模板。
+
+**已核实出处**
+- https://github.com/3merillon/mote （核验日期 2026-12-21；MIT）
+- 在线 Demo：https://mote.gs
+- X 推文：https://x.com/3merillon/status/2134029486584901721 （`--verify-tweet` 核实）
+- 源码与文档：`README.md`、`docs/plan.md`、`docs/log.md`、`src/main.ts`、`src/shaders/field.wgsl`、`src/shaders/choose.wgsl`、`scripts/check.ts`
+- 完整报告：[benchmarks/reports/2026-12-21-mote.md](../benchmarks/reports/2026-12-21-mote.md)
+
+---
+
+## 2026-12-21 · `nim442/cdmx-eagle` — 在浏览器里开老鹰飞越 1519 年的特诺奇蒂特兰：自研 WebGPU 渲染器 + 305 MB 流式城市 + 街机/写实两套飞行手感
+
+**一句话震撼点**：不是 Three.js 换皮 Demo，而是 272 个原生 JS 文件 + **81 个 WGSL 着色器（943 KB）**组成的自研 WebGPU 渲染器，首次进入流式加载约 305 MB 城市几何/光照/图集并边下载边编译管线；能沿主运河掠水、贴墙抓爪、振翅拉升，街机/写实两套飞行共用城市风场与近距辅助，`test/` 用 **142 个行为测试**在 30/60/120 Hz 下钉住翼型、滚转与相机跟随。
+
+**验真结论**（Track A，四维 **8.8 / 10** → PASS）
+- 确定性探针：114★ / 25 fork / 0 issue，5.3 天，1,068 文件 / 815 源码（占比 **0.76**）/ 5.64 MB（JavaScript 4.52 MB + WGSL 943 KB + C++ 76 KB + CSS/Python/HTML/C/Shell），MIT，`redFlags` 为空；`test/` 142 个 `node --test` 文件；在线 Demo https://nim442.github.io/cdmx-eagle/ HTTP 200（标题 `Tenochtitlan • Flight of the Eagle`）。
+- 源码抽读 `src/native/engine.js`：用 `?raw` 汇入约 50 个 WGSL 模块并运行时拼接（`frameCode` / `wetLight` / `lightCode` 等），自建反向深度、可见性缓冲、split light、湖面/水面光学管线；`surfacePrograms(compact, clip, late, materials)` 为在线游玩与离线成片生成同一套模块，Mac 走 `compact` 材质着色器缓解 Metal 编译压力。
+- `src/native/game.js`：真实启动状态机（`Preparing flight` → 几何/贴图/图集三阶段进度 → 首个视角），带 WebGPU 启动中断自动恢复、兼容模式 `?materials=portable` 与重试 UI。
+- `test/air-tuck.test.js` 抽读：对 `raptor()` 与 `carve` 姿态状态机做数值断言（收翼后掠、侧倾高侧翼展、贴墙/收翼/窗内视角对相机的影响、松键必须归零 `foldSweep`），是真实的手感回归测试。
+- `prompts/README.md` 原样保留 12 月 12–15 日多 Agent 并行开发提示词（图形 / 手感 / 新城市三路），既是开发史也是可复用的 Agent 协作样本；`capture/` 提供 120 fps 成片配方，`art/` 保留 `Waterfront.blend` 源美术，`CREDITS.md` 逐项署名。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.8/3、可蒸馏 1.6/2、信噪比与活跃度 1.6/2。
+- 扣分点：仓库约 520 MB 含大量二进制美术；单作者 8 次提交、停更 4 天；本机未整仓克隆复跑 142 项测试与 WebGPU 页面。
+
+**核心原理拆解**
+1. **模块化 WGSL 渲染器**：按通道/材质拆成数十个小 shader，运行时按需拼接；保留完整版与 `compact` 兼容版两条材质路径，并用 URL 参数 + 自动重启兜底编译中断。
+2. **流式城市 + 边下边编译**：约 305 MB 资产按网络/地形/贴图三阶段权重显示进度，管线准备与下载重叠，降低首屏等待且可恢复。
+3. **两套飞行物理共用一套环境**：街机与写实共享风场、近距辅助与接触动作；写实模式引入无动力拉升、手动振翅与能量-高度转换，相机改为更稳的追尾。
+4. **提示词即开发文档**：把多 Agent 的原始设计指令按日期归档，并与离线成片/可玩版本共用渲染模块，避免“视频好看但玩不了”。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 22.12+、桌面 Chrome 硬件加速 WebGPU）：
+  ```bash
+  git clone https://github.com/nim442/cdmx-eagle.git && cd cdmx-eagle
+  npm ci && npm run dev     # 首次加载约 305 MB 资产
+  npm test                  # 142 个行为测试
+  # 在线试玩：https://nim442.github.io/cdmx-eagle/?flight=realistic
+  ```
+- **可迁移模式**：① 大 shader 的 `compact` 兼容降级路径 + 失败自动重试；② 多阶段资产下载/编译进度合成；③ 用固定步长数值断言给手感/相机行为做回归测试；④ 把真实设计提示词按日期归档为 `prompts/`，作为多 Agent 并行开发的可复用样本。
+- **交付形态借鉴**：可玩 + 可拍（`capture/`）+ 可追溯来源（`CREDITS.md`、`art/` 源文件）。
+
+**已核实出处**
+- https://github.com/nim442/cdmx-eagle （核验日期 2026-12-21；MIT）
+- 在线 Demo：https://nim442.github.io/cdmx-eagle/
+- 源码与文档：`README.md`、`prompts/README.md`、`src/native/game.js`、`src/native/engine.js`、`test/air-tuck.test.js`、`package.json`
+- 完整报告：[benchmarks/reports/2026-12-21-cdmx-eagle.md](../benchmarks/reports/2026-12-21-cdmx-eagle.md)
+
+---
+
 ## 2026-12-20 · `Zicore/swash` — 浏览器里实时模拟一整片海滩：浅水 + 沙面侵蚀 + 单厚度场泡沫 + 模拟驱动实时浪声
 
 **一句话震撼点**：它不是一个海面着色器 Demo，而是把**浅水方程水求解器、沙面高度/湿度/侵蚀求解器、冲流与泡沫、石头互动**全搬上 WebGPU（three.js + Rapier）：浪冲刷上来又退回去，留下冲刷痕、把沙打湿，你能第一人称挖沙、扔石头、走进水里；最狠的是**海浪声由模拟能量实时合成**，没有一条音频素材，近处的浪声里能听出独立气泡颗粒。

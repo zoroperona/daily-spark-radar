@@ -6,6 +6,21 @@
 
 ---
 
+## 2026-12-21 · `wallacelu/Disk2vhd-Automation` — README 写 5 个 PowerShell 脚本，仓库里 0 源码文件、只剩一个未附源码的 MSI（Track A，1.2 / 10）
+
+**结论：REJECTED，总分 1.2 / 10。206★ / 0 fork / 0 issue；探针 `totalFiles: 4`、`codeFileCount: 0`、`totalCodeBytes: 0`、`manifests: []`、`hasTests: false`，`redFlags` 三项全中。**
+
+- **当前文件树只有 4 个文件**：`LICENSE`（1,066 B）、`README.md`（3,418 B）、`config.txt`（1,383 B）、**`disk2vhd-automation-v1.0.0.msi`（236,544 B）**。README 仍描述“Repository Structure”含 `backup-disk2vhd.ps1`、`schedule-disk2vhd.ps1`、`cleanup-backups.ps1`、`test-disk2vhd.ps1`、`common.ps1`，并让用户直接运行它们——但一个 `.ps1` 都没有。
+- **提交历史（作者名 `Winrar Foxit`）**：12-15 建 README 并上传文件 → 12-16 上传后删除 `Disk2vhd.msi`（`Update download links from MSI to EXE`）→ 12-18 09:51 删除 `Disk2vhd.exe`、加 MIT License → 09:52–09:54 分批上传 5 个 `.ps1` → 10:17–10:18 **连续删除全部 5 个脚本** → 10:19:56 `Add files via upload` 放入 `disk2vhd-automation-v1.0.0.msi`。
+- **其他空壳信号**：README 顶部三枚徽章均为占位 `https://shields.io`；Quick Start 的克隆地址写成 `git clone https://github.com`；仓库描述称 “Modular PowerShell automation scripts”，但 GitHub 语言统计为空（`language: unknown`）；0 fork、0 issue 却有 206★。
+- **风险与处置**：属于“先上传脚本制造有源码假象 → 删除全部源码 → 只留 MSI”的空壳/诱导下载模式，MSI 无源码、无校验和、无构建脚本，存在供应链风险。本仓库**未下载、未执行**该 MSI，也未访问任何外部链接。
+
+**避坑要点**：`codeFileCount = 0` + README 列出的文件与实际文件树不符 + 提交历史“批量删光脚本后上传安装包” + 占位 shields.io 徽章 + 作者名与主题无关 → 直接判空壳并按潜在供应链风险处理。
+
+**出处**（仅作证据留档，不建议下载）：https://github.com/wallacelu/Disk2vhd-Automation （核验日期 2026-12-21）；完整报告见 [reports/2026-12-21-disk2vhd.md](reports/2026-12-21-disk2vhd.md)
+
+---
+
 ## 2026-12-20 · 伪装商业软件刷星簇「第九簇」（7 仓）— 两套 Click 模板 + 跨语言 12 KB 存根 + 提交早于建仓（Track A，1.0 / 10）
 
 **结论：REJECTED，簇评分 1.0 / 10。7 仓合计 1,936★，分两批（2026-12-14T00:19–00:33Z 四仓、2026-12-15T22:09–23:13Z 三仓）批量建仓，全部 0 fork / 0 issue，无一提供可运行代码。**

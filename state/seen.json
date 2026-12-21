@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-20T01:00:00.000Z",
-  "lastUpdatedAt": "2026-12-20T01:00:00.000Z",
+  "lastCheckedAt": "2026-12-21T02:36:57.647Z",
+  "lastUpdatedAt": "2026-12-21T02:36:57.647Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -132,9 +132,19 @@
     "sandlake30/jetbrains-aqua-2024-3",
     "rreed89/redgate-sql-change-automation-5",
     "rustyardorg/rustyard",
-    "V3sr/chonk.cpp"
+    "V3sr/chonk.cpp",
+    "Sudhendra/pretrain-index",
+    "3merillon/mote",
+    "SunneV/Eteru-ThreeJS-VFX",
+    "wallacelu/Disk2vhd-Automation",
+    "nim442/cdmx-eagle",
+    "mhtmgybrd9-cell/Shaderless",
+    "ESP-DECT/esp-dect",
+    "jordanful/supergif"
   ],
-  "seenTweetIds": [],
+  "seenTweetIds": [
+    "2134029486584901721"
+  ],
   "seenUrls": [
     "https://github.com/wrong-nebula/tinyNeDO",
     "https://github.com/vercel-labs/tui",
@@ -259,7 +269,16 @@
     "https://github.com/sandlake30/jetbrains-aqua-2024-3",
     "https://github.com/rreed89/redgate-sql-change-automation-5",
     "https://github.com/rustyardorg/rustyard",
-    "https://github.com/V3sr/chonk.cpp"
+    "https://github.com/V3sr/chonk.cpp",
+    "https://github.com/Sudhendra/pretrain-index",
+    "https://github.com/3merillon/mote",
+    "https://github.com/SunneV/Eteru-ThreeJS-VFX",
+    "https://github.com/wallacelu/Disk2vhd-Automation",
+    "https://github.com/nim442/cdmx-eagle",
+    "https://github.com/mhtmgybrd9-cell/Shaderless",
+    "https://github.com/ESP-DECT/esp-dect",
+    "https://github.com/jordanful/supergif",
+    "https://x.com/3merillon/status/2134029486584901721"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -319,7 +338,13 @@
     "tsubunova",
     "chonk",
     "rustyard",
-    "star-farm-9"
+    "star-farm-9",
+    "mote",
+    "esp-dect",
+    "cdmx-eagle",
+    "supergif",
+    "pretrain-index",
+    "disk2vhd"
   ],
   "entries": [
     {
@@ -849,7 +874,7 @@
       "trackType": "A",
       "repo": "web-casa/divemakeup",
       "verdict": "PASS",
-      "score": 9.0,
+      "score": 9,
       "slug": "divemakeup",
       "report": "benchmarks/reports/2026-12-19-divemakeup.md"
     },
@@ -979,6 +1004,66 @@
         "sandlake30/jetbrains-aqua-2024-3",
         "rreed89/redgate-sql-change-automation-5"
       ]
+    },
+    {
+      "date": "2026-12-21",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "3merillon/mote",
+      "verdict": "PASS",
+      "score": 9.4,
+      "slug": "mote",
+      "report": "benchmarks/reports/2026-12-21-mote.md"
+    },
+    {
+      "date": "2026-12-21",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "ESP-DECT/esp-dect",
+      "verdict": "PASS",
+      "score": 9.3,
+      "slug": "esp-dect",
+      "report": "benchmarks/reports/2026-12-21-esp-dect.md"
+    },
+    {
+      "date": "2026-12-21",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "nim442/cdmx-eagle",
+      "verdict": "PASS",
+      "score": 8.8,
+      "slug": "cdmx-eagle",
+      "report": "benchmarks/reports/2026-12-21-cdmx-eagle.md"
+    },
+    {
+      "date": "2026-12-21",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "jordanful/supergif",
+      "verdict": "WATCHLIST",
+      "score": 7.9,
+      "slug": "supergif",
+      "report": "benchmarks/reports/2026-12-21-supergif.md"
+    },
+    {
+      "date": "2026-12-21",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "Sudhendra/pretrain-index",
+      "verdict": "WATCHLIST",
+      "score": 7.4,
+      "slug": "pretrain-index",
+      "report": "benchmarks/reports/2026-12-21-pretrain-index.md"
+    },
+    {
+      "date": "2026-12-21",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "wallacelu/Disk2vhd-Automation",
+      "verdict": "REJECTED",
+      "score": 1.2,
+      "slug": "disk2vhd",
+      "report": "benchmarks/reports/2026-12-21-disk2vhd.md"
     }
   ]
 }

@@ -2,10 +2,16 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：58 组（**36 PASS** / **9 WATCHLIST** / **13 REJECTED**）
+- **总计实测**：64 组（**39 PASS** / **11 WATCHLIST** / **14 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-21 | gamedev-3d | A | `3merillon/mote` | **PASS** | 9.4 / 10 | 密度场现场生成 Gaussian splats 画整个世界，29 级 LOD 从轨道到砂砾，无训练无排序 | [报告](reports/2026-12-21-mote.md) |
+| 2026-12-21 | hacks-tools | A | `ESP-DECT/esp-dect` | **PASS** | 9.3 / 10 | $5 ESP32-S3 Wi-Fi 射频当 SDR 跑完整 DECT 协议栈，普通无绳话机真注册真通话 | [报告](reports/2026-12-21-esp-dect.md) |
+| 2026-12-21 | gamedev-3d | A | `nim442/cdmx-eagle` | **PASS** | 8.8 / 10 | 浏览器 WebGPU 飞越 1519 特诺奇蒂特兰：自研渲染器 + 305 MB 流式城市 + 两套飞行手感 | [报告](reports/2026-12-21-cdmx-eagle.md) |
+| 2026-12-21 | hacks-tools | A | `jordanful/supergif` | WATCHLIST | 7.9 / 10 | 从零写 Rust GIF 编码器省 26–32% 字节，但无 LICENSE 阻断复用 | [报告](reports/2026-12-21-supergif.md) |
+| 2026-12-21 | agents-coding | A | `Sudhendra/pretrain-index` | WATCHLIST | 7.4 / 10 | Agent 知识库 + 类型化轻量图谱工程扎实，但语料 1 天 AI 批量综合、fork 比异常 | [报告](reports/2026-12-21-pretrain-index.md) |
+| 2026-12-21 | hacks-tools | A | `wallacelu/Disk2vhd-Automation` | REJECTED | 1.2 / 10 | README 写 5 个脚本，仓库 0 源码只剩一个 MSI，删光脚本后上传安装包 | [报告](reports/2026-12-21-disk2vhd.md) |
 | 2026-12-20 | gamedev-3d | A | `Zicore/swash` | **PASS** | 9.2 / 10 | 浏览器实时模拟整片海滩：浅水 + 沙侵蚀 + 单厚度场泡沫 + 模拟驱动浪声 | [报告](reports/2026-12-20-swash.md) |
 | 2026-12-20 | agents-coding | A | `Bndrwe/bob` | **PASS** | 9.1 / 10 | 1.09 MB 零依赖建模+路径追踪引擎，每个零件回结构化几何检查让 Agent 自纠 | [报告](reports/2026-12-20-bob.md) |
 | 2026-12-20 | gamedev-3d | A | `HarukiExplorer/tsubunova` | **PASS** | 8.8 / 10 | 离线浏览器 3D 特效编辑器：受限 shader 子集 + 三引擎导出 + 本地 MCP | [报告](reports/2026-12-20-tsubunova.md) |

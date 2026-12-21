@@ -6,6 +6,49 @@
 
 ---
 
+## 2026-12-21 · `jordanful/supergif` — 从零写 Rust GIF 编码器：匹配 DSSIM 下比 gifski/FFmpeg/gifsicle 少 26–32% 字节，但仓库无 LICENSE（Track A，7.9 / 10）
+
+**候选是什么**：用 Rust 标准库从零实现的 GIF89a 编码器：Oklab 感知域误差扩散 + 帧间透明差分 + 沿 LZW 短语扩展估算候选符号的比特成本 + 在重置点做最短路，在 11 段 5 秒基准片、可比 DSSIM 下比 gifski / FFmpeg / gifsicle lossy80 少 26–32% 字节。133★ / 2 forks，105 次提交，`v0.1.0` 四平台静态包 + `SHA256SUMS`，Hacker News Show HN **167 pts / 42 comments**。探针：46 文件 / 20 源码 / 代码占比 0.43 / 305.8 KB（HTML 报告 163.6 KB + Python 基准 66.6 KB + Rust 64.5 KB），`redFlags` 空。
+
+**为什么只进观望**
+- **无 LICENSE（核心阻断）**：仓库根目录没有 LICENSE，`Cargo.toml` 也无 `license` 字段，按默认版权即保留所有权利，代码与二进制都无法确认可复用/再分发，直接阻断“为我所用”的抄代码路径（与此前 `sagrada-familia` 7.9 同标准）。
+- **本地只验证了基准脚本**：浅克隆后 `python3 tests/bdrate_test.py` 8 项通过 / 1 项跳过，`RESULTS.csv` 660 条测量可复算；但本机无 Rust 工具链，未跑 `cargo test`（`tests/lzw.rs`）与端到端编码，26–32% 收益来自作者自测。
+- **增量型优化**：在 1989 年的 GIF89a 格式内把调色板、帧间差分与 LZW 码流联合做率失真优化，工程扎实但天花板明确。
+
+**已经核实为真的部分**
+- `src/gif.rs`（24 KB）：真实的 GIF89a LZW 写出器——128 KiB 字面量对表 + 透明前缀直接后继表 + 长前缀开放寻址哈希 + 4-bit generation 标记；精确计算 9→12 位码宽跃迁与 CLEAR 成本。
+- `GUIDE.md` 写透算法与口径：Oklab 镜头切分、k-d 树调色板 + 6 轮 Lloyd、LZW 短语级符号评估、256 像素间隔重置点最短路（前瞻 12,288 像素、稀疏跨度至 196,608）、精确计入子块开销；并主动披露局限（四段剪辑仍大于 FFmpeg sierra2_4a、DSSIM 不衡量闪烁与耗时、两个调色板实验被弃用）。
+
+**分项**：震撼度 2.4/3、源码真实性 2.6/3、可蒸馏 1.4/2、信噪比与活跃度 1.5/2 = **7.9**
+
+**触发 PASS 的条件**：补充明确开源 LICENSE；独立环境复跑 `cargo test` 与端到端编码，在 2–3 段自选视频上验证 20%+ 体积收益。
+
+**出处**：https://github.com/jordanful/supergif （核验日期 2026-12-21；无 LICENSE）；HN item 50950997（167 pts / 42 comments，2026-12-18）；完整报告见 [reports/2026-12-21-supergif.md](reports/2026-12-21-supergif.md)
+
+---
+
+## 2026-12-21 · `Sudhendra/pretrain-index` — 工程扎实的 Agent 知识库 + 类型化轻量图谱，但 481 篇语料为 1 天内 AI 批量综合且 fork/star 比 28.5% 异常（Track A，7.4 / 10）
+
+**候选是什么**：Markdown 优先、面向 Agent 的预训练知识库：354 篇技术卡、39 个端到端配方、14 个排障 playbook、17 个开放问题、24 个实验室档案、1,450 条类型化关系边、1,104 个来源；Hono + OpenAPI + Scalar 文档、SQLite 与内存双存储、无状态 Streamable HTTP MCP、`/AGENTS.md` 与 `/llms.txt` 快路径。1.2 天 **957★ / 273 fork**，单作者 39 次提交，LICENSE 文件为 CC0 1.0（GitHub 识别 NOASSERTION）。探针：517 文件 / 21 源码 / 代码占比 **0.04** / 242 KB TS+JS，`redFlags` 空。
+
+**为什么只进观望**
+- **语料准确度未独立审计**：v0.1 语料自述为“AI 辅助文献调研 + clean-room 综合”，481 篇文档在 1 天内成型；抽样 `meqmuon-matrix-equilibrating-muon.md` 的 observation 直接写 “exact numeric deltas omitted until full paper table verification”，与“每条 observation 都有具体 delta”的 schema 承诺有张力。URL 可达 ≠ 结论准确。
+- **Fork/Star 结构异常**：1.2 天 273 fork / 957 star（28.5%），远超正常项目；抽样的 6 位 fork 者为 2012–2023 年注册的老账号、fork 时间从 12-20 07:20 起分散全天，暂未见明显机器人簇，但需观察增长结构。
+- **代码占比仅 4%**：价值主体是内容而非软件；“schema 强制溯源 + T1–T5 证据分层 + 轻量图谱”有价值但并非新算法/新系统能力，且同类知识库已有先例（README 自述受 `lxe/inference-optimization` 启发）。
+
+**已经核实为真的部分**
+- **本地实跑**：浅克隆后 `npm run validate` → `Validated 354 techniques, 39 recipes, 14 playbooks, 17 open problems, 24 labs (+13 lab sub-docs). OK — 0 errors.`；`npm test` 3/3 通过（语料/图谱约束 + SQLite/Memory parity + HTTP API/OpenAPI/Scalar/UI/MCP）。
+- **在线可用**：首页、`/docs/`、`/mcp`、`manifest.json`、`graph.json`、`/api/v1/techniques?q=muon` 全部 200；manifest 计数与 README 一致；`SOURCES.md` 随机 14 个 URL 全部 200，4 个 arXiv 编号标题匹配。
+- **核心源码**：`src/schema.ts` 用 zod 固化分类法并强制 observation 带 `source_url + locator`；`src/verify-sources.ts` 真实抓 arXiv `citation_title` 做标题重合度核对、DOI 走 handle API、其余 HEAD/GET 回退；MCP 工具全部带 `readOnlyHint`。
+
+**分项**：震撼度 2.1/3、源码真实性 2.5/3、可蒸馏 1.6/2、信噪比与活跃度 1.2/2 = **7.4**
+
+**触发 PASS 的条件**：独立抽审 30–50 篇技术卡片的 observation 与原始论文表格一致（尤其 2026 年新条目补全具体 delta）；fork/star 增长回归正常；引入外部贡献者审校或版本化审计记录。
+
+**出处**：https://github.com/Sudhendra/pretrain-index （核验日期 2026-12-21；LICENSE 文件 CC0 1.0）；在线站点 https://pretrain-index.pages.dev；完整报告见 [reports/2026-12-21-pretrain-index.md](reports/2026-12-21-pretrain-index.md)
+
+---
+
 ## 2026-12-19 · `A7s-AI/a7s-builder` — 真材实料的 Cloudflare 原生 AI 产品脚手架，但本质是商业 SaaS 模板 + 联盟导流过重（Track A，6.6 / 10）
 
 **候选是什么**：面向 coding agent 的“愿望驱动（wish-driven）”全栈脚手架：10 个可渐进 `--add` 的 Cloudflare 原生模块（Workers + D1 + R2 + Containers + 3 家支付网关 + 积分账本 + 管理后台 + `/mcp` + 8 语文案），配 9 个内置 Agent Skills（`security-scan`、`a7s-site-admin`、`deploy-cf` 等）与 196 KB 的 `START.md` Agent 百科。探针：695 文件 / 511 源码 / 代码占比 0.74 / 6.49 MB TS+JS，`hasTests: true`，MIT，`redFlags` 为空；4.4 天 598★ / **271 fork**，4 位贡献者约 70 次提交，最新 `v1.2.0`。
