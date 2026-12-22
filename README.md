@@ -17,16 +17,16 @@
 
 | 赛道 | 关注重点 | 已收录 | 入口 |
 | :--- | :--- | :---: | :--- |
-| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 10 | [radar/agents-coding.md](radar/agents-coding.md) |
-| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 22 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 11 | [radar/agents-coding.md](radar/agents-coding.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 25 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
 | **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 0 | [radar/prompts-skills.md](radar/prompts-skills.md) |
 | **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 7 | [radar/hacks-tools.md](radar/hacks-tools.md) |
 
 ### 验真档案与日志
 
 - **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
-- **全量验真总榜（64 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
-- **观望 / 条件受限档案（11 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
+- **全量验真总榜（69 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **观望 / 条件受限档案（12 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
 - **打假 / 淘汰档案（14 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
 - **每日巡检日志**：[daily-log/](daily-log/)
 
@@ -55,6 +55,7 @@ node scripts/sanitize_check.mjs
 
 ## 最近更新
 
+- **2026-12-22** — 4 条震撼信号入主库：`QuasiRay`（网格现场生成 Gaussian surfel 当光照缓存，不训练不预烘，浏览器 WebGPU 实时近似光追 + 移动光源 + 光子焦散，9.3）、`stardive`（两词早启动 + 流式动作边到边执行 + 屏幕信任状态机 + 模型外确定性风险门，iPhone 本机语音 Agent，9.0）、`iso-rpg-engine`（等距专用 WebGPU 实时路径追踪：8 向 impostor + 空体素跳步表替代 BVH + 25 MB 环绕辐照度缓存，8.9）、`raysynapse`（C++23 + Slang 同一套代码发 D3D12 与 WebGPU，Blender 存盘热更关卡，全命令 JSON 给 Agent 自建自测，8.7）；`gelatin-ultra-water-native`（7.6，展示作品依赖外部 Gelatin 引擎）进观望。详见 [daily-log/2026-12-22.md](daily-log/2026-12-22.md)。
 - **2026-12-21** — 3 条震撼信号入主库：`mote`（密度场现场生成 Gaussian splats 画整个世界，29 级 LOD 从行星轨道到 1.4 mm 砂砾，无训练无排序，9.4）、`esp-dect`（$5 ESP32-S3 的 Wi-Fi 射频当 SDR 调到 1.9 GHz 跑完整 DECT 协议栈，普通无绳话机真注册真通话，9.3）、`cdmx-eagle`（浏览器 WebGPU 飞越 1519 年特诺奇蒂特兰：自研渲染器 + 305 MB 流式城市 + 两套飞行手感，8.8）；`supergif`（7.9，无 LICENSE）与 `pretrain-index`（7.4，语料准确度与 fork 比待观察）进观望；淘汰 1 个删光脚本只剩 MSI 的空壳仓 `Disk2vhd-Automation`（1.2）。详见 [daily-log/2026-12-21.md](daily-log/2026-12-21.md)。
 - **2026-12-20** — 5 条震撼信号入主库：`swash`（浏览器里实时模拟整片海滩：浅水 + 沙侵蚀 + 单厚度场泡沫 + 模拟驱动浪声，9.2）、`bob`（1.09 MB 零依赖 3D 建模 + 路径追踪引擎，每零件回结构化检查让 Agent 自纠，9.1）、`tsubunova`（离线浏览器 3D 特效编辑器：受限 shader 子集 + Unreal/Unity/Godot 导出 + 本地 MCP，8.8）、`chonk.cpp`（95B MoE 在 24 GB RTX 3090 上 108 tok/s，router-ahead 预取重叠 + MTP-2 状态回滚，8.3）、`rustyard`（Rust 应用商店 + Agent 安装信任边界，8.2）；端掉 7 个伪装商业软件刷星仓（第九簇）。详见 [daily-log/2026-12-20.md](daily-log/2026-12-20.md)。
 - **2026-12-19** — 4 条震撼信号入主库：`divemakeup`（纯 Go 30 MB 开源 Skydive，语音看屏 + 穿透标注，只读由链接期隔离与 fail-closed 隐私管线焊死，9.0）、`animaJS`（263 种野生动物由参数表程序化长出，步态与捕食生态全是代码、模拟不依赖 Three.js，8.9）、`AnyDive`（可随时插话打断的双工语音链路，同时操作电脑与机器人，DSL 批次 + delete 审批标记，8.6）、`rayengine`（5 天造出真路径追踪游戏引擎，参考追踪做 ground truth + 自研时域降噪 + 编辑器 MCP，8.4）；`a7s-builder` 以 6.6 进观望；端掉 6 个伪装商业软件刷星仓（第八簇）。详见 [daily-log/2026-12-19.md](daily-log/2026-12-19.md)。

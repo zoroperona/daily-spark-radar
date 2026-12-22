@@ -4,6 +4,44 @@
 
 ---
 
+## 2026-12-22 · `DanielOu1208/stardive` — 话没说完就先动手的 iPhone 语音 Agent：两词早启动 + 流式动作边到边执行 + 模型外确定性风险门
+
+**一句话震撼点**：它把语音 GUI Agent 的延迟拆开优化——转写只到两个词就发首轮请求，开 App/点明确控件等安全步骤立刻执行，`type`/`enter`/风险动作扣住等整句定稿，转写被修正就带着已完成步骤重问；模型一次看屏写出整批动作，循环边流式到达边执行并用 `ScreenTrust` 状态机推断屏幕是否仍可信；发送/支付/删除类动作由模型之外的 `RiskGate` 按触点下所有元素做词级匹配并强制 3 秒可取消倒计时。
+
+**验真结论**（Track A，四维 **9.0 / 10** → PASS）
+- 确定性探针：623★ / 107 fork / 1 issue，5.7 天，277 文件 / 204 源码（占比 **0.74**）/ 716 KB（Swift 693 KB + Python/Shell），Apache-2.0，`redFlags` 为空；2 位贡献者（作者 9 + 外部 2）/ 11 次提交；Release `v0.1.0-beta.1`、`v0.1.0-beta.2`（两个 IPA + `SHA256SUMS` + 安装指南）。
+- **本地实跑**：`swift test`——`Core/AgentLoop` **146 / 146 通过**，`Core/ActionModels` **79 通过 / 5 跳过 / 0 失败**；`Core/RunnerClient` 在本机 Swift 6.3.3 下因 `Envelope.swift:86` 的 `withUnsafeBytes` 重载歧义编译失败（已如实记录，未计入通过）。
+- **X 原文核实**（`--verify-tweet`）：@imnotchalk 2026-12-16T05:04:47Z，**1,254 likes / 83 RT / 121 replies / 1,057 bookmarks / 104,935 views**；原文自述“Skydive but for iPhone，视频未加速，跑在 iPhone 上，无 Mac、无投屏，Soniox 做 STT、DeepSeek 1214 做动作”。
+- 源码抽读 `Core/AgentLoop/Sources/AgentLoop/AgentLoop.swift`（约 47 KB）：早启动、合并点击（`tapGatherPause` / `maxTapsTogether`）、打断即纠正（`correctionWindow`）、本地命令绕过模型等规则都写在类型文档里并与 `EarlyStartTests` / `TapsTogetherTests` / `InterruptionTests` / `ConfirmationTests` 等测试对应。
+- 源码抽读 `RiskGate.swift`：点击按触点下**所有**元素判定（价格文字在 Pay 按钮里也算）；标签/标识符按词切分（`sendButton`、`Place Order` 命中，`Posts`/`Payments` 不误报）；键盘按键、文本输入框、开关三类元素豁免；`enter` 根据可见发送/支付控件或输入框名（Message/iMessage/Reply/Add a comment）判定，并明说 iMessage 换行会误报 3 秒、选择偏保守。
+- 源码抽读 `ScreenTrust.swift`：点击/滑动/等待只在 `.asObserved` 执行，`type`/`enter` 在 `.focusOnly` 也可执行，点键盘按键不改变布局，其余假设屏幕已变、宁可多问一次模型。
+- 源码抽读 `ActionPrompt.swift`：“You have no tools. Reply in plain text with actions only, one per line, nothing else” + 12 行动作 DSL（`tap` / `tap_xy` / `type` / `enter` / `swipe` / `home` / `open` / `wait` / `confirm` / `say` / `done`）；`vendor/iCTRL` 为 OpenMinis 的 Apache-2.0 屏幕读取/触摸注入组件（按 `vendor/VENDORED.md` 改造了合并点击与文本输入）。
+- 分项：震撼度与原创性 2.6/3、源码真实性 2.7/3、可蒸馏 1.9/2、信噪比与活跃度 1.8/2。
+- 扣分点：本机无 iOS 27 真机/Xcode 27 未端到端复跑；`RunnerClient` 本地编译失败；动作模型与语音依赖外部 OpenRouter/Soniox；“Skydive for iPhone”已有同类项目，runner 为 vendored。
+
+**核心原理拆解**
+1. **早启动 + 动作分级**：两个词就开跑，安全且不依赖句尾的动作先执行，其余挂起等定稿；转写变更则带已完成步骤重问。
+2. **流式动作 + 屏幕信任状态机**：整批动作边到边执行；用上一动作对界面的影响保守推断布局是否仍可信，不确定就重看屏。
+3. **点击合批**：连续、可信、非风险、不等句尾的点击合并成一次 runner 请求，整道计算约一次点击时间（代价是不可中途打断）。
+4. **模型外确定性风险门**：触点下所有元素 + 词级匹配 + 元素类型豁免 + 3 秒可取消倒计时，不依赖模型自觉。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（需 Mac + Xcode 27 + iOS 27 真机 + OpenRouter Key；或下载 Release 两个 IPA 自签）：
+  ```bash
+  git clone https://github.com/DanielOu1208/stardive.git && cd stardive
+  cd Core/AgentLoop && swift test        # 146 项纯逻辑测试，无需手机
+  cd ../ActionModels && swift test       # 79 项（5 跳过）
+  ```
+- **可迁移模式**：① 流式语音/文本 Agent 的“安全步骤抢跑 + 其余挂起等定稿”；② `ScreenTrust` 三类状态推断；③ 触点全元素 + 词级匹配的风险动作判定门；④ 可预测连续点击合批 RPC；⑤ 12 行动作 DSL 短提示。
+
+**已核实出处**
+- https://github.com/DanielOu1208/stardive （核验日期 2026-12-22；Apache-2.0）
+- X 推文：https://x.com/imnotchalk/status/2133065780858343562 （`--verify-tweet` 核实）
+- 源码与文档：`README.md`、`Core/AgentLoop/Sources/AgentLoop/{AgentLoop,RiskGate,ScreenTrust}.swift`、`Core/ActionModels/Sources/ActionModels/ActionPrompt.swift`、`vendor/VENDORED.md`
+- 完整报告：[benchmarks/reports/2026-12-22-stardive.md](../benchmarks/reports/2026-12-22-stardive.md)
+
+---
+
 ## 2026-12-20 · `Bndrwe/bob` — 给 Agent 的 3D 建模 + 路径追踪引擎：1.09 MB 零依赖单文件，每个零件都回结构化检查让模型自纠
 
 **一句话震撼点**：它不是“Blender 的 Python 包装”，而是用 Rattle 语言从零写成的建模 + CSG + CPU 路径追踪引擎，压成**单个 1.09 MB 静态二进制、零依赖**；语言 spec 一屏（约 1,300 tokens），每次 `bob eval --json` 都回报每个零件的 `watertight / components / genus / volume / bbox / warnings`（连“两部分差 0.0055 几乎没接触”都会告警），错误带行列与修法——Agent 靠回包就能自己修到水密、自渲染、导出 GLB/STL/OBJ。

@@ -6,6 +6,27 @@
 
 ---
 
+## 2026-12-22 · `IanCadle/gelatin-ultra-water-native` — 海面着色与程序化海岛相当扎实，但本体是建在外部 Gelatin 引擎上的展示作品（Track A，7.6 / 10）
+
+**候选是什么**：基于 `@gelatin/engine` 的 WebGPU 交互式海岛 Demo：6 分 36 秒、71 个视角的连续飞行/摩托艇/潜水体验，零 GLB 单文件 HTML；自研 `src/water/OceanSurface.js`（约 50 KB）+ `waterWgsl.js`（约 31.5 KB）实现相机中心极坐标网格（384 角向）、4 级联 LEAN 坡度方差 + Kaplanyan 几何 AA + Cox-Munk、Eikonal 近岸碎浪 + Cauchy-Poisson 冲击环、投影 Snell 折射 + Beer-Lambert 吸收 + 浊度、Hillaire 天空立方图半分辨率平面反射、GGX + 泊松微面闪烁、两相侵蚀泡沫、Snell 窗与全内反射（alpha 写负距离给水下 pass），13 张纹理压在 WebGPU 基线 16 张内；15 层程序化立体声由 AudioWorklet 混音。61★ / 15 forks，12 次提交，4 个 Release（v2.0.0–v2.0.3），GitHub Pages 在线 Demo HTTP 200。探针：426 文件 / 367 源码（占比 0.86）/ 3.23 MB JS，MIT，`redFlags` 空。
+
+**为什么只进观望**
+- **原创边界在展示层**：`package.json` 直接依赖独立仓库 `IanCadle/Gelatin`（79★，2026-12-13 建仓）作为引擎；渲染框架与发布管线来自 Gelatin，本仓库贡献集中在海面着色、程序化海岛内容与音频，作为独立项目的范式与可移植性弱于引擎本体。
+- **仓库含重复构建产物**：`docs/materials-1.js`、`materials-2.js`、`materials-3.js` 各 8.8 MB 完全相同，`docs/index.html` 6.5 MB，噪声偏高；README 说明仅在 Windows x64 验证过构建。
+- **活跃度与规模有限**：最近推送停在 3 天前，性能数字（RTX 3060 1080p 4× MSAA 平均 185.57 完成帧/秒，P99 间隔 8.02 ms）为作者自测，本机未复跑 WebGPU 画面。
+
+**已经核实为真的部分**
+- 浅克隆后 `npm install` 再 `node --test test/*.test.mjs`：**598 项 / 577 通过 / 0 失败 / 21 跳过**（约 33 s）。
+- `OceanSurface.js` 头部注释与实现一致，列出各光学/水体模块与 13 张纹理预算；`scripts/island/deploy.mjs --standalone` 从 `docs/` 重建单文件并校验 SHA-256；4 个 Release 与「Publish Ultra Water」工作流成功。
+
+**分项**：震撼度 2.2/3、源码真实性 2.6/3、可蒸馏 1.5/2、信噪比与活跃度 1.3/2 = **7.6**
+
+**触发 PASS 的条件**：把海面模块沉淀进 `IanCadle/Gelatin` 本体或拆成独立可复用包；清理 `docs/` 重复产物并给出非 Windows 构建与多显卡实测。
+
+**出处**：https://github.com/IanCadle/gelatin-ultra-water-native （核验日期 2026-12-22；MIT）；父引擎 https://github.com/IanCadle/Gelatin ；完整报告见 [reports/2026-12-22-gelatin-ultra-water.md](reports/2026-12-22-gelatin-ultra-water.md)
+
+---
+
 ## 2026-12-21 · `jordanful/supergif` — 从零写 Rust GIF 编码器：匹配 DSSIM 下比 gifski/FFmpeg/gifsicle 少 26–32% 字节，但仓库无 LICENSE（Track A，7.9 / 10）
 
 **候选是什么**：用 Rust 标准库从零实现的 GIF89a 编码器：Oklab 感知域误差扩散 + 帧间透明差分 + 沿 LZW 短语扩展估算候选符号的比特成本 + 在重置点做最短路，在 11 段 5 秒基准片、可比 DSSIM 下比 gifski / FFmpeg / gifsicle lossy80 少 26–32% 字节。133★ / 2 forks，105 次提交，`v0.1.0` 四平台静态包 + `SHA256SUMS`，Hacker News Show HN **167 pts / 42 comments**。探针：46 文件 / 20 源码 / 代码占比 0.43 / 305.8 KB（HTML 报告 163.6 KB + Python 基准 66.6 KB + Rust 64.5 KB），`redFlags` 空。

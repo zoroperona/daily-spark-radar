@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-21T02:36:57.647Z",
-  "lastUpdatedAt": "2026-12-21T02:36:57.647Z",
+  "lastCheckedAt": "2026-12-22T02:25:35.620Z",
+  "lastUpdatedAt": "2026-12-22T02:25:35.620Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -140,10 +140,23 @@
     "nim442/cdmx-eagle",
     "mhtmgybrd9-cell/Shaderless",
     "ESP-DECT/esp-dect",
-    "jordanful/supergif"
+    "jordanful/supergif",
+    "DanielOu1208/stardive",
+    "zhu-j-faceonlive/diffusers.js",
+    "na-bey/gait-motion",
+    "0xCodez/astra-3d-studio",
+    "ycwdjb599-hub/anime-character-studio",
+    "kevintngo/handcraft",
+    "apekshik/anywater",
+    "agentex-ai/SonicDecision",
+    "georgevibing/raysynapse",
+    "SamG-Coder/iso-rpg-engine",
+    "jordan-gibbs/QuasiRay",
+    "IanCadle/gelatin-ultra-water-native"
   ],
   "seenTweetIds": [
-    "2134029486584901721"
+    "2134029486584901721",
+    "2133065780858343562"
   ],
   "seenUrls": [
     "https://github.com/wrong-nebula/tinyNeDO",
@@ -278,7 +291,20 @@
     "https://github.com/mhtmgybrd9-cell/Shaderless",
     "https://github.com/ESP-DECT/esp-dect",
     "https://github.com/jordanful/supergif",
-    "https://x.com/3merillon/status/2134029486584901721"
+    "https://x.com/3merillon/status/2134029486584901721",
+    "https://github.com/DanielOu1208/stardive",
+    "https://github.com/zhu-j-faceonlive/diffusers.js",
+    "https://github.com/na-bey/gait-motion",
+    "https://github.com/0xCodez/astra-3d-studio",
+    "https://github.com/ycwdjb599-hub/anime-character-studio",
+    "https://github.com/kevintngo/handcraft",
+    "https://github.com/apekshik/anywater",
+    "https://github.com/agentex-ai/SonicDecision",
+    "https://github.com/georgevibing/raysynapse",
+    "https://github.com/SamG-Coder/iso-rpg-engine",
+    "https://github.com/jordan-gibbs/QuasiRay",
+    "https://github.com/IanCadle/gelatin-ultra-water-native",
+    "https://x.com/imnotchalk/status/2133065780858343562"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -344,7 +370,12 @@
     "cdmx-eagle",
     "supergif",
     "pretrain-index",
-    "disk2vhd"
+    "disk2vhd",
+    "quasiray",
+    "stardive",
+    "iso-rpg-engine",
+    "raysynapse",
+    "gelatin-ultra-water"
   ],
   "entries": [
     {
@@ -1064,6 +1095,56 @@
       "score": 1.2,
       "slug": "disk2vhd",
       "report": "benchmarks/reports/2026-12-21-disk2vhd.md"
+    },
+    {
+      "date": "2026-12-22",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "jordan-gibbs/QuasiRay",
+      "verdict": "PASS",
+      "score": 9.3,
+      "slug": "quasiray",
+      "report": "benchmarks/reports/2026-12-22-quasiray.md"
+    },
+    {
+      "date": "2026-12-22",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "DanielOu1208/stardive",
+      "verdict": "PASS",
+      "score": 9,
+      "slug": "stardive",
+      "report": "benchmarks/reports/2026-12-22-stardive.md"
+    },
+    {
+      "date": "2026-12-22",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "SamG-Coder/iso-rpg-engine",
+      "verdict": "PASS",
+      "score": 8.9,
+      "slug": "iso-rpg-engine",
+      "report": "benchmarks/reports/2026-12-22-iso-rpg-engine.md"
+    },
+    {
+      "date": "2026-12-22",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "georgevibing/raysynapse",
+      "verdict": "PASS",
+      "score": 8.7,
+      "slug": "raysynapse",
+      "report": "benchmarks/reports/2026-12-22-raysynapse.md"
+    },
+    {
+      "date": "2026-12-22",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "IanCadle/gelatin-ultra-water-native",
+      "verdict": "WATCHLIST",
+      "score": 7.6,
+      "slug": "gelatin-ultra-water",
+      "report": "benchmarks/reports/2026-12-22-gelatin-ultra-water.md"
     }
   ]
 }

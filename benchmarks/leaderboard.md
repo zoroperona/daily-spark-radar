@@ -2,10 +2,15 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：64 组（**39 PASS** / **11 WATCHLIST** / **14 REJECTED**）
+- **总计实测**：69 组（**43 PASS** / **12 WATCHLIST** / **14 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-22 | gamedev-3d | A | `jordan-gibbs/QuasiRay` | **PASS** | 9.3 / 10 | 网格现场生成 Gaussian surfel 当光照缓存，不训练不预烘，浏览器 WebGPU 实时近似光追 + 移动光源 + 光子焦散 | [报告](reports/2026-12-22-quasiray.md) |
+| 2026-12-22 | agents-coding | A | `DanielOu1208/stardive` | **PASS** | 9.0 / 10 | 两词早启动 + 流式动作边到边执行 + 屏幕信任状态机 + 模型外确定性风险门，iPhone 本机语音 Agent | [报告](reports/2026-12-22-stardive.md) |
+| 2026-12-22 | gamedev-3d | A | `SamG-Coder/iso-rpg-engine` | **PASS** | 8.9 / 10 | 等距专用 WebGPU 实时路径追踪：8 向 impostor + 空体素跳步表替代 BVH + 25 MB 环绕辐照度缓存 | [报告](reports/2026-12-22-iso-rpg-engine.md) |
+| 2026-12-22 | gamedev-3d | A | `georgevibing/raysynapse` | **PASS** | 8.7 / 10 | C++23 + Slang 同一套代码发 D3D12 与 WebGPU，Blender 存盘热更关卡，全命令 JSON 给 Agent 自建自测 | [报告](reports/2026-12-22-raysynapse.md) |
+| 2026-12-22 | gamedev-3d | A | `IanCadle/gelatin-ultra-water-native` | WATCHLIST | 7.6 / 10 | 海面着色与 577 项测试扎实，但本体是建在外部 Gelatin 引擎上的展示作品 | [报告](reports/2026-12-22-gelatin-ultra-water.md) |
 | 2026-12-21 | gamedev-3d | A | `3merillon/mote` | **PASS** | 9.4 / 10 | 密度场现场生成 Gaussian splats 画整个世界，29 级 LOD 从轨道到砂砾，无训练无排序 | [报告](reports/2026-12-21-mote.md) |
 | 2026-12-21 | hacks-tools | A | `ESP-DECT/esp-dect` | **PASS** | 9.3 / 10 | $5 ESP32-S3 Wi-Fi 射频当 SDR 跑完整 DECT 协议栈，普通无绳话机真注册真通话 | [报告](reports/2026-12-21-esp-dect.md) |
 | 2026-12-21 | gamedev-3d | A | `nim442/cdmx-eagle` | **PASS** | 8.8 / 10 | 浏览器 WebGPU 飞越 1519 特诺奇蒂特兰：自研渲染器 + 305 MB 流式城市 + 两套飞行手感 | [报告](reports/2026-12-21-cdmx-eagle.md) |

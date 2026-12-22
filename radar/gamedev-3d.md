@@ -4,6 +4,116 @@
 
 ---
 
+## 2026-12-22 · `jordan-gibbs/QuasiRay` — 把 Gaussian splat 从几何表示挪去当表面光照缓存：网格现场生成、不训练不预烘，浏览器 WebGPU 实时近似光线追踪
+
+**一句话震撼点**：传统 3DGS 要拍摄训练、传统路径追踪要逐像素多次反弹；QuasiRay 直接用输入三角网格生成有向 Gaussian surfel 当**表面光照缓存**——光栅化决定相机可见性，WGSL 光线只算阴影/反射/折射，间接漫反射由邻近 splat 混合复用；甚至把焦散也做成每帧 16,384 条分层光子泼进同一套 splat，Three.js r187 里即插即用、支持拖拽移动光源。
+
+**验真结论**（Track A，四维 **9.3 / 10** → PASS）
+- 确定性探针：78★ / 8 fork / 0 issue，5.4 天，379 文件 / 159 源码（占比 **0.42**）/ 2.53 MB（TypeScript 1.23 MB + **WGSL 1.16 MB** + JS/HTML/CSS），MIT，`redFlags` 为空；2 位贡献者（作者 16 + 外部 3），19 次提交；GitHub Actions「Verify QuasiRay」最新 success；在线 Demo https://quasiray.pages.dev/ HTTP 200。
+- **本地实跑**：浅克隆后 `npm ci` + `node scripts/ensure-demo.mjs` 打包厨房场景，`node --test tests/*.test.mjs` **14 / 14 通过**，`tsc --noEmit` 无报错。
+- 源码抽读 `src/proxy/meshToGaussianProxy.ts`（约 240 KB）：每 surfel 固定 28 float / 112 B——`posArea`、`normalRgh`、`tangentSu`、`bitangentSv`、`albedoMet`、`emissiveId`、`radCount`，构建 L0/L1/L2 层次 + Morton 码 + normal bucket；加载期用 CPU 纹理缓存按 IEC 61966-2-1 精确做 sRGB→线性，把 glTF 反照率/自发光采进 splat。
+- 源码抽读 `src/experiments/shaders/updateSurfelCache.wgsl`（约 133 KB）：矩形光 2 条光线、点光/太阳 1 条、自发光三角 2 条，其余做 4 条余弦加权反弹光线；支持 8 光源 / 16 实例 / 16 动态 GI 粒子光 / HDRI 环境、`lightChanged` 与刚体扫掠包围盒脏标记；`surfelShadow` 一次 BVH 遍历同时服务间接光与可见性缓存，半透明叶片做随机透射。
+- 源码抽读 `src/experiments/shaders/causticSplats.wgsl`：16,384 分层光子射入透射包围球，玻璃 BVH 内折射/TIR + Beer-Lambert 吸收，定点 `atomicAdd` 泼进 L0 surfel 再原子排空与时域滤波（注释目标 < 0.4 ms）；`docs/rendering.md` / `docs/relighting.md` 逐 pass 说明并诚实写出“反复重采样已收敛漫反射会让宽反射漂移”“移动光源/遮挡物会让缓存假设失效”。
+- 分项：震撼度与原创性 3.0/3、源码真实性 2.8/3、可蒸馏 1.9/2、信噪比与活跃度 1.6/2。
+- 扣分点：仓库约 270 MB（HDR/4K 贴图）；`0.2.0-alpha.1` 无 Release；本机无 WebGPU 环境未复跑 GPU 画面与性能。
+
+**核心原理拆解**
+1. **漫反射光与视角相关反射分开历史**：相机绕轨道只改可见面与反射方向，落在静止表面的漫反射光不变；surfel 缓存持续复用，所以绕行快，但移动光源/遮挡物需显式失效。
+2. **Splat 当光照缓存而非几何**：原始三角形仍定义可见几何；splat 只覆盖小片表面并存储出射光，估算反弹时按“距命中点距离 + 朝向相似度”混合邻近 splat，避免每条光线都追多次反弹。
+3. **加载即生成、零训练**：CPU 直接从任意 GLB/Three.js 网格采样生成多级 surfel 与空间哈希，无预烘文件、无训练步。
+4. **焦散也复用同一套 splat**：少量分层光子穿过玻璃 BVH 后把能量按距离泼到附近 surfel，固定预算 + 原子累加 + 时域滤波。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 24 + WebGPU 浏览器）：
+  ```bash
+  git clone https://github.com/jordan-gibbs/QuasiRay.git && cd QuasiRay
+  npm ci && npm run dev        # 5173；打开 /examples/relighting/studio.html 或 /showcase.html
+  node --test tests/*.test.mjs
+  npm run pack:sdk             # 产出 quasiray-0.2.0-alpha.1.tgz，装进自己的 Three.js r187 应用
+  ```
+- **可迁移模式**：① 光栅主可见性 + 光线只算阴影/反射/折射 + 持久 surfel 缓存间接漫反射；② 28 float/112 B 对齐的“几何+材质+辐射度”一体 surfel 布局 + Morton 排序；③ 位置/法线加权的 splat 混合；④ 固定预算分层光子泼溅 + 时域滤波做实时焦散；⑤ 文档里“逐 pass 起始阅读表 + 失效条件清单”的写法。
+
+**已核实出处**
+- https://github.com/jordan-gibbs/QuasiRay （核验日期 2026-12-22；MIT）
+- 在线 Demo：https://quasiray.pages.dev/
+- 源码与文档：`README.md`、`docs/rendering.md`、`docs/relighting.md`、`docs/sdk.md`、`src/proxy/meshToGaussianProxy.ts`、`src/experiments/shaders/updateSurfelCache.wgsl`、`src/experiments/shaders/causticSplats.wgsl`
+- 完整报告：[benchmarks/reports/2026-12-22-quasiray.md](../benchmarks/reports/2026-12-22-quasiray.md)
+
+---
+
+## 2026-12-22 · `SamG-Coder/iso-rpg-engine` — 等距视角专用 WebGPU 实时路径追踪：8 向 impostor 卡片 + 空体素跳步表替代 BVH + 25 MB 环绕辐照度缓存
+
+**一句话震撼点**：它把“等距相机只有一个俯角、八个朝向”这一约束用到了极致——模型只在精确 8 个视角烘成不混合的 impostor 卡片，光线则靠 8×8×8 体素砖里“空体素直接存 8 个方向能跳多远”的 3-bit 跳步表大步穿越；太阳光线按背光/稳定/边缘三类排队，稳定像素每 4 帧才算一次，已收敛就休息；4 km 世界全由公式生成、辐照度缓存恒定 25 MB，浏览器里实时路径追踪森林湖泊。
+
+**验真结论**（Track A，四维 **8.9 / 10** → PASS）
+- 确定性探针：81★ / 12 fork / 0 issue，5.5 天，235 文件 / 144 源码（占比 **0.61**）/ 955 KB（JS 590 KB + Python 179 KB + **WGSL 160 KB**），MIT，`redFlags` 为空；2 个身份（作者 80 + Devin 机器人 14）/ 94 次提交；在线 Demo https://samg-coder.github.io/iso-rpg-engine/ HTTP 200。
+- **本地实跑**：浅克隆并准备同级 `TreeGen`（`SamG-Coder/ProcThreeTree`）+ `npm install` 后，`node --test game/characters/*.test.js` **95 / 95 通过**。
+- 源码抽读 `engine/shaders/{gbuffer,bridge,sun,cache,light,water,filter}.wgsl` 与 README 的“一帧如何产生”表逐项对应：`bridge.wgsl` 的 `SunQueue` 把像素分 `AWAY` / `SETTLED`（`SETTLED_INTERVAL = 4` 帧）/ `EDGE`（明暗交界与阴影边缘必列），`MIN_SAMPLES = 8`、`DISAGREEMENT = 0.08`；`cache.wgsl` 每帧只刷新相机周围 1/8 并自读多反弹；`light.wgsl` 每像素 1 条反弹 + 1 条灯笼光线；等距视图下平行视线与水面夹角一致，水面镜像光线也全部平行。
+- 源码抽读 `engine/voxelize.js` + `engine/shaders/rays.wgsl`：`BLOCK = 8`、`PLANK = 32`、`JUMPS = [1,2,3,4,6,8,12,16]`、`STRIDES = [8,10,12,14,16,24,32,38]` 两端严格同步；`FILLED = 0x80000000` 标记保留块，空块只留目录，空体素内嵌跳步码。
+- 源码抽读 `engine/impostor.js`：`TEXELS_PER_METRE = 96`、`SUPERSAMPLE = 2`、`TILE = 8`，按 `HEADINGS` 8 朝向烘 albedo/normal/depth/leaf mask 图集，烘培成本用实测微秒常数 `COST` 分片交给 `pace.js` 按帧预算调度；世界 8×8 分块窗口按模运算复用槽位，README `Limits` 诚实列出水不反弹光、植物不摇摆、手机未测、首载约 10 秒等。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.7/3、可蒸馏 1.9/2、信噪比与活跃度 1.5/2。
+- 扣分点：需同级克隆 `ProcThreeTree`；无 Release、无常规 CI，最近推送停在 4.4 天前；本机无 WebGPU 未复跑画面。
+
+**核心原理拆解**
+1. **固定视角换渲染预算**：只为真实会用的 8 个朝向烘像素级卡片，主可见性交给光栅；需要光线命中时用体素砖兜底任意方向。
+2. **光栅—路径追踪桥**：按法线与上一帧可见性把像素分三类入队，只对需要更新的像素追太阳光线，静止画面可完全停算。
+3. **平坦世界不用 BVH**：4 m 网格 + 每格记录植物精确边界，空体素存 8 方向跳步码，空块目录化，光线在空域大步跳。
+4. **环绕窗口固定显存缓存**：位置取模映射到固定槽位并记录所属区块，缓存随主角移动复用且不串光。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 20.19+、WebGPU 浏览器）：
+  ```bash
+  git clone https://github.com/SamG-Coder/ProcThreeTree.git TreeGen
+  git clone https://github.com/SamG-Coder/iso-rpg-engine.git && cd iso-rpg-engine
+  npm install && npm run dev
+  node --test game/characters/*.test.js
+  ```
+- **可迁移模式**：① 相机角度集合有限时的精确朝向 impostor 烘焙 + 体素砖；② 空体素 3-bit 跳步表 + 空块目录替代 BVH；③ 太阳可见性 `AWAY/SETTLED/EDGE` 分级队列；④ 环绕窗口 + 位置取模的固定显存辐照度缓存。
+
+**已核实出处**
+- https://github.com/SamG-Coder/iso-rpg-engine （核验日期 2026-12-22；MIT）
+- 配套依赖：https://github.com/SamG-Coder/ProcThreeTree
+- 在线 Demo：https://samg-coder.github.io/iso-rpg-engine/
+- 源码与文档：`README.md`、`engine/{renderer,voxelize,impostor}.js`、`engine/shaders/{bridge,sun,cache,light,rays}.wgsl`
+- 完整报告：[benchmarks/reports/2026-12-22-iso-rpg-engine.md](../benchmarks/reports/2026-12-22-iso-rpg-engine.md)
+
+---
+
+## 2026-12-22 · `georgevibing/raysynapse` — 同一套 C++23 + Slang 同时发 Windows D3D12 与浏览器 WebGPU：Blender 存盘即热更关卡，全命令 JSON 给 Agent 自建自测
+
+**一句话震撼点**：不是“又一个 WebGPU Demo”，而是同一份 C++23 核心与同一套 Slang 着色器编译出 Windows D3D12 可执行文件与浏览器 WebGPU 页面；Blender 当实时关卡编辑器，导出后存盘即可让运行中的游戏热更新；每条命令都支持 `--json` 单对象输出、错误带代码与修法、26 个离线配方，新工程自带 `AGENTS.md` 与 `game.schema.json`，Agent 能独立完成“新建→改场景→构建→运行→截帧→检查”；`docs/progress.md` 用可复核的毫秒数字记录每次优化与限制。
+
+**验真结论**（Track A，四维 **8.7 / 10** → PASS）
+- 确定性探针：88★ / 13 fork / 0 issue，4.4 天，1,212 文件 / 732 源码（占比 **0.60**）/ 5.57 MB（C++ 3.93 MB + JS 1.06 MB + **Slang 404 KB** + CMake 117 KB），MIT，`redFlags` 为空；单作者，4 天内 100+ 次提交（API 统计 599 次贡献）；5 个 alpha Release（最新 `v0.1.0-alpha.5`）；在线 Demo https://raysynapse.com/ HTTP 200。
+- CI：GitHub Actions「CI」在 Ubuntu + Windows 上构建 C++23 CPU 核心并跑 `ctest --no-tests=error`、测试 C++ SDK 打包消费，最新运行 success（2026-12-22T02:01:34Z）。
+- 源码抽读：`engine/device/{d3d12,webgpu}/transport.cpp`（约 134 KB / 115 KB）双后端真实存在；`docs/engineering/how-it-works.md`（约 220 KB）写透级联阴影按视锥球切分、盒子按 texel 对齐防爬边、动态投影体按包围盒重绘级联、级联间横向/深度混合；`docs/progress.md`（约 711 KB）记录如 24 人×4 LOD 场景蒙皮 1.01 ms → 0.08 ms（100 帧中位数），并写明该场景不在本仓库、无浏览器与 Mac 计时；`docs/agents.md` 说明 `--json`、stderr 日志、绝对路径、超时、`RS-RUN-WEBGPU-UNAVAILABLE` 错误码与 `AGENTS.md`/`CLAUDE.md`/`game.schema.json` 三件套。
+- 分项：震撼度与原创性 2.4/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+- 扣分点：本机无 cmake，未本地复跑 C++ 构建与 `ctest`（依据绿色 CI）；单作者 4 天 599 次贡献密度极高；仍为 alpha，D3D12 光追/Mac 计时作者明确未测。
+
+**核心原理拆解**
+1. **写一次两端交付**：游戏循环/输入/物理留在宿主，引擎每帧接场景与相机做剔除、光照、阴影与成片；同一 C++ 与 Slang 通过两个 device 后端编译到 D3D12 与 WebGPU。
+2. **按重绘成本调度阴影**：静止相机 + 静止投影体零重绘；动态投影体只重绘包围盒触及的级联；偏差按各自 texel 尺寸设定。
+3. **Blender 即关卡编辑器**：导出带灯光/相机/实例，保存后运行中的游戏热更新。
+4. **Agent 原生 CLI**：所有命令 `--json` 单对象输出、错误码 + 修法、离线配方与 JSON Schema 校验，形成自建自测闭环。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 24 + Git；浏览器需 Web 工具链与桌面 Chromium，Windows 需 VS 2022+）：
+  ```bash
+  git clone https://github.com/georgevibing/raysynapse.git && cd raysynapse
+  ./dev new ../my-game && cd ../my-game
+  ./dev            # Windows 本地；./dev --web 走浏览器；./dev package 打包
+  ./dev docs recipes --json
+  ```
+- **可迁移模式**：① Slang 单源双后端；② 级联阴影按动态投影体包围盒重绘；③ Agent 脚手架三件套（短 `AGENTS.md` + `CLAUDE.md` 指针 + 由校验表生成的 `game.schema.json`）与 `--json` 单对象 CLI 约定；④ `progress.md` 的“Outcome / Check 表 / Limits”实测日志模板。
+
+**已核实出处**
+- https://github.com/georgevibing/raysynapse （核验日期 2026-12-22；MIT）
+- 官网与 Demo：https://raysynapse.com/
+- 源码与文档：`README.md`、`docs/agents.md`、`docs/engineering/how-it-works.md`、`docs/progress.md`、`engine/device/README.md`、`.github/workflows/ci.yml`
+- 完整报告：[benchmarks/reports/2026-12-22-raysynapse.md](../benchmarks/reports/2026-12-22-raysynapse.md)
+
+---
+
 ## 2026-12-21 · `3merillon/mote` — 不训练、不排序、不用三角网格：把密度场现场做成 Gaussian splats 画整个世界，从行星轨道 LOD 到 1.4 mm 砂砾
 
 **一句话震撼点**：传统 3DGS 要先拍摄再训练；mote.gs 在 WebGPU compute shader 里**直接由 SDF 密度场现场生成 splat**——29 级 LOD 从 60,000 km 轨道一直细到 1.4 mm 砂砾，子 splat 从父外观滑向自己所以不 pop、不裂缝，每个 splat 用一次 64-bit 原子写入“最近度 + 编号”实现**无排序 nearest-wins**，再用地面嵌套 chart 逐像素算太阳阴影/天光/反弹光；RTX 3080 上 2560×1440 约 10 ms/帧，X 演示视频 1,084 likes / 266,000 views。
