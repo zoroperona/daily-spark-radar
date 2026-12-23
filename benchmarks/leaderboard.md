@@ -2,10 +2,16 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：69 组（**43 PASS** / **12 WATCHLIST** / **14 REJECTED**）
+- **总计实测**：75 组（**47 PASS** / **13 WATCHLIST** / **15 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-23 | hacks-tools | A | `anomalyco/blood` | **PASS** | 9.1 / 10 | 375 万行自举系统语言：效果写进签名、`provide` 编译期换服务、属性测试自动收缩 + store 增量裁决，官方包本地跑通 | [报告](reports/2026-12-23-blood.md) |
+| 2026-12-23 | gamedev-3d | A | `matthewthedude/rallybench` | **PASS** | 9.0 / 10 | 45 秒 Cycles 电影镜头压成浏览器可驾驶拉力赛：双层渲染 + 24 lobe 烘焙座舱光传输 + 49.4 万株植被 + 实时五缸声 | [报告](reports/2026-12-23-rallybench.md) |
+| 2026-12-23 | agents-coding | A | `qybaihe/skyphone` | **PASS** | 8.9 / 10 | 手机屏幕零转码直送 ChatGPT Skydive：Annex-B→RTP、三层原子几何快照、分层重连、MCP + Agent Skill | [报告](reports/2026-12-23-skyphone.md) |
+| 2026-12-23 | gamedev-3d | A | `gokayfem/caldera` | **PASS** | 8.5 / 10 | 一张静帧分离光照取细节 + 24 个程序化材质函数 → 144 张 PBR 贴图，本地 GPU 烘焙与贴图审计通过 | [报告](reports/2026-12-23-caldera.md) |
+| 2026-12-23 | gamedev-3d | A | `SamG-Coder/HumanGenProc` | WATCHLIST | 7.8 / 10 | 68k 行 Rust/WebGPU 浏览器解剖角色工作室与哈希钉死发布校验，但核心模型归档私有、WebMCP 仍是设计稿 | [报告](reports/2026-12-23-humangenproc.md) |
+| 2026-12-23 | agents-coding + hacks-tools + gamedev-3d | A | 股票 CLI 换皮刷星簇「第十簇」（6 仓） | REJECTED | 1.0 / 10 | 2 分钟内批量建股票 CLI，统一改写为 AI/MCP/逆向热词，9 文件 / 46–142 B Python 占位 + Pages | [报告](reports/2026-12-23-star-farm-10.md) |
 | 2026-12-22 | gamedev-3d | A | `jordan-gibbs/QuasiRay` | **PASS** | 9.3 / 10 | 网格现场生成 Gaussian surfel 当光照缓存，不训练不预烘，浏览器 WebGPU 实时近似光追 + 移动光源 + 光子焦散 | [报告](reports/2026-12-22-quasiray.md) |
 | 2026-12-22 | agents-coding | A | `DanielOu1208/stardive` | **PASS** | 9.0 / 10 | 两词早启动 + 流式动作边到边执行 + 屏幕信任状态机 + 模型外确定性风险门，iPhone 本机语音 Agent | [报告](reports/2026-12-22-stardive.md) |
 | 2026-12-22 | gamedev-3d | A | `SamG-Coder/iso-rpg-engine` | **PASS** | 8.9 / 10 | 等距专用 WebGPU 实时路径追踪：8 向 impostor + 空体素跳步表替代 BVH + 25 MB 环绕辐照度缓存 | [报告](reports/2026-12-22-iso-rpg-engine.md) |

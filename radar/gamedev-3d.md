@@ -4,6 +4,72 @@
 
 ---
 
+## 2026-12-23 · `matthewthedude/rallybench` — 把 45 秒 Cycles 电影镜头压成浏览器里 16 ms 一帧的可驾驶拉力赛：双层渲染 + 24 方向烘焙座舱光传输 + 49.4 万株几何植被
+
+**一句话震撼点**：不用任何游戏引擎，自研 WebGPU 渲染器把 Blender/Cycles 电影镜头（约 5 秒/帧）变成浏览器里 60 fps 可开的 1.5 km 湿滑森林赛段：窗外世界与座舱分成两层各自 TAA/运动模糊（遮挡壳只着色约 40% 窗内像素），座舱用 Cycles 预烘的 **24 lobe 光传输矩阵** + 实时 128² 环境立方图重打光，494,000 株植物是 3–5 级同面积同色 LOD 几何，挡风玻璃雨滴是 GPU 模拟，五缸引擎声实时合成，车辆物理 480 Hz。
+
+**验真结论**（Track A，四维 **9.0 / 10** → PASS）
+- 确定性探针：62★ / 11 fork / 2 issue，建仓 1 天，604 文件 / 398 源码（占比 **0.66**）/ 3.69 MB（TypeScript 1.88 MB + Python 1.12 MB + **WGSL 459 KB** + C++ 52 KB），MIT（资产 CC BY 4.0），`redFlags` 为空；`src/` 共 13,962 行 TS+WGSL，42 个 WGSL 文件 2,823 行；`public/assets` 216 MB 预烘数据；在线试玩 https://rallybenchbymatthewabides.xyz HTTP 200。
+- **本地实跑**：`npm install` 后 `test/physics.test.ts` **141 / 141**、`test/damage.test.ts` **65 / 65**，`track/scores/pace/body` 全过；`npx tsc --noEmit` 无报错；`npm run build` 完整通过——Vite 966 ms 打包，`check_release.mjs` 校验 **159 文件 / 227.2 MB、0 Blender 源文件、0 压缩包，“Nothing private found”**。`test/crash.test.ts` 因本机无 `ffmpeg` 未跑。
+- 源码/文档抽读：`docs/ARCHITECTURE.md` 写明坐标系/单位/矩阵约定与逐 pass 顺序；`src/render/cabin.ts` 实现座舱遮罩与叠层；`src/audio/engine.ts` 直列五缸 1-2-4-5-3 点火（每 144°，排气管不等长产生半阶谐波）、涡轮、直齿变速箱；`src/physics/` 10 个模块（car/tyre/powertrain/collide/hands/ai…）；`docs/` 22 篇专题文档。
+- 扣分点：建仓仅 1 天、单作者 7 次提交、无 Release；仓库 448 MB（含 216 MB 资产），离线重烘需外部电影工程 + Blender 5.2 + 12 GB 显存；本机无 WebGPU 环境未复跑画面帧率，缺 ffmpeg 未跑崩溃音频测试。
+- 分项：震撼度与原创性 3.0/3、源码真实性 2.7/3、可蒸馏 1.9/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **同一画面两种时间尺度**：座舱在画面里静止、窗外世界高速掠过，一套 AA/运动模糊无法兼顾；把世界层单独渲染并用简化座舱壳遮挡、只着色约 40% 窗内像素，座舱/驾驶员/湿玻璃全分辨率叠到已收尾的世界层上。
+2. **光在能烘的地方烘**：座舱只透过车窗受光，方向空间可压成 24 个平滑 lobe（8 方位 × 3 仰角）；离线烘每 texel 的传递矩阵 `T_i(x)`，运行时用实时环境立方图算 24 个 lobe 亮度做 `Σ T_i·L_i`，得到带全反弹且随树影闪烁的路径追踪级软光。
+3. **植被 LOD 以“同面积同色”约束**：各 LOD 覆盖同一面积、每高度颜色一致，compute cull 输出 indirect draw 列表，才敢堆 49.4 万株且近远景不跳。
+4. **物理与音频共享车辆状态**：480 Hz 刚体/轮胎/差速锁输出直接驱动合成器，让点火、涡轮、换挡与湿路噪声随工况实时变化，而非播放录音。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node ≥ 22.18）：
+  ```bash
+  git clone https://github.com/matthewthedude/rallybench && cd rallybench
+  npm install && npm run dev      # http://localhost:5199；/?film=150 与电影同帧对照，/?auto=1 电脑代驾
+  node test/physics.test.ts && node test/damage.test.ts
+  npm run build                   # tsc + vite + 资产清单 + 发布前私有内容检查
+  ```
+- **可迁移模式**：① 座舱/第一人称画面“窗外世界独立 TAA+模糊 + 遮挡壳只着色窗内”的分层渲染；② 低维方向基离线烘焙 PRT + 实时环境光重加权；③ “同面积同色”多 LOD + compute cull；④ 离线烘焙资产的发布白名单/私有词/禁源文件检查管线；⑤ 用 `docs/ARCHITECTURE.md` 把坐标约定、pass 顺序与已知限制写成接力文档。
+
+**已核实出处**
+- https://github.com/matthewthedude/rallybench （核验日期 2026-12-23；MIT + CC BY 4.0）
+- 在线试玩：https://rallybenchbymatthewabides.xyz
+- 源码与文档：`docs/ARCHITECTURE.md`、`src/render/cabin.ts`、`src/physics/*`、`src/audio/engine.ts`、`src/render/wgsl/*.wgsl`、`test/*.test.ts`、`tools/check_release.mjs`
+- 完整报告：[benchmarks/reports/2026-12-23-rallybench.md](../benchmarks/reports/2026-12-23-rallybench.md)
+
+## 2026-12-23 · `gokayfem/caldera` — 一张静帧拆出 24 套可复用 PBR 材质：GLSL 先分离细节与光照，再逐表面程序化重建 144 张贴图
+
+**一句话震撼点**：从一张 AI 生成浴室图里框出 24 块表面，用 `(mip0 − mip3.55)/(0.09 + mip3.55)` 把照片里的高光阴影剥掉只留局部表面细节，再为每块表面写独立 `Surface(tint, height, rough, metal)` 程序化材质函数，经同一份 GLSL 在 GPU 上烘出 24×6=144 张 PBR 贴图，并交付 Blender 材质库、32 MB 离线 WebGL 重打光查看器与 4K 成片。
+
+**验真结论**（Track A，四维 **8.5 / 10** → PASS）
+- 确定性探针：112★ / 10 fork / 0 issue，2.4 天，94 文件 / 45 源码（占比 **0.48**）/ 331 KB（**GLSL 268 KB** + Python 50 KB + JS/HTML/Shell），MIT，`redFlags` 为空；Release **v1.0.0** 7 项资产：1080p 成片 59.8 MB、4K 成片 206.8 MB、`Caldera.html` 离线查看器 32.6 MB、`Caldera-Materials.zip` 869.8 MB、`Caldera-Studio.zip` 431.8 MB、Index.jpg、`SHA256SUMS`。
+- **本地实跑**：临时 venv（numpy 2.0.2 / opencv 5.1 / moderngl 5.13）执行 `SIZE=512 python scripts/bake.py 2`，在 Apple M5 Pro 上创建 OpenGL 3.3 上下文并成功输出 `02-hammer Hstd M R AO Nz 0.13 0.971 0.245 0.933 0.987` 及六张 512 草稿图；对已提交 2048 全套 `materials/02-hammer` 审计：尺寸/位深正确，Normal 向量长度最大误差 `4.28e-5`（门槛 `1.2e-4`），Metallic 均值 0.971 与锤击铜一致。
+- 源码抽读：`scripts/core.glsl` 的 `response()` / `focus()` / `beginSurface()` / `outputMaterial()`；`scripts/forms.glsl` 24 段 `// @surface` 材质（marble 的 Voronoi 裂纹、hammer 的 3×3 锤击倾斜/压力场、oxide 铜锈分层、tile 圆角 SDF 等）；`scripts/relief.frag` 用多尺度差分法线（0.13 混合）+ 8 方向 × 6 尺度地平线 AO；`scripts/check.py` 做通道/对边审计；`source/catalog.json` 记录 24 个原始采样框，`source/chips/` 附 24 张未改裁切。
+- 扣分点：源图是 AI 生成静帧（Nano Banana 3），作者明确说明贴图含艺术估计、不是测量级 PBR；仓库只带 1/24 套完整 2048 贴图（其余在 870 MB Release 包内）；无测试/CI；单作者 2 次提交；需桌面 OpenGL 3.3 才能烘焙。
+- 分项：震撼度与原创性 2.7/3、源码真实性 2.6/3、可蒸馏 1.8/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **高频细节提取**：用原图 mip0 与其低频 mip3.55 的归一化差作为细节信号，压掉照片中烘焙的光照，只保留颗粒/划痕/纹理起伏，再叠加程序化结构生成新高度与粗糙度。
+2. **四通道 `Surface` 材质 DSL**：每个材质只返回 `{tint, level, rough, metal}`；同一份代码驱动 GPU 烘焙与实时查看/成片渲染，颜色用 `ink()` 在 sRGB 选色后线性混合，保证所见即所得。
+3. **环面整数频率噪声 + 半周期偏移交叉淡入**：所有噪声以 `mod(i, f)` 在单位环面求值，4 路偏移样本用余弦权重混合，避免平铺接缝。
+4. **纯程序法线/AO**：高度场多尺度差分混合得切线法线，再用 8 方向 × 指数尺度地平线积分近似 AO，全部 GPU 一遍完成。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**：
+  ```bash
+  git clone https://github.com/gokayfem/caldera.git && cd caldera
+  python3 -m venv .venv && source .venv/bin/activate
+  python -m pip install -r requirements.txt
+  SIZE=512 python scripts/bake.py 2      # 草稿；去掉 SIZE 即 2048 烘焙
+  ```
+- **可迁移模式**：① `response(v) = (mip0 − mip3.55)/(0.09 + mip3.55)` 照片细节剥离器；② 只返回四通道的 `Surface` 材质函数约定；③ 环面整数频率噪声 + 偏移交叉淡入消接缝；④ 多尺度差分法线 + 8×6 地平线 AO；⑤ `catalog.json` + 原始裁切 + `check.py` 的可审计材质库组织方式。
+
+**已核实出处**
+- https://github.com/gokayfem/caldera （核验日期 2026-12-23；MIT；v1.0.0）
+- 源码与资产：`scripts/core.glsl`、`scripts/forms.glsl`、`scripts/relief.frag`、`scripts/bake.py`、`scripts/check.py`、`materials/02-hammer/*`、`source/catalog.json`、`source/chips/*`、`film/direct.py`、`web/view.js`
+- Release：https://github.com/gokayfem/caldera/releases/tag/v1.0.0
+- 完整报告：[benchmarks/reports/2026-12-23-caldera.md](../benchmarks/reports/2026-12-23-caldera.md)
+
 ## 2026-12-22 · `jordan-gibbs/QuasiRay` — 把 Gaussian splat 从几何表示挪去当表面光照缓存：网格现场生成、不训练不预烘，浏览器 WebGPU 实时近似光线追踪
 
 **一句话震撼点**：传统 3DGS 要拍摄训练、传统路径追踪要逐像素多次反弹；QuasiRay 直接用输入三角网格生成有向 Gaussian surfel 当**表面光照缓存**——光栅化决定相机可见性，WGSL 光线只算阴影/反射/折射，间接漫反射由邻近 splat 混合复用；甚至把焦散也做成每帧 16,384 条分层光子泼进同一套 splat，Three.js r187 里即插即用、支持拖拽移动光源。

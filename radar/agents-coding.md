@@ -4,6 +4,40 @@
 
 ---
 
+## 2026-12-23 · `qybaihe/skyphone` — 手机屏幕零转码直送 ChatGPT Skydive：单个 Rust 二进制把 Android 变成可语音操控的实时 Agent 终端
+
+**一句话震撼点**：`scrcpy v5.1` 在手机端用硬件编码器只编一次 H.264/H.265，Rust 桥把 Annex-B NALU 直接封进 RTP 走 WebRTC 喂给 ChatGPT Skydive 实时引擎——不经过宿主机解码重编码（作者自测约 2% CPU、17–24 fps）；再配 `ArcSwap` 三层原子几何快照（逻辑屏 / 编码视频 / 旋转代次）保证点击落点像素级准确，支持手机麦克风上行、`scrcpy-only` 分层重连、MCP 工具与随附 Agent Skill。
+
+**验真结论**（Track A，四维 **8.9 / 10** → PASS）
+- 确定性探针：810★ / 132 fork / 8 issue，2.4 天，308 文件 / 165 源码（占比 **0.54**）/ 2.40 MB（Rust 1.41 MB + Kotlin 357 KB + JS/TS 421 KB + Python 47 KB），MIT，`redFlags` 为空；4 位贡献者（作者 12 + 3 人各 1）；3 个 Release（v0.1.0–v0.3.0，v0.3.0 含 12 项资产与 `SHA256SUMS.txt`、四平台 CLI、Android APK、Tauri 桌面包）；官网 https://skyphone.dev HTTP 200。
+- **CI 与测试**：GitHub Actions「CI」在 Ubuntu + macOS 跑 `cargo fmt --check`、`cargo clippy --all-targets -D warnings`、`cargo test --all-targets` 及桌面 UI 构建；最新完成运行 **success**（2026-12-22T17:41:51Z）。`src` + `tests` 共 184 处测试标注，含 105 KB 的 mock Skydive 端到端契约测试；本机无 Rust 工具链，未本地复跑 `cargo test`。
+- 源码抽读：`src/scrcpy/mod.rs` 固定 `scrcpy-server v5.1` 并校验 SHA-256；`src/media/webrtc.rs` 注册 H.264（`packetization-mode=1`）/ H.265 / Opus 与 `skydive_v1` DataChannel；`src/skydive/mod.rs` 实现 H.265→H.264 SDP 回退、无帧恢复（`RestartH264` / `SwitchToH265`）、PLI/FIR 与 IDR keepalive；`src/geometry.rs` 用 `ArcSwap<GeometrySnapshot>` 绑定 wire/video/rotation_epoch 并做坐标映射与夹取；`src/auth.rs` 走 OAuth 2.0 PKCE，`auth.json` 以 `0o600` 落盘且 Debug 输出对 token 打码；`src/reconnect.rs` 提供 `never` / `scrcpy-only` / `always` 与自适应码率状态机。
+- 扣分点：README 明确 **无确认弹窗、无应用白名单、无限流**（只留停止开关），安全边界弱于 `stardive` 的模型外 `RiskGate`；实时控制依赖付费 ChatGPT Plus/Pro/ProMax 与外部 Skydive 引擎；“一句话安装”提示词夹带求 Star 话术；Android v0.3.0 应用内登录未开放、iOS 真机未硬件验证。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.8/3、可蒸馏 1.8/2、信噪比与活跃度 1.5/2。
+
+**核心原理拆解**
+1. **手机硬件编码器只工作一次**：scrcpy 侧把 MediaCodec 输出的 Annex-B NALU 直接打包成 RTP（STAP-A/FU-A），仅在丢包/切网时用 PLI/FIR 与 IDR keepalive 重同步关键帧，省掉宿主机解码-重编码整条链路。
+2. **不可变几何快照贯穿监控链路**：模型看到的是缩小后的 wire 尺寸，视频帧另有编码尺寸、旋转产生新 epoch；三者原子切换，触控注入前统一映射，杜绝旋转/折叠屏后的点击错位。
+3. **采集端与会话端分层重连**：`scrcpy-only` 只重启手机流并保留 WebRTC 会话，`always` 整体重连，`never` 适合 `--once --max-duration` 有界任务。
+4. **Agent 自愈契约**：`skyphone doctor --json` 输出 `checks[{id,status,message,fix}]`，Agent 可逐条执行 `fix`；再以 `run` 有界任务或 stdio MCP 工具（`list_devices` / `screenshot` / `tap_text` / `swipe` / `launch_app` / `start_session`）闭环操作。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Android 13+ 或 ADB 设备；在线控制需付费 ChatGPT）：
+  ```bash
+  skyphone doctor --json                 # 解析 checks[]，自动执行 fix
+  skyphone login --import-codex          # 复用 Codex 登录，或 skyphone login 走 OAuth PKCE
+  skyphone run --text "Open Settings and check the battery level" --once --max-duration 60
+  skyphone mcp install --agent claude    # 注册 stdio MCP 服务器
+  ```
+- **可迁移模式**：① 设备硬件编码码流零转码直封 RTP + PLI/FIR/IDR 关键帧控制；② 带 epoch 的不可变几何快照做坐标换算；③ 采集/会话分层重连状态机；④ 结构化 `doctor --json` + `fix` 命令的 Agent 自愈协议；⑤ 随仓库分发 `SKILL.md` 让编码 Agent 按固定工作流驱动手机。
+- **安全提示**：原项目无动作门控；接入自己项目时建议加模型外的发送/支付/删除确认门与允许应用列表。
+
+**已核实出处**
+- https://github.com/qybaihe/skyphone （核验日期 2026-12-23；MIT；v0.3.0）
+- 官网：https://skyphone.dev
+- 源码与文档：`Cargo.toml`、`src/skydive/mod.rs`、`src/geometry.rs`、`src/media/webrtc.rs`、`src/scrcpy/control.rs`、`src/auth.rs`、`skills/skyphone/SKILL.md`、`tests/mock_sd.rs`、`.github/workflows/ci.yml`
+- 完整报告：[benchmarks/reports/2026-12-23-skyphone.md](../benchmarks/reports/2026-12-23-skyphone.md)
+
 ## 2026-12-22 · `DanielOu1208/stardive` — 话没说完就先动手的 iPhone 语音 Agent：两词早启动 + 流式动作边到边执行 + 模型外确定性风险门
 
 **一句话震撼点**：它把语音 GUI Agent 的延迟拆开优化——转写只到两个词就发首轮请求，开 App/点明确控件等安全步骤立刻执行，`type`/`enter`/风险动作扣住等整句定稿，转写被修正就带着已完成步骤重问；模型一次看屏写出整批动作，循环边流式到达边执行并用 `ScreenTrust` 状态机推断屏幕是否仍可信；发送/支付/删除类动作由模型之外的 `RiskGate` 按触点下所有元素做词级匹配并强制 3 秒可取消倒计时。

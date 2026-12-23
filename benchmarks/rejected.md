@@ -6,6 +6,22 @@
 
 ---
 
+## 2026-12-23 · 股票 CLI 换皮刷星簇「第十簇」（6 仓）— 建仓 2 分钟内批量造股票 CLI，统一改写为 AI/MCP/逆向热词 + Pages 落地页（Track A，1.0 / 10）
+
+**结论：REJECTED，簇评分 1.0 / 10。6 仓合计 2,684★，全部为 9 文件 / 2 个几十字节 Python 文件 / 无测试 / License `NOASSERTION` / GitHub Pages 落地页。**
+
+- **仓库**：`vunokfertoas/artex`（512★，141 B，原 ai-stocks）、`khang99kl/orca`（512★，142 B，原 dow-jones）、`binkljinokef/rea`（500★，135 B，原 tesla-stock）、`zeeekh35k/skills`（491★，129 B，原 nvidia-stock）、`bharinosha/t3code`（459★，140 B，原 stock-market）、`hawerjamon/vodka`（210★，46 B，原 nasdaq-composite）。
+- **同构指纹**：6 仓在 2026-12-18T20:06:47–20:08:34Z 的 1 分 47 秒内创建；首条提交均为 `feat(<股票名>): <name> CLI, bundled data, README and landing page`；12-22T03:43–03:44Z 统一 `docs(landing): add group/channel pills (top-right)`，12-22T05:20–16:45Z 统一 `feat: transform repo into <name> (full rewrite: README, CLI, landing)`；文件树统一 9 文件（LICENSE/README/docs/requirements.txt/同名包 `__init__.py` 33–35 B + `__main__.py` 12–109 B），主题标签改挂 ai-pentest / agent-ide / reverse-engineering / d3d12 等热门词。
+- **探针数据**：`totalFiles: 9` / `codeFileCount: 2` / `totalCodeBytes: 46–142` / `hasTests: false`；5 仓命中 `tiny-codebase-under-1kb` + `suspicious-star-farm-or-malware-lure`，`vodka` 命中 `tiny-codebase-under-1kb`；fork 集中在 8–11、subscribers 0–2 却挂 210–512★。6 仓全部写入 `state/seen.json`，本仓库不访问其 Pages、不下载、不执行。
+
+**避坑要点**：建仓时间高度密集 + 统一 9 文件 + 两个几十字节占位 Python + 无 manifest/依赖/测试 + License `NOASSERTION` + 提交记录出现“from 股票 CLI → transform repo into X (full rewrite)” + 同名 GitHub Pages。
+
+**注意同名干扰**：`JoasASantos/artex-arsenal-kit` 是针对上游 `BaaRai/ARTEX` 的独立安全技能包（682 文件 / 615 文档 / 18 源码 / 138 KB，含 29 skills + redirector + tests），与本簇 `vunokfertoas/artex` 并非同一项目，本轮未做完整验真。
+
+**出处**（仅作证据留档，不建议访问）：https://github.com/vunokfertoas/artex 、https://github.com/khang99kl/orca 、https://github.com/binkljinokef/rea 、https://github.com/zeeekh35k/skills 、https://github.com/bharinosha/t3code 、https://github.com/hawerjamon/vodka （核验日期 2026-12-23）；完整报告见 [reports/2026-12-23-star-farm-10.md](reports/2026-12-23-star-farm-10.md)
+
+---
+
 ## 2026-12-21 · `wallacelu/Disk2vhd-Automation` — README 写 5 个 PowerShell 脚本，仓库里 0 源码文件、只剩一个未附源码的 MSI（Track A，1.2 / 10）
 
 **结论：REJECTED，总分 1.2 / 10。206★ / 0 fork / 0 issue；探针 `totalFiles: 4`、`codeFileCount: 0`、`totalCodeBytes: 0`、`manifests: []`、`hasTests: false`，`redFlags` 三项全中。**

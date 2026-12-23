@@ -4,6 +4,44 @@
 
 ---
 
+## 2026-12-23 · `anomalyco/blood` — 375 万行自举的系统语言：效果写在函数签名上、测试可编译期换掉文件系统、属性测试自动收缩到最小反例
+
+**一句话震撼点**：Blood 是一门用自身（375.5 万行 `.blood` / 5,844 文件）编写编译器的系统语言：无生命周期参数的所有权检查、零 `unsafe`、`needs { std.sys.Fs }` 编译期效果声明 + `provide { std.sys.MemFs }` 服务替换、属性测试失败自动收缩并打印 `--replay`、有限状态模型检查、结构化并发 `race`、`@derive` 与内置 UI/SQL/HTTP 库；store 驱动的增量检查让改一行后的裁决从 0.7 s 降到 0.03 s（小项目实测），官方 macOS 包本地跑通 `blood new / test / run`。
+
+**验真结论**（Track A，四维 **9.1 / 10** → PASS）
+- 来源：Hacker News 近 72h 高热《The Blood programming language》**357 pts / 180 comments**（2026-12-22T20:37:35Z，item 51013015）；建仓 11 天（2026-12-12），超出 7 天雷达窗口，由联网检索补入。
+- 确定性探针 + 人工统计：4,205★ / 84 fork / 551 open issues，11.1 天，MIT，`redFlags` 为空；探针语言表未识别 `.blood` 导致代码占比显示 0.04，人工统计实为 **5,844 个 `.blood` 文件 / 3,755,461 行**（全部文本 6,953 文件 / 3,978,244 行），2,313 个测试命名 `.blood` 文件，12 个 CI workflow（含 crypto-wycheproof / crypto-ctgrind / bench-receipts / compiler-release）；5 位贡献者（`kitlangton` 155、`hearnadam` 77 等），当日仍高频提交；官网 https://blood-lang.org HTTP 200。
+- **本地实跑**：下载官方 `blood-0.0.19-macos-arm64.tar.gz`，实算 SHA-256 `7cbb55da…922128` 与 `SHA256SUMS.txt` 一致；解包后 `blood --version` → `blood 0.0.19 (#54f5e63e)`；`blood new hello`、`blood test`（1/1 通过）、`blood run` 输出 `hello from hello`；追加 README 的 `provide { std.sys.MemFs }` 测试通过，属性测试按预期失败并自动把输入从 535 行收缩到 1 行、给出 `--replay` 命令；改一行后 `blood check` 由 0.736 s 降到 **0.028 s**。
+- 源码/文档抽读：`compiler/README.md` 列出自举编译管线（syntax/ingest/resolve/rewrite → check/derive/eval/comptime → cfg/own/prove/bir/ir → codegen/emit/llvm/asm/link → store_v2/query/codec → drive/diag/lint/lsp）；`AGENTS.md` 写明 zero unsafe、pre-alpha 不留兼容层、不夸大边界（FFI/契约/未审计 TLS）、测量优先；`skills/blood/SKILL.md` 是给编码 Agent 的写/不写速查表 + 自动生成的 `std` 精确签名清单。
+- 扣分点：pre-alpha（1.0 前不保证兼容）、所有权检查器有已知缺口、密码学/TLS 未经审计不得用于生产、551 个开放 issue、Windows 实验性；本机只跑了入门示例与 README 测试，未跑自重仓全量测试/自举构建。
+- 分项：震撼度与原创性 3.0/3、源码真实性 2.7/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **效果即类型、能力编译期注入**：`needs { std.sys.Fs }` 让“碰了哪些系统服务”成为签名事实；测试用 `provide { std.sys.MemFs }` 在编译期替换真实实现，无需 mock 框架，也让确定性测试/模型检查成为可能。
+2. **属性测试 + 自动收缩**：失败输入经收缩算法最小化并输出 `--replay`，把偶发失败变成最小可复现样例（实测 535→1）。
+3. **store 驱动增量裁决**：解析/类型/所有权/测试结果进内容寻址 store，只重算受影响子图，测试可缓存跳过，适合 Agent 高频编辑循环。
+4. **自举 + 活文档**：编译器、std、包全用 Blood 写；`blood map/show --docs` 查询活符号，drift 测试防文档漂移；`AGENTS.md`（≤ 8 KiB）把“唯一规范概念、先测量、零 unsafe、不夸大边界”写成仓库不变量。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（macOS 15+ Apple Silicon 或 Linux）：
+  ```bash
+  curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.19/blood-0.0.19-macos-arm64.tar.gz
+  curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.19/SHA256SUMS.txt
+  shasum -a 256 blood-0.0.19-macos-arm64.tar.gz   # 对照 SHA256SUMS.txt
+  mkdir -p blood-bin && tar -xzf blood-0.0.19-macos-arm64.tar.gz -C blood-bin
+  blood-bin/blood new hello && cd hello
+  blood-bin/blood test && blood-bin/blood run
+  ```
+- **可迁移模式**：① 把能力/副作用写进函数签名 + 编译期 `provide` 替换（测试替身、沙箱、权限审计统一解决）；② 属性测试失败输出最小反例 + 一键 replay；③ 内容寻址增量检查/测试缓存；④ 仓库内置 `AGENTS.md` + 语言 `SKILL.md` + 可查询活文档，作为 AI 友好代码库样板。
+- **注意**：pre-alpha 且密码学/TLS 未审计，抄设计别直接上生产。
+
+**已核实出处**
+- https://github.com/anomalyco/blood （核验日期 2026-12-23；MIT；v0.0.19）
+- 官网：https://blood-lang.org
+- Hacker News：item 51013015（357 pts / 180 comments，2026-12-22）
+- 源码与文档：`README.md`、`compiler/README.md`、`AGENTS.md`、`skills/blood/SKILL.md`、`docs/guide/*`、`package.blood`
+- 完整报告：[benchmarks/reports/2026-12-23-blood.md](../benchmarks/reports/2026-12-23-blood.md)
+
 ## 2026-12-21 · `ESP-DECT/esp-dect` — 把 $5 ESP32-S3 的 Wi-Fi 射频当 SDR 调到 1.9 GHz：无 DECT 芯片，普通无绳话机真注册、真通话
 
 **一句话震撼点**：不用任何 DECT 芯片或外接电台，把 ESP32-S3 的 Wi-Fi 收发器软件调谐到 1.88–1.90 GHz，靠 2.88 ms 无间隙 16 MS/s 原始 I/Q 捕获 + 40 MS/s DAC 发射，在 MCU 上跑完整 DECT 协议栈（GFSK、TDD 10 ms 帧 / 24 时隙、A/B 字段、加扰、LAPC、NWK/DSAA、G.726 32 kbit/s），让一台普通 GAP 无绳话机注册上来打真电话；PC 侧桥接还能接 SIP、Home Assistant Assist、网络电台，甚至用 HTTP API 把话机当门铃。Hacker News Show HN **150 pts / 49 comments**。

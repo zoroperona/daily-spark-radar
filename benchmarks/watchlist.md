@@ -6,6 +6,27 @@
 
 ---
 
+## 2026-12-23 · `SamG-Coder/HumanGenProc` — 68k 行 Rust/WebGPU 浏览器解剖角色工作室，但核心模型归档私有、WebMCP 还是设计稿（Track A，7.8 / 10）
+
+**候选是什么**：浏览器里的成年男性角色设计与解剖层工作室：532 关节静息骨架、23 个可开关解剖层、40 个颅面控制、12%–32% 体型、程序化 Rust 生成 200 个骨骼网格实验、皮肤/脂肪/眼表材质场与毛发；公开 Alpha（https://samg-coder.github.io/HumanGenProc/ ，HTTP 200）可设计、调下颌、开关层、导出 PNG/WebP/配方/532 关节 rest GLB；Release `v0.1.0-alpha.1` 附 119.5 MB `HumanGenProc-web-alpha.zip`，`release/alpha.json` 钉死 SHA-256 与 90 文件白名单。探针：61★ / 8 fork，2.2 天，592 文件 / 453 源码（占比 **0.77**）/ 3.45 MB（Rust 2.47 MB + Python 798 KB + WGSL 76.5 KB），302 个 `.rs` 文件 / **68,369 行**（`crates/procedural` 29,028 行），MIT + 模型 CC BY-SA 4.0，`redFlags` 空；单作者 114 次提交；CI「Reference quality」连续 success。
+
+**为什么只进观望**
+- **核心资产私有，完整工作室无法从仓库重建**：原 Blender 场景与提取归档不公开；Standalone Studio 必须提供私有 `.local/runtime/model.hgp` 才能启动；录制步态、部分材质校准与精确修正都在私有侧。公开 Alpha 是静态裁剪版（心脏/神经/内脏组件因许可组件审查被扣留，动作只有静态预览）。
+- **WebMCP / 原生 MCP 仍是设计提案**：`docs/webmcp.md` 开头写明 “Design proposal. The examples below are contract tests to implement.”，Agent 控制接口尚未实现。
+- **极早期 + 验证口径受限**：1 人 2 天 114 次提交、v0.1.0-alpha.1；README 自述公开校验只能验证表哈希与内部一致性，无法验证解剖外观或运行时性能；性能数字来自 Windows 工作站；本轮未下载 119.5 MB 在线包做浏览器端到端操作。
+
+**已经核实为真的部分**
+- Python 3.11 下 `scripts/check.py` 通过（archive / rig / contact / volume / walk / groom / documentation），`scripts/evidence_guard.py` 通过（42 features / 30 distinct sources，仅公开 pin），`python -m unittest discover -s scripts` **57 / 57 OK**（Python 3.9 因 `zip(strict=True)` / `Counter.total` 不兼容，项目要求 ≥ 3.10）。
+- `scripts/verify_pages.py` 用固定 manifest + 聚合哈希 + 160 MB 上限 + 532 关节 GLB/9,910,077 条 rest 影响校验整包；`docs/alpha-provenance.md` 逐条标注 BodyParts3D / Z-Anatomy（固定 commit）/ 考古论文（PSN 511）来源、许可差异与“15 项照片约束估计 vs 191 项解剖估计”。
+
+**分项**：震撼度 2.7/3、源码真实性 2.5/3、可蒸馏 1.5/2、信噪比与活跃度 1.1/2 = **7.8**
+
+**触发 PASS 的条件**：开源完整工作室所需的关键烘焙输入（或提供可复现的公开替代），把 WebMCP 文档里的命令真正实现并可调用，并在非 Windows 环境给出可复核的浏览器实测。
+
+**出处**：https://github.com/SamG-Coder/HumanGenProc （核验日期 2026-12-23；MIT + CC BY-SA 4.0）；在线 Alpha：https://samg-coder.github.io/HumanGenProc/ ；完整报告见 [reports/2026-12-23-humangenproc.md](reports/2026-12-23-humangenproc.md)
+
+---
+
 ## 2026-12-22 · `IanCadle/gelatin-ultra-water-native` — 海面着色与程序化海岛相当扎实，但本体是建在外部 Gelatin 引擎上的展示作品（Track A，7.6 / 10）
 
 **候选是什么**：基于 `@gelatin/engine` 的 WebGPU 交互式海岛 Demo：6 分 36 秒、71 个视角的连续飞行/摩托艇/潜水体验，零 GLB 单文件 HTML；自研 `src/water/OceanSurface.js`（约 50 KB）+ `waterWgsl.js`（约 31.5 KB）实现相机中心极坐标网格（384 角向）、4 级联 LEAN 坡度方差 + Kaplanyan 几何 AA + Cox-Munk、Eikonal 近岸碎浪 + Cauchy-Poisson 冲击环、投影 Snell 折射 + Beer-Lambert 吸收 + 浊度、Hillaire 天空立方图半分辨率平面反射、GGX + 泊松微面闪烁、两相侵蚀泡沫、Snell 窗与全内反射（alpha 写负距离给水下 pass），13 张纹理压在 WebGPU 基线 16 张内；15 层程序化立体声由 AudioWorklet 混音。61★ / 15 forks，12 次提交，4 个 Release（v2.0.0–v2.0.3），GitHub Pages 在线 Demo HTTP 200。探针：426 文件 / 367 源码（占比 0.86）/ 3.23 MB JS，MIT，`redFlags` 空。

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-22T02:25:35.620Z",
-  "lastUpdatedAt": "2026-12-22T02:25:35.620Z",
+  "lastCheckedAt": "2026-12-23T03:30:00.000Z",
+  "lastUpdatedAt": "2026-12-23T03:30:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -152,7 +152,23 @@
     "georgevibing/raysynapse",
     "SamG-Coder/iso-rpg-engine",
     "jordan-gibbs/QuasiRay",
-    "IanCadle/gelatin-ultra-water-native"
+    "IanCadle/gelatin-ultra-water-native",
+    "qybaihe/skyphone",
+    "YILING0013/character-rig-craft",
+    "JoasASantos/artex-arsenal-kit",
+    "vunokfertoas/artex",
+    "khang99kl/orca",
+    "Zambrini/squirrel-view-opus-5-6",
+    "binkljinokef/rea",
+    "zeeekh35k/skills",
+    "bharinosha/t3code",
+    "matthewthedude/rallybench",
+    "hawerjamon/vodka",
+    "gokayfem/caldera",
+    "SamG-Coder/HumanGenProc",
+    "Newzil-git/3DWorldBuilding.skill",
+    "anomalyco/blood",
+    "hitxueliang/cancel-without-pain"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -304,7 +320,23 @@
     "https://github.com/SamG-Coder/iso-rpg-engine",
     "https://github.com/jordan-gibbs/QuasiRay",
     "https://github.com/IanCadle/gelatin-ultra-water-native",
-    "https://x.com/imnotchalk/status/2133065780858343562"
+    "https://x.com/imnotchalk/status/2133065780858343562",
+    "https://github.com/qybaihe/skyphone",
+    "https://github.com/YILING0013/character-rig-craft",
+    "https://github.com/JoasASantos/artex-arsenal-kit",
+    "https://github.com/vunokfertoas/artex",
+    "https://github.com/khang99kl/orca",
+    "https://github.com/Zambrini/squirrel-view-opus-5-6",
+    "https://github.com/binkljinokef/rea",
+    "https://github.com/zeeekh35k/skills",
+    "https://github.com/bharinosha/t3code",
+    "https://github.com/matthewthedude/rallybench",
+    "https://github.com/hawerjamon/vodka",
+    "https://github.com/gokayfem/caldera",
+    "https://github.com/SamG-Coder/HumanGenProc",
+    "https://github.com/Newzil-git/3DWorldBuilding.skill",
+    "https://github.com/anomalyco/blood",
+    "https://github.com/hitxueliang/cancel-without-pain"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -375,7 +407,13 @@
     "stardive",
     "iso-rpg-engine",
     "raysynapse",
-    "gelatin-ultra-water"
+    "gelatin-ultra-water",
+    "skyphone",
+    "rallybench",
+    "caldera",
+    "blood",
+    "humangenproc",
+    "star-farm-10"
   ],
   "entries": [
     {
@@ -1145,6 +1183,66 @@
       "score": 7.6,
       "slug": "gelatin-ultra-water",
       "report": "benchmarks/reports/2026-12-22-gelatin-ultra-water.md"
+    },
+    {
+      "date": "2026-12-23",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "anomalyco/blood",
+      "verdict": "PASS",
+      "score": 9.1,
+      "slug": "blood",
+      "report": "benchmarks/reports/2026-12-23-blood.md"
+    },
+    {
+      "date": "2026-12-23",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "matthewthedude/rallybench",
+      "verdict": "PASS",
+      "score": 9.0,
+      "slug": "rallybench",
+      "report": "benchmarks/reports/2026-12-23-rallybench.md"
+    },
+    {
+      "date": "2026-12-23",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "qybaihe/skyphone",
+      "verdict": "PASS",
+      "score": 8.9,
+      "slug": "skyphone",
+      "report": "benchmarks/reports/2026-12-23-skyphone.md"
+    },
+    {
+      "date": "2026-12-23",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "gokayfem/caldera",
+      "verdict": "PASS",
+      "score": 8.5,
+      "slug": "caldera",
+      "report": "benchmarks/reports/2026-12-23-caldera.md"
+    },
+    {
+      "date": "2026-12-23",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "SamG-Coder/HumanGenProc",
+      "verdict": "WATCHLIST",
+      "score": 7.8,
+      "slug": "humangenproc",
+      "report": "benchmarks/reports/2026-12-23-humangenproc.md"
+    },
+    {
+      "date": "2026-12-23",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "star-farm-10 (6 repos)",
+      "verdict": "REJECTED",
+      "score": 1.0,
+      "slug": "star-farm-10",
+      "report": "benchmarks/reports/2026-12-23-star-farm-10.md"
     }
   ]
 }
