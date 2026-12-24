@@ -6,6 +6,28 @@
 
 ---
 
+## 2026-12-24 · `CheshireMew/character-3d` — 让 AI 助手对照原画在 Blender 做可编辑角色 + 可查图建模手册：脚手架本地跑通，但视觉建模闭环无法隔离盲测（Track A 参考分，7.8 / 10）
+
+**候选是什么**：Agent Skill（`SKILL.md` 22.5 KB + `references/` 14 篇约 150 KB）+ 15 个 Python 脚本 / **3,551 行** 的 Blender 无头工具链（28 个子命令）：`init` 建项目与 `TODO.md`、`build` 调 Blender 构建 `.blend`、`preview` 固定相机/画框出白模或结构线稿、`overlay` 把原画曲线叠到同机位模型、`compare` 列保护项差异、`patch` 在指定基准上另存新版本、`base-*`/`deform-check`/`face-fit`/`shape-transfer`/`garment-fit` 等底模适配；另含 79 页示例建模指导手册 PDF（约 23 MB）。探针：134★ / 12 fork，1.0 天，60 文件 / 17 源码 / 26 文档（占比 **0.28**）/ 176 KB Python，MPL-2.0，`redFlags` 空，单作者。
+
+**本地实跑已经核实为真的部分**
+- `run.py --help` 完整列出 28 个子命令；`run.py budget` 通过：所有活动 Markdown 均低于 9,000 token 预算（`SKILL.md` 5,623、`model-guide.md` 7,053、`tools.md` 6,180、`hair.md` 5,160 等），超限会硬报错。
+- 在 `local.json` 指向本机 **Blender 4.5.9 LTS** 后：`init demo` 生成项目目录与 `TODO.md`；用 15 行 `model.py`（球头 + 立方体鼻 + 材质）执行 `build demo --version head01` → 返回 `.blend` 路径、SHA-256、`meshes: 2`；`preview demo --version head01 --style clay --shots front:1` 输出 640 px 白模 PNG 与 `box`。无头构建与白模预览链路真实可用。
+- `run.py` 以 `-b --factory-startup --disable-autoexec --python-exit-code 1` 启动 Blender，记录源 `.blend` 哈希并在 `--expect` 不符时拒绝写入；`base_fit.py` / `studio.py` 等是真实 `bpy`/`mathutils` 代码。
+- 许可边界清楚：仓库不含角色工程、源模型与贴图，底模清单 `references/bases.json` 标注各自授权；示例角色 Nyxie 不在 MPL-2.0 内。
+
+**为什么只进观望**
+- **核心价值无法在隔离盲测中复现**：卖点是"看图 → 用 Blender 建模 → 同机位对照原画 → 返修"的多轮视觉闭环，依赖视觉模型读图/生图与长时 Blender 交互；按 Track B 口径（受限于外部闭源媒体模型无法端到端实测）归入 WATCHLIST。
+- 仓库不含底模/贴图/角色工程，示例的美术质量无法在无授权底模的机器上原样复现或由第三方验证；无自动化测试/CI；本机缺 ffmpeg，拼图对照（`--sheet`/`--beside`/`--above`）与叠线未本地验证；建仓仅 1 天。
+
+**分项**：震撼度 2.3/3、源码真实性 2.4/3、可蒸馏 1.7/2、信噪比与活跃度 1.4/2 = **7.8**
+
+**触发 PASS 的条件**：给一张公开可用立绘，由隔离执行者按该 Skill 走完 参考锁定 → 头部白模 → 原画叠灰模对照 → 静态通过 的端到端录屏/产物与耗时，并公布失败样例；或补齐自动化测试与 CI，以及不依赖用户自备授权底模的最小编程验收。
+
+**出处**：https://github.com/CheshireMew/character-3d （核验日期 2026-12-24；MPL-2.0）；完整报告见 [reports/2026-12-24-character-3d.md](reports/2026-12-24-character-3d.md)
+
+---
+
 ## 2026-12-23 · `SamG-Coder/HumanGenProc` — 68k 行 Rust/WebGPU 浏览器解剖角色工作室，但核心模型归档私有、WebMCP 还是设计稿（Track A，7.8 / 10）
 
 **候选是什么**：浏览器里的成年男性角色设计与解剖层工作室：532 关节静息骨架、23 个可开关解剖层、40 个颅面控制、12%–32% 体型、程序化 Rust 生成 200 个骨骼网格实验、皮肤/脂肪/眼表材质场与毛发；公开 Alpha（https://samg-coder.github.io/HumanGenProc/ ，HTTP 200）可设计、调下颌、开关层、导出 PNG/WebP/配方/532 关节 rest GLB；Release `v0.1.0-alpha.1` 附 119.5 MB `HumanGenProc-web-alpha.zip`，`release/alpha.json` 钉死 SHA-256 与 90 文件白名单。探针：61★ / 8 fork，2.2 天，592 文件 / 453 源码（占比 **0.77**）/ 3.45 MB（Rust 2.47 MB + Python 798 KB + WGSL 76.5 KB），302 个 `.rs` 文件 / **68,369 行**（`crates/procedural` 29,028 行），MIT + 模型 CC BY-SA 4.0，`redFlags` 空；单作者 114 次提交；CI「Reference quality」连续 success。

@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-24 · `yuankui/wordrush` — 描述写"3D Godot 游戏"，仓库只有两份 README + 空目录，游戏本体是闭源安装包（Track A，2.0 / 10）
+
+**结论：REJECTED，2.0 / 10。** 探针：156★ / 17 fork，1.9 天，3 文件 / **0 源码** / **0 B 代码**，无 License；redFlags 命中 `no-source-code-files-possible-ppt-repo`、`very-low-code-ratio-possible-list-or-hype`、`tiny-codebase-under-1kb`、`no-license`。
+
+- **仓库实际内容**：`README.md`（3,475 B）、`README-en.md`（4,196 B）与空 `assets` 目录；最近提交全是 README 改图/加英文版/首屏加动图。
+- **发行方式**：输入为 0，但 Release v0.5.10 附 3 个闭源二进制：`word-rush-0.5.10-android.apk` 151 MB、`word-rush-0.5.10-macos.zip` 174 MB、`word-rush-0.5.10-windows.exe` 246 MB；另挂 TestFlight 与 App Store。
+- **裁定**：无 Godot 工程、无任何源码，是闭源游戏的分发与宣传页，不属于开源项目，雷达描述与事实不符；本仓库不下载、不执行其二进制。
+- **避坑要点**：描述含 "Godot / 开源" 不代表仓库有源码，先看 `codeFileCount` / `totalCodeBytes` 与文件树；0 代码 + 无 License + 百 MB 安装包 = 闭源分发页。
+
+**出处**（仅作证据留档，不建议下载其二进制）：https://github.com/yuankui/wordrush （核验日期 2026-12-24）；完整报告见 [reports/2026-12-24-wordrush.md](reports/2026-12-24-wordrush.md)
+
+---
+
+## 2026-12-24 · `AtomWorker30/marvel-rivals-fps-booster` — README 用 7 种语言写 18 项 FPS 优化，源码只有 2.5 KB 的 Tauri 配置读写桩（Track A，1.5 / 10）
+
+**结论：REJECTED，1.5 / 10。** 探针：80★ / 8 fork，2026-12-22T17:55:32Z 建仓 → 18:12:02Z 最后推送（约 17 分钟），44 文件 / 4 源码 / **2,573 B**（Rust 1,759 + TypeScript 814，占比 0.09），MIT，探针 `redFlags` 为空（代码量小未触发，靠人工抽读识破）。
+
+- **源码抽读铁证**：`src-tauri/src/main.rs`（1,720 B）只有 4 个命令——`load_config` / `save_config`（读写 `%APPDATA%\marvel_rivals_fps_booster\config.json` 里的 `{version, autosave, theme}`）、`app_version`（硬编码 `"1.0.3"`）、`platform_info`；`src/App.tsx` 586 B、`src/main.tsx` 228 B 只是最小挂载壳。宣称的 18 项优化、DLSS/FSR/XeSS 实机对比、PresentMon 基准、1% low 统计、shader cache 重建、后台应用暂停、一键恢复在源码里**全部不存在**。
+- **营销结构**：README 7 种语言（21–42 KB/篇）+ `llms.txt`（7 KB）+ 7 张截图 + 3 个 GIF + 大横幅；唯一 Release v1.0.3 是未附源码与校验和的 `marvel-rivals-fps-booster.zip`；贡献者列表含 `AtomWorker30`(9)、`claude`(1)、`semantic-release-bot`(1)。
+- **裁定**：SEO 营销壳 + 未溯源二进制分发，按供应链风险处理，不下载、不执行。
+- **避坑要点**：游戏加速/性能优化类仓库先看 `src/` 体量；<5 KB 代码宣称 18 项系统级优化 + 多语言 SEO README + `llms.txt` + 无校验和 zip Release = 高度可疑。
+
+**出处**（仅作证据留档，不建议下载其 Release）：https://github.com/AtomWorker30/marvel-rivals-fps-booster （核验日期 2026-12-24）；完整报告见 [reports/2026-12-24-marvel-rivals-fps-booster.md](reports/2026-12-24-marvel-rivals-fps-booster.md)
+
+---
+
 ## 2026-12-23 · 股票 CLI 换皮刷星簇「第十簇」（6 仓）— 建仓 2 分钟内批量造股票 CLI，统一改写为 AI/MCP/逆向热词 + Pages 落地页（Track A，1.0 / 10）
 
 **结论：REJECTED，簇评分 1.0 / 10。6 仓合计 2,684★，全部为 9 文件 / 2 个几十字节 Python 文件 / 无测试 / License `NOASSERTION` / GitHub Pages 落地页。**

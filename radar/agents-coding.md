@@ -4,6 +4,79 @@
 
 ---
 
+## 2026-12-24 · `PycKamil/skyfall` — 进程内跑在 Apple 神经引擎的本地电脑 Agent：规则先行 → 单次候选打分 → 洗牌一致性复核 → 模型外安全门
+
+**一句话震撼点**：它不是"调云端多模态模型点屏幕"，而是把**微调过的 Gemma 4 E2B 经 LiteRT-LM + Apple Core AI 直接加载进程内、跑在神经引擎上**，用一条分层决策瀑布干活：规则层把常见命令压到 0–1 ms，模型一次前向给所有候选元素打分取 softmax，再拿**确定性洗牌重排后的树**复算一遍验证顺序无关；安全门写在模型外面——MCP 工具刻意**没有"批准"工具**，每个应用、每个风险步骤都要真人点 Allow，本地"第二意见"模型只能把自动执行升级为询问。
+
+**验真结论**（Track A，四维 **9.0 / 10** → PASS）
+- 确定性探针：1,896★ / 110 fork / 44 open issues，4.1 天，335 文件 / 239 源码（占比 **0.71**）/ 3.02 MB（Swift 2.70 MB + C 208 KB + Shell 64 KB + Python 45 KB），MIT / Apache-2.0，`redFlags` 为空；10 位贡献者（`PycKamil` 260、`tilto0822` 14 等）；Release v0.3.1。
+- **工程体量与测试**：`swift/Sources` **45,654 行**（12 模块：Core / LiteRT / Voice / Session / Onboarding / App / TaskBench / FixtureApp / CLI 等），`swift/Tests` **15,336 行 / 745 个 `@Test`**；CI 跑在 `xcode-27`，以 warning-free release 构建 + `swift test --no-parallel` + shell 语法 + Python 编译 + 命名/路径 lint 为门槛。
+- 源码抽读 `Cascade.swift`（101 KB / 2,180 行）：即时层（规范化、短语语法、前台应用键位表、应用索引、菜单命令）→ 路由层 8 路线一次短调用、P ≥ 0.8 才采用，否则直接询问 → 元素 id 映射为单 token（A–Z / a–z 去 n + `none`），base session 按元素表哈希缓存，clone 后只 prefill 任务后缀，**一次调用给全部候选打分**后 softmax；视觉 grounding 只在树里找不到目标时介入。
+- 源码抽读 `Safety.swift` / `Privacy.swift`：确定性 Fisher-Yates 洗牌（种子为元素 role+label 的 FNV-1a）后重算必须选中同一元素且过阈值；Dock/菜单栏额外项/回收站/破坏性标签必须被请求点名；`delete`/`submit`/`empty trash` 等强制确认且只认物理输入；密码框值永不进树/提示词/日志。
+- 源码抽读 `AgentRelay.swift` / `AgentTask.swift` / `AgentLimits.swift`：stdio MCP 暴露 `look/click/type/scroll/press/drag/open/screenshot/stop`，无批准工具；每 Agent 连接、每应用都要真人 Allow；第二意见模型可升级为询问；终端、系统设置、密码应用对 Agent 永不可操作；每 Agent 限额（只读/应用白名单/到期）只能收窄。
+- 后端核实：`Model.swift` 的 `FfiModel` 用 `dlopen` 加载 `liblitert-lm.dylib` + `libLiteRtDispatch_AppleCoreAI.dylib`，独立推理线程，热路径无 Python/HTTP/子进程；`config/models.lock` 把微调模型（3.19 GB）锁定到 Hugging Face 单一 revision + SHA-256 `205e18ae…`，语音 Parakeet TDT 0.6B v3 int8、Silero VAD v5、sherpa-onnx 运行时同样固定哈希。
+- 仓库内基准（Apple M4 Pro，release，30 次/场景）：search 0/0 ms、scroll 1/1 ms、find 1/1 ms（规则），click 1154/1181 ms（视觉 grounding），answer 2037/2139 ms；语音 Parakeet+VAD clean WER 0.000、端点中位 398 ms，开口即预规划 + 缩略图移出主路径后语音结束→预览中位 2393.1 → 336.5 ms；第二意见测试 20 个风险问到 17 个、20 个无害误问 2 个。
+- 扣分点：Alpha、仅 macOS 27+（Apple 芯片）且依赖 LiteRT-LM 每夜构建，首次下载约 3.2 GB 模型；本机 macOS 26.5 / Swift 6.3.3 无法构建（`swift build` 报需 tools 6.4），未本地运行 App 与复现基准；44 open issues；限额按 Agent 自报名称，作者自述"防误操作不是沙箱"。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.5/2。
+
+**核心原理拆解**
+1. **能不用模型就不用模型**：即时规则层覆盖搜索/滚动/查找/常见快捷键/菜单命令，0–1 ms 返回；模型只在一批任务期间常驻，把"模型调用次数"当第一成本。
+2. **分类而非生成**：候选元素映射到单 token 字母表，克隆缓存好的基础会话后一次前向给所有候选 + `none` 打分，输出可比较的概率与阈值（P ≥ 0.9），而不是解析自由文本。
+3. **顺序无关性自检**：同一组元素按内容哈希洗牌再问一次，两次不一致就拒答询问；高风险目标必须被请求点名；不可逆动词强制确认。
+4. **权限与安全在模型外，工具面故意残缺**：没有批准工具；应用允许、风险确认、限额、第二意见都在宿主侧，且只能朝"更保守"方向变化。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Apple 芯片 + macOS 27+，当前 alpha）：
+  ```bash
+  # 从源码构建（需 Xcode 27 / Swift 6.4+）
+  cd swift && swift build -c release && swift test
+  skyfall ax-dump                                    # 查看当前辅助功能树
+  skyfall act "click Archive" --no-vision            # 预览模式，只提议不执行
+  claude mcp add --scope user skyfall -- '/Applications/Skyfall.app/Contents/MacOS/Skyfall' --mcp
+  ```
+- **可直接搬的 5 个模式**：① 规则先行 + 模型按需的决策瀑布；② 候选映射单 token 一次打分 + softmax + 阈值拒答；③ 高风险动作做"内容哈希洗牌一致性复核"；④ Agent 工具集不含批准，确认必须是宿主 UI 的真实点击，限额只能收窄；⑤ 语音场景在开口瞬间预读屏与预规划，定稿不一致再丢弃。
+
+**已核实出处**
+- https://github.com/PycKamil/skyfall （核验日期 2026-12-24；MIT / Apache-2.0；v0.3.1）
+- 源码与配置：`swift/Sources/SkyfallCore/Cascade.swift`、`Safety.swift`、`Privacy.swift`、`Model.swift`、`swift/Sources/SkyfallLiteRT/LitertLib.swift`、`swift/Sources/SkyfallSession/AgentRelay.swift`、`AgentTask.swift`、`AgentLimits.swift`、`swift/Package.swift`、`config/models.lock`、`.github/workflows/ci.yml`、`bench/results/RESULTS.md`、`bench/voice/E2E.md`
+- 完整报告：[benchmarks/reports/2026-12-24-skyfall.md](../benchmarks/reports/2026-12-24-skyfall.md)
+
+## 2026-12-24 · `thom-heinrich/piratecontextprotocol` — 一个链接就能让任意 LLM 操作你授权的应用：入口即状态机 + 预取防护 + nonce 回执
+
+**一句话震撼点**：PCP（Pirate Context Protocol）把"给 Agent 接工具"降维成**打开一个 HTTPS 能力链接**——不需要插件、SDK、OAuth 或厂商审核；入口页第一屏就是状态机（`STATE / DECISION / OPEN` + `NEXT` 动作链接 + `HELP` 命令表），写操作可以是 URL 里的 NBL 小程序，还专门为 GET 写入配了**预取防护（204 不落库）、nonce 绑定程序（重放 `ALREADY_APPLIED` / 换程序 409 `NONCE_REUSE`）、`opt/dry_run` 计划视图与销毁性两步 ticket**。
+
+**验真结论**（Track A，四维 **8.9 / 10** → PASS）
+- 确定性探针：506★ / 13 fork / 5 open issues，3.5 天，230 文件 / 116 源码（占比 **0.50**）/ 1.20 MB（Python 953 KB + JS 186 KB + CSS 48 KB + HTML 13 KB），MIT，`redFlags` 为空；Release v0.5.8；贡献者 API 返回空列表（提交未绑定账号）。
+- **本地实跑测试**：Python 3.11 临时 venv 安装后 `pytest -q` → **344 passed**（25 个测试文件 / 195 个测试函数，27.98 s）；CI 在 Python 3.11/3.12/3.13 跑 pytest + ruff + wheel 逐字节复现校验 + Docker Compose 容器重建后 entry 仍可读。
+- **本机起服端到端实测**：`pcp serve` 于本地端口；只读天气 grant 的 `Entry URL` 以 `Accept: text/markdown` 返回 `PCP: 0.5`、`STATE: v0`、`NEXT` 绝对链接、`LIMITS: max_url_bytes=2000 max_batch_ops=10 max_text_bytes=1024 confirm_ttl=60` 与 `COMMANDS`；读写工作区 dry run 返回 `CODE: DRY_RUN | OPS: 0/1`；真实 `note/add` 原子提交 `STATE: v1`、`BATCH_EXECUTED`、`note.1`；同 nonce 同程序重放回 `ALREADY_APPLIED`；同 nonce 换程序 **HTTP 409 `NONCE_REUSE`**；对写入 URL 发送 `Sec-Purpose: prefetch` 返回 **HTTP 204** 且笔记列表未变化。
+- 源码抽读 `src/pcp/app.py`（55 KB 纯 ASGI）：按 `raw_path` 原生路由；PCP 0.4/0.5 双挂载与版本绑定授权；Operator（浏览器交互链接）与 Reader（非交互抓取器：零 `http` 字符串、opaque `op=` token、30 秒重放缓存、`Vary: Accept, User-Agent`）内容协商；`preview_guard` 识别 `Sec-Purpose`/`Purpose`/预览 UA；`CSP: default-src 'none'; sandbox` + `no-referrer` + `no-store`。
+- 源码抽读 `src/pcp/v05/projection.py`（30 KB）：已授权状态投影为不可变 `ProjectedPage`，动作绑定为 READ / PREVIEW / WRITE 并按优先级确定性排序；用户文本换行转义为 `│ ` 续行；`src/pcp/nbl/compiler.py` 是独立字节级 EBNF 编译器与静态校验器（严格百分号解码、类型/引用/限额诊断）。
+- 扣分点：GET 写入违反 RFC 9110 安全方法语义（作者主动加粗警告，未识别预取的抓取器仍可能触发首次写入）；链接泄露即授权泄露；协议栈体量庞大（0.4/0.5 双版本 + NBL + LP 多模块 + Link，LP-03..09 未完成）；3.5 天新仓、贡献者结构不透明、未做并发压测。
+- 分项：震撼度与原创性 2.7/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.5/2。
+
+**核心原理拆解**
+1. **链接即能力，入口即状态机**：可吊销 bearer `cap` 选中工作区与权限；入口页先给结论/待办/证据对象，再给绝对地址的 `NEXT` 与 `HELP`，任何能取 URL 的模型都能用。
+2. **把 GET 副作用关进笼子**：预取/预览请求 204 短路不落库；nonce 绑定程序哈希保证幂等与防换程序；`dry_run` 先看计划再提交；销毁先 `stage` 出 ticket，TTL 内 `confirm` 才生效；每次提交有回执。
+3. **一资源双读者**：浏览器拿到可点链接；自动抓取器只拿 opaque 操作 token，配合 30 秒重放缓存与 `Vary`，既不暴露写动作也不重复执行。
+4. **用户内容只当数据**：多行文本续行加前缀、动作只由节点生成、响应带 sandbox CSP，把界面注入面压到协议层。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Python 3.11+）：
+  ```bash
+  python3 -m venv .venv && . .venv/bin/activate && python -m pip install .
+  pcp workspace create --slug demo --name Demo
+  pcp app example weather
+  pcp grant create --workspace demo --application weather --profile read    # 输出 Entry URL
+  PCP_MOUNT_PREFIX_V05=/0.5 pcp serve --host 127.0.0.1 --port 8766
+  curl -sS -H 'Accept: text/markdown' '<Entry URL>'
+  ```
+- **可直接搬的 5 个模式**：① 给内部工具套一层"URL 能力"入口页（状态 + 下一步链接）；② 预取防护中间件（`Sec-Purpose: prefetch/prerender` → 204 不写）；③ nonce + 程序哈希做幂等写（`ALREADY_APPLIED` / 409）；④ `dry_run` + 版本守卫 + 两步确认 ticket；⑤ 双视图协商与"用户文本续行转义 + 动作仅由服务端生成"。
+
+**已核实出处**
+- https://github.com/thom-heinrich/piratecontextprotocol （核验日期 2026-12-24；MIT；v0.5.8）
+- 规范与源码：`docs/specification/pcp-0.5-rev4.md`、`src/pcp/app.py`、`src/pcp/v05/projection.py`、`src/pcp/nbl/compiler.py`、`tests/`、`.github/workflows/tests.yml`
+- 完整报告：[benchmarks/reports/2026-12-24-pcp.md](../benchmarks/reports/2026-12-24-pcp.md)
+
 ## 2026-12-23 · `qybaihe/skyphone` — 手机屏幕零转码直送 ChatGPT Skydive：单个 Rust 二进制把 Android 变成可语音操控的实时 Agent 终端
 
 **一句话震撼点**：`scrcpy v5.1` 在手机端用硬件编码器只编一次 H.264/H.265，Rust 桥把 Annex-B NALU 直接封进 RTP 走 WebRTC 喂给 ChatGPT Skydive 实时引擎——不经过宿主机解码重编码（作者自测约 2% CPU、17–24 fps）；再配 `ArcSwap` 三层原子几何快照（逻辑屏 / 编码视频 / 旋转代次）保证点击落点像素级准确，支持手机麦克风上行、`scrcpy-only` 分层重连、MCP 工具与随附 Agent Skill。

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-23T03:30:00.000Z",
-  "lastUpdatedAt": "2026-12-23T03:30:00.000Z",
+  "lastCheckedAt": "2026-12-24T02:33:18.000Z",
+  "lastUpdatedAt": "2026-12-24T02:33:18.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -168,7 +168,15 @@
     "SamG-Coder/HumanGenProc",
     "Newzil-git/3DWorldBuilding.skill",
     "anomalyco/blood",
-    "hitxueliang/cancel-without-pain"
+    "hitxueliang/cancel-without-pain",
+    "PycKamil/skyfall",
+    "thom-heinrich/piratecontextprotocol",
+    "Meenic/firing-order",
+    "CheshireMew/character-3d",
+    "benjilx/cli-kit",
+    "yuankui/wordrush",
+    "Erol444/warehouse-digital-twin",
+    "AtomWorker30/marvel-rivals-fps-booster"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -336,7 +344,15 @@
     "https://github.com/SamG-Coder/HumanGenProc",
     "https://github.com/Newzil-git/3DWorldBuilding.skill",
     "https://github.com/anomalyco/blood",
-    "https://github.com/hitxueliang/cancel-without-pain"
+    "https://github.com/hitxueliang/cancel-without-pain",
+    "https://github.com/PycKamil/skyfall",
+    "https://github.com/thom-heinrich/piratecontextprotocol",
+    "https://github.com/Meenic/firing-order",
+    "https://github.com/CheshireMew/character-3d",
+    "https://github.com/benjilx/cli-kit",
+    "https://github.com/yuankui/wordrush",
+    "https://github.com/Erol444/warehouse-digital-twin",
+    "https://github.com/AtomWorker30/marvel-rivals-fps-booster"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -413,7 +429,14 @@
     "caldera",
     "blood",
     "humangenproc",
-    "star-farm-10"
+    "star-farm-10",
+    "skyfall",
+    "pcp",
+    "firing-order",
+    "cli-kit",
+    "character-3d",
+    "wordrush",
+    "marvel-rivals-fps-booster"
   ],
   "entries": [
     {
@@ -1243,6 +1266,76 @@
       "score": 1.0,
       "slug": "star-farm-10",
       "report": "benchmarks/reports/2026-12-23-star-farm-10.md"
+    },
+    {
+      "date": "2026-12-24",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "PycKamil/skyfall",
+      "verdict": "PASS",
+      "score": 9.0,
+      "slug": "skyfall",
+      "report": "benchmarks/reports/2026-12-24-skyfall.md"
+    },
+    {
+      "date": "2026-12-24",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "thom-heinrich/piratecontextprotocol",
+      "verdict": "PASS",
+      "score": 8.9,
+      "slug": "pcp",
+      "report": "benchmarks/reports/2026-12-24-pcp.md"
+    },
+    {
+      "date": "2026-12-24",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "Meenic/firing-order",
+      "verdict": "PASS",
+      "score": 8.5,
+      "slug": "firing-order",
+      "report": "benchmarks/reports/2026-12-24-firing-order.md"
+    },
+    {
+      "date": "2026-12-24",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "benjilx/cli-kit",
+      "verdict": "PASS",
+      "score": 8.0,
+      "slug": "cli-kit",
+      "report": "benchmarks/reports/2026-12-24-cli-kit.md"
+    },
+    {
+      "date": "2026-12-24",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "CheshireMew/character-3d",
+      "verdict": "WATCHLIST",
+      "score": 7.8,
+      "slug": "character-3d",
+      "report": "benchmarks/reports/2026-12-24-character-3d.md"
+    },
+    {
+      "date": "2026-12-24",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "yuankui/wordrush",
+      "verdict": "REJECTED",
+      "score": 2.0,
+      "slug": "wordrush",
+      "report": "benchmarks/reports/2026-12-24-wordrush.md"
+    },
+    {
+      "date": "2026-12-24",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "AtomWorker30/marvel-rivals-fps-booster",
+      "verdict": "REJECTED",
+      "score": 1.5,
+      "slug": "marvel-rivals-fps-booster",
+      "report": "benchmarks/reports/2026-12-24-marvel-rivals-fps-booster.md"
     }
   ]
 }

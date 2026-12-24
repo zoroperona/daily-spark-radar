@@ -4,6 +4,77 @@
 
 ---
 
+## 2026-12-24 · `Meenic/firing-order` — 2,164 行无依赖 C++ 把 20 台发动机塞进终端：没有采样，每个声音都是实时物理模拟出来的
+
+**一句话震撼点**：单文件 118 KB C++（零采样、零第三方库），每缸有容积/压力/温度/气体质量，气门按曲轴角开闭、燃烧推活塞、排气压力波在歧管/消音器/尾管里反射，再挂上离合/变速箱/轮胎负载——所以 V8 的低沉脉冲、水平对置的"rumble"、转子的"brap"全部从点火顺序与管道几何里**涌现**出来；终端里还能开 20 台车、有 G 值表、弹射起步、三种麦克风位置，并能离线渲染 WAV。**本机实测：clang++ 一次编译通过，`--test` 20/20 全引擎通过。**
+
+**验真结论**（Track A，四维 **8.5 / 10** → PASS）
+- 确定性探针：138★ / 25 fork / 4 open issues，1.0 天，12 文件 / 1 源码 / 7 文档（自动占比 0.08 被截图/演示视频拉低，核心即 `firing-order.cpp` 2,164 行 / 117,976 B + `CMakeLists.txt`），MIT，`redFlags` 为空；近期提交含 `feat: add 1.9 TDI engine (#1)`（雷达描述仍写 Nineteen，README 已更新为 Twenty）。
+- **本地实跑**（macOS 26.5 / Apple clang 21.0.0 / arm64）：`clang++ -O2 -std=c++17 firing-order.cpp -o firing-order -framework AudioToolbox` 编译成功（二进制 193 KB）；`--list` 列出 20 台引擎；`--test` **20/20 ok**（28.5 s），例：Muscle V8 idle 690（目标 680）/ top 6639（红线 6600）；Grand Prix V10 idle 4298（4200）/ top 18547（18500）；Radial Aircraft idle 535（520）/ top 2155（2400）。
+- `--render 4 v10.wav 5` / `--render 11 boxer.wav 5`：48 kHz / 2ch / 16-bit / 5.0 s，peak 0.927 / RMS 0.0859（V10 峰值 8314 rpm / 266 kW），peak 0.520 / RMS 0.0621（Boxer 5229 rpm / 84 kW），非静音无削波。
+- 源码抽读：`OnePole`/`Biquad`/`Delay` → `valveFlow`/`Pipe` → `CylSpec`/`PipeSpec`/`EngineSpec` → `class Engine`（约 850 行）→ `makeEngines()` 20 组参数 → `Studio`/`AutoDriver`（48 kHz 输出、`SR = RATE * 2` 即 96 kHz 物理步进、自动响度归一化）→ 三平台 `AudioOut`（AudioToolbox / `dlopen` ALSA / mmsystem）→ `Console` 与 `selfTest`；`grep` 确认 0 个采样数组，README "no audio samples" 属实。
+- README 自述：Claude Opus 5.6 按作者提示编写并测试原始代码；它听不到声音，靠测量谐波、怠速、拉升时间与噪声来调音。
+- 扣分点：仅 1 个源码文件、仓库无自动化测试/CI（自检内置于 `--test`）；物理是"可信音色"的简化模型；仅 macOS arm64 本地实测编译与离线渲染，Linux/Windows 与实时 TUI 未验证；建仓 1 天。
+- 分项：震撼度与原创性 2.7/3、源码真实性 2.7/3、可蒸馏 1.7/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **实时物理即音色**：声音是缸内压力/燃烧/曲轴/排气压力波的直接产物；点火顺序和管道长度一变，音色跟着变——不是拼接样本。
+2. **96 kHz 物理步进 / 48 kHz 输出**：2 倍过采样 + 分数延迟线，保证非线性气流和管道反射精度又抑制混叠。
+3. **参数表即引擎库**：`makeEngines()` 每台引擎是一行结构体（点火角、缸径行程、管长、红线等），响度自动归一化，新增引擎只复制改数字。
+4. **数字验收闭环**：`--test` 逐台断言怠速/红线/响度，`--render` 落盘 WAV——让听不到的执行者（Agent / CI）也能闭环调音。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**：
+  ```bash
+  git clone https://github.com/Meenic/firing-order.git && cd firing-order
+  clang++ -O2 -std=c++17 firing-order.cpp -o firing-order -framework AudioToolbox   # Linux: -pthread -ldl
+  ./firing-order --list && ./firing-order --test
+  ./firing-order --render 4 v10.wav 30
+  ./firing-order      # W 油门 / S 刹车 / ←→ 换引擎 / A 自动驾驶 / R 录 WAV
+  ```
+- **可直接搬的 4 个模式**：① 给合成系统配 `--test` 数值断言 + `--render` 离线产物，让"感知不到输出"的 Agent 用测量闭环调参；② 参数表 + 涌现式合成，新增对象只加数据；③ 单文件零依赖 + 平台音频薄封装；④ 脉冲激励→管道延迟网络（含接头反射与低通损耗）→非线性饱和，可作引擎/电机/枪械/车轮等的程序化音效骨架。
+
+**已核实出处**
+- https://github.com/Meenic/firing-order （核验日期 2026-12-24；MIT）
+- 源码与文档：`firing-order.cpp`（2,164 行）、`CMakeLists.txt`、`README.md`、`ROADMAP.md`
+- 完整报告：[benchmarks/reports/2026-12-24-firing-order.md](../benchmarks/reports/2026-12-24-firing-order.md)
+
+## 2026-12-24 · `benjilx/cli-kit` — 只用"打出来的字符"做 34 种加载动画 + 23 个 Agent spinner，再把 git 历史画成地铁线路图（三语言逐帧一致）
+
+**一句话震撼点**：不依赖图形/终端图像协议，24 条单行加载态 + 10 条双行盲文玩具 + 12 组可直接喂给原生 tqdm 的 `ascii` 进度串 + 23 个 Agent 状态 spinner，全靠 `\r` 重绘固定宽度字符；`cli-kit subway` 用**泳道 + 连线方向位掩码**把 git 分支历史画成地铁图（合并 = 换乘环站 `◉`、分支 = 彩色线路、窄窗逐级降级），Python / Node / Rust 输出逐字符一致并由 65,852 帧哈希测试锁定。
+
+**验真结论**（Track A，四维 **8.0 / 10** → PASS，压线）
+- 确定性探针：125★ / 8 fork / 0 open issues，1.1 天，99 文件 / 15 源码 / 78 文档（占比 0.15；`previews/` 77 个 GIF/WebP 约 47 MB），114,066 B（Rust 50,479 + JS 32,063 + Python 31,524），MIT，`redFlags` 为空；`Cargo.toml` + `package.json` + `pyproject.toml`。
+- 源码行数：`cli_kit.py` 948、`bars.js` 124、`subway.js` 124、`toys.js` 89、`spinners.js` 41、`rust/*.rs` 1,153。Rust 内含 `bars_match_node`（**61,632 帧**）与 `toys_match_node`（**4,220 帧**）跨语言一致性测试（FNV-1a 哈希对比 Node 输出）。
+- **本地实跑**：Python 与 Node 的 `bar('hearts', 0.5)`、`bar('battery', 0.75)` 输出逐字符一致；在合成的分支+合并临时 git 仓库中 `node subway.js 10` 与 Python `subway(10)` 输出逐行一致（`◉──╮` 合并站、`├──╯` 汇入、站名与短哈希右对齐、底部 `● main ● feat` 图例）。本机无 Rust 工具链，未本地跑 `cargo test`。
+- 源码抽读：`subway.js` 用位掩码（上 1/下 2/左 4/右 8）映射制表符、`across()` 画换乘线、正则解析 merge 提交的分支名、`wide()` 处理 CJK/emoji 宽度、>8 泳道回退 `git log --graph`、非 TTY 去色；`cli_kit.py` 在日志/CI 下不播放动画，保持日志干净；`spinners.json` 提供任意语言可用的帧与间隔。
+- 扣分点：工具/玩具库而非范式突破，总量约 2.5k 行；仓库 47 MB 预览素材远大于 114 KB 代码；未发布 npm/PyPI（需 git URL 安装）；Python/Node 侧无测试；建仓 1 天；subway 的分支图例解析依赖提交信息格式。
+- 分项：震撼度与原创性 2.4/3、源码真实性 2.5/3、可蒸馏 1.8/2、信噪比与活跃度 1.3/2。
+
+**核心原理拆解**
+1. **只依赖已打出来的字符**：固定宽度 + `\r` 重绘任意帧序列，在任何终端、SSH 与录屏里成立。
+2. **进度条串即协议**：tqdm 风格本质是"空/半/满"梯度串（`' ▏▎▍▌▋▊▉█'`、`'○◔◑◕●'`、`' ░▒▓█'`、`'☆★'`、`' ⠁⠃⠇⡇⣇⣧⣷⣿'` 等），不装库也能直接 `tqdm(items, ascii='☆★')`。
+3. **git DAG → 地铁图**：分支占泳道，每格只存连线方向位与线路色；合并画成换乘环站，信息密度来自拓扑到字符阵的映射。
+4. **跨语言确定性帧函数 + 哈希常量**：同一帧函数在 Python/Node/Rust 重实现，用逐帧哈希测试防止 ANSI 细节漂移。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**：
+  ```bash
+  git clone https://github.com/benjilx/cli-kit && cd cli-kit
+  python3 cli_kit.py                 # 浏览全部加载态 / spinner / 双行玩具
+  python3 cli_kit.py subway          # 在任意 git 仓库当前目录画地铁图（只读）
+  ```
+  ```python
+  from tqdm import tqdm
+  for x in tqdm(items, ascii="☆★"): ...        # 不装 cli-kit 也能用
+  ```
+- **可直接抄的 12 组 tqdm `ascii` 串**：`' ▏▎▍▌▋▊▉█'`、`' >='`、`'○◔◑◕●'`、`' ░▒▓█'`、`'▱▰'`、`' .oO@'`、`' ⠁⠃⠇⡇⣇⣧⣷⣿'`、`'-=≡'`、`'☆★'`、`' ▁▂▃▄▅▆▇█'`、`'·•●'`、`'_/|'`；`spinners.json` 可直接做 Agent 状态指示；`subway.js` 的位掩码绘图算法可独立抽走。
+
+**已核实出处**
+- https://github.com/benjilx/cli-kit （核验日期 2026-12-24；MIT；作者 Ben Gordon / @benjix）
+- 源码：`cli_kit.py`、`bars.js`、`subway.js`、`spinners.json`、`rust/lib.rs`、`rust/same_as_node.rs`、`README.md`
+- 完整报告：[benchmarks/reports/2026-12-24-cli-kit.md](../benchmarks/reports/2026-12-24-cli-kit.md)
+
 ## 2026-12-23 · `anomalyco/blood` — 375 万行自举的系统语言：效果写在函数签名上、测试可编译期换掉文件系统、属性测试自动收缩到最小反例
 
 **一句话震撼点**：Blood 是一门用自身（375.5 万行 `.blood` / 5,844 文件）编写编译器的系统语言：无生命周期参数的所有权检查、零 `unsafe`、`needs { std.sys.Fs }` 编译期效果声明 + `provide { std.sys.MemFs }` 服务替换、属性测试失败自动收缩并打印 `--replay`、有限状态模型检查、结构化并发 `race`、`@derive` 与内置 UI/SQL/HTTP 库；store 驱动的增量检查让改一行后的裁决从 0.7 s 降到 0.03 s（小项目实测），官方 macOS 包本地跑通 `blood new / test / run`。

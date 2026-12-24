@@ -2,10 +2,17 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：75 组（**47 PASS** / **13 WATCHLIST** / **15 REJECTED**）
+- **总计实测**：82 组（**51 PASS** / **14 WATCHLIST** / **17 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-24 | agents-coding | A | `PycKamil/skyfall` | **PASS** | 9.0 / 10 | 微调 Gemma 4 E2B 进程内跑在 Apple 神经引擎的本地电脑 Agent：规则→单次候选打分→洗牌一致性复核→模型外安全门，MCP 无批准工具 | [报告](reports/2026-12-24-skyfall.md) |
+| 2026-12-24 | agents-coding | A | `thom-heinrich/piratecontextprotocol` | **PASS** | 8.9 / 10 | 一个能力链接让任意 LLM 操作授权应用：入口即状态机 + 预取防护 204 + nonce 幂等 + dry_run/ticket，344 测试与本地读写/重放实测通过 | [报告](reports/2026-12-24-pcp.md) |
+| 2026-12-24 | hacks-tools | A | `Meenic/firing-order` | **PASS** | 8.5 / 10 | 2,164 行无依赖 C++ 终端发动机模拟器：20 台引擎零采样实时物理发声，本机编译 `--test` 20/20 通过、WAV 渲染正常 | [报告](reports/2026-12-24-firing-order.md) |
+| 2026-12-24 | hacks-tools | A | `benjilx/cli-kit` | **PASS** | 8.0 / 10 | 纯字符 34 种加载态 + 23 个 Agent spinner + git 历史地铁图，Python/Node/Rust 逐帧哈希对齐，本地输出比对一致（压线） | [报告](reports/2026-12-24-cli-kit.md) |
+| 2026-12-24 | gamedev-3d | A | `CheshireMew/character-3d` | WATCHLIST | 7.8 / 10 | Blender 角色建模 Skill 与 3,551 行无头脚手架，本地构建/白模预览跑通，但视觉建模闭环无法隔离盲测且依赖授权底模 | [报告](reports/2026-12-24-character-3d.md) |
+| 2026-12-24 | gamedev-3d | A | `yuankui/wordrush` | REJECTED | 2.0 / 10 | 描述称 3D Godot 游戏，仓库 0 源码 / 0 B 代码仅两份 README，游戏为闭源 APK/zip/exe 分发页 | [报告](reports/2026-12-24-wordrush.md) |
+| 2026-12-24 | gamedev-3d | A | `AtomWorker30/marvel-rivals-fps-booster` | REJECTED | 1.5 / 10 | 7 语言 SEO README 宣称 18 项 FPS 优化，源码仅 2.5 KB Tauri 配置读写桩 + 无校验和 zip Release | [报告](reports/2026-12-24-marvel-rivals-fps-booster.md) |
 | 2026-12-23 | hacks-tools | A | `anomalyco/blood` | **PASS** | 9.1 / 10 | 375 万行自举系统语言：效果写进签名、`provide` 编译期换服务、属性测试自动收缩 + store 增量裁决，官方包本地跑通 | [报告](reports/2026-12-23-blood.md) |
 | 2026-12-23 | gamedev-3d | A | `matthewthedude/rallybench` | **PASS** | 9.0 / 10 | 45 秒 Cycles 电影镜头压成浏览器可驾驶拉力赛：双层渲染 + 24 lobe 烘焙座舱光传输 + 49.4 万株植被 + 实时五缸声 | [报告](reports/2026-12-23-rallybench.md) |
 | 2026-12-23 | agents-coding | A | `qybaihe/skyphone` | **PASS** | 8.9 / 10 | 手机屏幕零转码直送 ChatGPT Skydive：Annex-B→RTP、三层原子几何快照、分层重连、MCP + Agent Skill | [报告](reports/2026-12-23-skyphone.md) |
