@@ -6,6 +6,50 @@
 
 ---
 
+## 2026-12-25 · `xingrui7878-crypto/LokoSpace-AI-Desktop` — 描述写多 Agent 桌面 Harness，仓库是闭源 App 的开发者 Starter + 定价/培训获客落地页（Track A，5.8 / 10）
+
+**结论：REJECTED，5.8 / 10。** 探针：815★ / 91 fork / 0 issue，2.7 天，194 文件 / 48 源码 / **123 文档素材**（占比 0.25）/ 1.55 MB（TypeScript 1.24 MB + HTML 312 KB），MIT，`hasTests: false`，`redFlags` 空。
+
+- **仓库实际内容**：根 `package.json` 名为 `lokospace-developer-starter`，只有 `demo` / `build:page` / `demo:adapter` 三个脚本；真正的桌面端（Desktop v2.5.0）在外部站点闭源下载，MCP 指向托管服务；`assets/` 100+ 张营销图/SVG/二维码（`whatsapp-qr.png`、`partner-fde.webp`、`career-*.jpg` 等）；示例 `examples/quote-adapter` 三文件合计 1,619 B。
+- **SDK 主要是类型契约与文档**：`packages/sdk` 49 文件，含 8 篇大文档（`PROJECT.md` 22 KB、`CLIENT-CAPABILITIES-GUIDE.md` 21.8 KB 等）+ `loko-capabilities.json` 71.8 KB；`src/host.ts` 108 KB 几乎全是 `import type` 接口声明；`slot-protocol/` 为 237 KB 目录/91 KB 注册表等数据。无运行时宿主、无测试、无 CI。
+- **提交集中在获客**：最近五次提交依次改 FDE 面试演示、统一消息与引导用户做插件/FDE 培训、发布企业交付页与 WhatsApp 二维码联系、在 Pages 加定价与审批演示、在 README 下挂交互 demo；没有核心多 Agent 运行时开发提交。
+- **裁定**：不是刷星簇（fork/star ≈ 11%，有真实类型契约），但核心产品闭源、仓库以营销/培训/定价导流为主、可验证运行物缺失，按名不副实与低复用价值淘汰；不访问外部下载站、不执行闭源安装包。
+
+**避坑要点**：描述堆 "Agent Harness / multi-agent / plugin framework / 商业化 / FDE" 但根包名 `*-starter`、安装包跳外站、`assets/` 充斥定价与联系二维码 → 先确认核心产品是否在仓内；提交主题连续停在落地页/定价/培训文案而非运行时源码，就不算可复用开源工程。
+
+**出处**（仅作证据留档，不建议下载其闭源安装包）：https://github.com/xingrui7878-crypto/LokoSpace-AI-Desktop （核验日期 2026-12-25）；完整报告见 [reports/2026-12-25-lokospace.md](reports/2026-12-25-lokospace.md)
+
+---
+
+## 2026-12-25 · `binkljinokef/dsh-purge` — README 宣称 288+ 对抗测试与四宿主破甲，源码 1.9 KB 只翻转本地 JSON 里的 6 个布尔值（Track A，1.8 / 10）
+
+**结论：REJECTED，1.8 / 10。** 探针：723★ / 12 fork / 0 issue，3.1 天，16 文件 / **3 源码** / 5 文档（占比 0.19）/ **1,891 B** Python，License `NOASSERTION`（仓内 `LICENSE` 32 B），`hasTests: false`，命中 `redFlags: suspicious-star-farm-or-malware-lure`。
+
+- **源码全文抽读**：`dsh_purge/core.py` 678 B 只定义 6 个布尔键的默认值，`apply_purge()` 把 `dsh-purge.policy.json` 全部设 `False`、`revert()` 写回默认；`__main__.py` 1,175 B 是 argparse 包装 `status/apply/revert/report`。**不读取、不解析、不修改任何宿主（DeepSeek Harness / Claude Code / Codex / Antigravity）的提示词或配置，也不联网。**
+- **宣称无支撑**：README 的 "288+ 道提示词对抗测试 / 49 项探针全绿 / 4/4 宿主适配 / 100% 通过 / 回归零失败" 在仓库里没有任何测试文件、探针脚本或结果；同时以 "最强破甲""内测版（强预置）在群里" 与 Telegram 频道导流。提交先后入库 3 个 `.pyc`，`requirements.txt` 为 0 B，`docs/index.html` 44 KB 落地页，Release v0.1.0 无资产。
+- **裁定**：1.9 KB 本地 JSON 开关冒充提示词对抗工具，叠加高星低 fork、NOASSERTION 与社群导流；本仓库未运行、未下载、未访问其外链。
+
+**避坑要点**：安全/越狱类"一键突破"仓库先看实际写入目标与代码体积；"自测 100% / 探针全绿"却没有任何测试文件 = 纯营销；`.pyc` 入库 + 空依赖 + 32 B License + 群聊导流 = 高风险模板。
+
+**出处**（仅作证据留档，不建议运行或访问其外链）：https://github.com/binkljinokef/dsh-purge （核验日期 2026-12-25）；完整报告见 [reports/2026-12-25-dsh-purge.md](reports/2026-12-25-dsh-purge.md)
+
+---
+
+## 2026-12-25 · 伪装 AI 产品刷星与安装器诱导簇「第十一簇」（9 仓）— 64 分钟内批量建仓，盗用真实 AI 产品名 + Click 落地页 + 8–15 KB 多语言占位桩 + 假验签（Track A，1.0 / 10）
+
+**结论：REJECTED，簇评分 1.0 / 10。9 仓合计 1,925★，全部 0 fork / 0 issue / `NOASSERTION` / 无测试 / 探针 `redFlags` 为空（靠体量越过自动阈值，按结构指纹人工识破）。**
+
+- **仓库**：`precioustang2005/lexicon-pcm-native-reverb`（216★）、`putramartins6/opencode-ai`（215★）、`longworks6/gemini-cli`（215★）、`malhotrawesley/smolagents`（214★）、`Jennifersoft1/toolhouse-ai`（216★）、`deployteampixel93/scrapybara`（213★）、`micha3l8/agent-os`（212★）、`disoto78/deepseek-cli`（213★）、`adelcetin/openhands`（211★）。
+- **同构指纹**：9 仓全部在 2026-12-22T22:44:27Z–23:48:38Z 的 **64 分钟**内创建；12-23 00:07Z 统一 "Upload site / Create docs/index.html"，12-24T14:15–14:17Z 统一 "Update installer command URL"；文件树统一含 `docs/assets/{app,dom}.<hash>.js`、`files/*.rs`、`src|cmd/*` 桩文件与 `assets/Click-dark.svg`/`Click-light.svg`（各 439,660 B，Click 品牌素材改名复用）；提交史统一 `repo start → Add source files → Create project page → Complete README.md → Upload site`。
+- **源码是跨语言占位桩**：每仓 8–15 KB、横跨 Rust/TS/Go/C++/Python/Ruby/Lua/PowerShell 各 1 KB 左右，互不调用；`longworks6/gemini-cli` 的 `files/installer.rs` 验签实现为 `pub fn verify_signature(bytes: &[u8]) -> bool { bytes.len() > 286 }`（长度 >286 即通过），manifest 宣称 58 MB、signed，但仓内无安装包，`scripts/install.sh` 404；README 用 AI 生成的虚构"用户访谈"凑篇幅，按钮跳 GitHub Pages 落地页。
+- **关系与风险**：本簇与「第十簇」同源（`binkljinokef` 同时是第十簇成员与今日 `dsh-purge` 作者），从股票 CLI 换皮升级为盗用真实 AI 产品名（Gemini CLI、Opencode、DeepSeek CLI、OpenHands、Smolagents、Toolhouse、Scrapybara、Agent OS、Lexicon PCM Reverb）+ "installer command URL" 诱导下载；本仓库未访问 Pages、未下载、未执行任何脚本。
+
+**避坑要点**：64 分钟内批量建仓 + 0 fork + NOASSERTION + 1.3–1.4 MB 体量 + 跨 4–5 语言各 1 KB 桩 + `docs/assets/dom.*.js` / `Click-*.svg` / 虚构访谈 README = 刷星与安装器诱导模板；与真正的 `google-gemini/gemini-cli`、`huggingface/smolagents`、`All-Hands-AI/OpenHands` 等原项目无关。
+
+**出处**（仅作证据留档，不建议访问其 Pages 或安装脚本）：https://github.com/precioustang2005/lexicon-pcm-native-reverb 、https://github.com/putramartins6/opencode-ai 、https://github.com/longworks6/gemini-cli 、https://github.com/malhotrawesley/smolagents 、https://github.com/Jennifersoft1/toolhouse-ai 、https://github.com/deployteampixel93/scrapybara 、https://github.com/micha3l8/agent-os 、https://github.com/disoto78/deepseek-cli 、https://github.com/adelcetin/openhands （核验日期 2026-12-25）；完整报告见 [reports/2026-12-25-star-farm-11.md](reports/2026-12-25-star-farm-11.md)
+
+---
+
 ## 2026-12-24 · `yuankui/wordrush` — 描述写"3D Godot 游戏"，仓库只有两份 README + 空目录，游戏本体是闭源安装包（Track A，2.0 / 10）
 
 **结论：REJECTED，2.0 / 10。** 探针：156★ / 17 fork，1.9 天，3 文件 / **0 源码** / **0 B 代码**，无 License；redFlags 命中 `no-source-code-files-possible-ppt-repo`、`very-low-code-ratio-possible-list-or-hype`、`tiny-codebase-under-1kb`、`no-license`。

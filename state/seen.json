@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-24T02:33:18.000Z",
-  "lastUpdatedAt": "2026-12-24T02:33:18.000Z",
+  "lastCheckedAt": "2026-12-25T01:24:42.741Z",
+  "lastUpdatedAt": "2026-12-25T01:24:42.741Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -176,11 +176,32 @@
     "benjilx/cli-kit",
     "yuankui/wordrush",
     "Erol444/warehouse-digital-twin",
-    "AtomWorker30/marvel-rivals-fps-booster"
+    "AtomWorker30/marvel-rivals-fps-booster",
+    "yetone/alma",
+    "xingrui7878-crypto/LokoSpace-AI-Desktop",
+    "binkljinokef/dsh-purge",
+    "garycaogan/gary-hometown-3d",
+    "aimrdy/dotta-experiments",
+    "OnlyTerp/TerpPilot",
+    "Ajian-Motion/ajian-motion",
+    "SlimeCodex/Booboink",
+    "precioustang2005/lexicon-pcm-native-reverb",
+    "putramartins6/opencode-ai",
+    "longworks6/gemini-cli",
+    "malhotrawesley/smolagents",
+    "Jennifersoft1/toolhouse-ai",
+    "deployteampixel93/scrapybara",
+    "micha3l8/agent-os",
+    "disoto78/deepseek-cli",
+    "adelcetin/openhands",
+    "nytsjared/resonance-toolkit",
+    "tt-a1i/html-canvas",
+    "Fabledkogateway/roblox-shaders"
   ],
   "seenTweetIds": [
     "2134029486584901721",
-    "2133065780858343562"
+    "2133065780858343562",
+    "2135698097284194445"
   ],
   "seenUrls": [
     "https://github.com/wrong-nebula/tinyNeDO",
@@ -352,7 +373,28 @@
     "https://github.com/benjilx/cli-kit",
     "https://github.com/yuankui/wordrush",
     "https://github.com/Erol444/warehouse-digital-twin",
-    "https://github.com/AtomWorker30/marvel-rivals-fps-booster"
+    "https://github.com/AtomWorker30/marvel-rivals-fps-booster",
+    "https://github.com/yetone/alma",
+    "https://github.com/xingrui7878-crypto/LokoSpace-AI-Desktop",
+    "https://github.com/binkljinokef/dsh-purge",
+    "https://github.com/garycaogan/gary-hometown-3d",
+    "https://github.com/aimrdy/dotta-experiments",
+    "https://github.com/OnlyTerp/TerpPilot",
+    "https://github.com/Ajian-Motion/ajian-motion",
+    "https://github.com/SlimeCodex/Booboink",
+    "https://github.com/precioustang2005/lexicon-pcm-native-reverb",
+    "https://github.com/putramartins6/opencode-ai",
+    "https://github.com/longworks6/gemini-cli",
+    "https://github.com/malhotrawesley/smolagents",
+    "https://github.com/Jennifersoft1/toolhouse-ai",
+    "https://github.com/deployteampixel93/scrapybara",
+    "https://github.com/micha3l8/agent-os",
+    "https://github.com/disoto78/deepseek-cli",
+    "https://github.com/adelcetin/openhands",
+    "https://github.com/nytsjared/resonance-toolkit",
+    "https://github.com/tt-a1i/html-canvas",
+    "https://github.com/Fabledkogateway/roblox-shaders",
+    "https://x.com/GaryAIytb/status/2135698097284194445"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -436,7 +478,15 @@
     "cli-kit",
     "character-3d",
     "wordrush",
-    "marvel-rivals-fps-booster"
+    "marvel-rivals-fps-booster",
+    "alma",
+    "html-canvas",
+    "gary-hometown-3d",
+    "dotta-experiments",
+    "ajian-motion",
+    "lokospace",
+    "dsh-purge",
+    "star-farm-11"
   ],
   "entries": [
     {
@@ -1223,7 +1273,7 @@
       "trackType": "A",
       "repo": "matthewthedude/rallybench",
       "verdict": "PASS",
-      "score": 9.0,
+      "score": 9,
       "slug": "rallybench",
       "report": "benchmarks/reports/2026-12-23-rallybench.md"
     },
@@ -1263,7 +1313,7 @@
       "trackType": "A",
       "repo": "star-farm-10 (6 repos)",
       "verdict": "REJECTED",
-      "score": 1.0,
+      "score": 1,
       "slug": "star-farm-10",
       "report": "benchmarks/reports/2026-12-23-star-farm-10.md"
     },
@@ -1273,7 +1323,7 @@
       "trackType": "A",
       "repo": "PycKamil/skyfall",
       "verdict": "PASS",
-      "score": 9.0,
+      "score": 9,
       "slug": "skyfall",
       "report": "benchmarks/reports/2026-12-24-skyfall.md"
     },
@@ -1303,7 +1353,7 @@
       "trackType": "A",
       "repo": "benjilx/cli-kit",
       "verdict": "PASS",
-      "score": 8.0,
+      "score": 8,
       "slug": "cli-kit",
       "report": "benchmarks/reports/2026-12-24-cli-kit.md"
     },
@@ -1323,7 +1373,7 @@
       "trackType": "A",
       "repo": "yuankui/wordrush",
       "verdict": "REJECTED",
-      "score": 2.0,
+      "score": 2,
       "slug": "wordrush",
       "report": "benchmarks/reports/2026-12-24-wordrush.md"
     },
@@ -1336,6 +1386,97 @@
       "score": 1.5,
       "slug": "marvel-rivals-fps-booster",
       "report": "benchmarks/reports/2026-12-24-marvel-rivals-fps-booster.md"
+    },
+    {
+      "date": "2026-12-25",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "garycaogan/gary-hometown-3d",
+      "verdict": "PASS",
+      "score": 9,
+      "slug": "gary-hometown-3d",
+      "report": "benchmarks/reports/2026-12-25-gary-hometown-3d.md"
+    },
+    {
+      "date": "2026-12-25",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "aimrdy/dotta-experiments",
+      "verdict": "PASS",
+      "score": 8.7,
+      "slug": "dotta-experiments",
+      "report": "benchmarks/reports/2026-12-25-dotta-experiments.md"
+    },
+    {
+      "date": "2026-12-25",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "yetone/alma",
+      "verdict": "PASS",
+      "score": 8.6,
+      "slug": "alma",
+      "report": "benchmarks/reports/2026-12-25-alma.md"
+    },
+    {
+      "date": "2026-12-25",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Ajian-Motion/ajian-motion",
+      "verdict": "PASS",
+      "score": 8.2,
+      "slug": "ajian-motion",
+      "report": "benchmarks/reports/2026-12-25-ajian-motion.md"
+    },
+    {
+      "date": "2026-12-25",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "tt-a1i/html-canvas",
+      "verdict": "PASS",
+      "score": 8.2,
+      "slug": "html-canvas",
+      "report": "benchmarks/reports/2026-12-25-html-canvas.md"
+    },
+    {
+      "date": "2026-12-25",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "xingrui7878-crypto/LokoSpace-AI-Desktop",
+      "verdict": "REJECTED",
+      "score": 5.8,
+      "slug": "lokospace",
+      "report": "benchmarks/reports/2026-12-25-lokospace.md"
+    },
+    {
+      "date": "2026-12-25",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "binkljinokef/dsh-purge",
+      "verdict": "REJECTED",
+      "score": 1.8,
+      "slug": "dsh-purge",
+      "report": "benchmarks/reports/2026-12-25-dsh-purge.md"
+    },
+    {
+      "date": "2026-12-25",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "cluster:9-repos-star-farm-11",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "star-farm-11",
+      "report": "benchmarks/reports/2026-12-25-star-farm-11.md",
+      "repos": [
+        "precioustang2005/lexicon-pcm-native-reverb",
+        "putramartins6/opencode-ai",
+        "longworks6/gemini-cli",
+        "malhotrawesley/smolagents",
+        "Jennifersoft1/toolhouse-ai",
+        "deployteampixel93/scrapybara",
+        "micha3l8/agent-os",
+        "disoto78/deepseek-cli",
+        "adelcetin/openhands"
+      ]
     }
   ]
 }

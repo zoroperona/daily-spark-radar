@@ -4,6 +4,76 @@
 
 ---
 
+## 2026-12-25 · `yetone/alma` — 成熟多端 Agent Harness 一次性开源：Skill-first 零内置工具 + 消息对账只许"有证据的删除" + 500 篇事故复盘写成 CI 回归栅栏
+
+**一句话震撼点**：它把一套已经跑了 16 个月、**14,984 次提交**的跨平台 Agent 客户端整仓开源——Go 原生 GPU UI（MyGo，兼容 wasm 浏览器）、Node 后端、Go 服务、iOS/Android 原生端与端到端加密中继，内置 **52 个 Skill** 与 **500 篇 postmortem**；最硬的是两条写在门面的架构纪律：**"永不新增内置工具，能力一律做成 Skill + CLI 经 Bash 调用"**，以及 **thread state ledger：快照只有在能证明消息已过期（墓碑，或请求发起晚于最后一次实时写入）时才允许删除，其余一律 merge-only**，并把这套不变量固化成 CI 必过的回归栅栏。
+
+**验真结论**（Track A，四维 **8.6 / 10** → PASS）
+- 确定性探针：1,170★（探针时刻）→ 1,201★（同小时 API）/ 220 fork / 9 open issues，1.0 天，14,819 文件 / 12,083 源码（占比 **0.82**）/ 1,525 文档 / 96.05 MB（Go 51.56 + TS 21.97 + Swift 10.39 + Kotlin 8.48 + JS 2.77 MB），MIT，`redFlags` 空；版本 0.4.3041。
+- 提交与测试：14,984 次提交（最早 2025-08-17），12-24 当天 94 次、12-25 已 6 次；`electron/` 784 个条目 / 753 个 `.ts` 中 **370 个 `*.test.ts` + 17 个 `*.etest.ts`**；`.github/workflows/tests.yml` 四个 job：Unit（vitest）、Native-runtime（真实 better-sqlite3 绑定）、Desktop-native fences（Go `internal/ledger` + 入场动画测试）、Android chat fences（Gradle JVM 行键/账本测试）。
+- 架构抽读：`AGENTS.md` / `CLAUDE.md`（15.8 KB）明确定义三条规则——(1) 所有 UI 是 `desktop-native/` 里的 Go + MyGo（React/Electron UI 已删除），浏览器 Web UI 是同一份 Go 代码编 wasm；(2) Skill-first，禁止内置工具；(3) thread message state 九条 P0 规则 + per-message 身份用 `sendKey` 而非 message id、入场动画只能由事件授予。
+- 源码抽读 `shared/lib/threadStateLedger.ts`：`liveWrites / tombstones / pathDropped / pendingReplacements(5 分钟 TTL)` 四张表 + 1,000 上限防泄漏；`reconcileSnapshot(prev, snapshot, requestedAt)` 的 `requestedAt` 必须在 fetch 前捕获；缓存对象只能走 `applyCacheMetadata()` 且永不触碰消息数组；路径替换三步必须同一 SQLite 事务。`shared/lib/relayE2E/` 含 `crypto.ts` 11.8 KB、`client.ts` 18.1 KB、`session.ts` 13.3 KB 及单测，`relay-e2e-crypto.mjs` 断言中继零明文。
+- 工程文化：`postmortem/` **500 篇**；`desktop-native/PARITY.md` 18.4 KB、`PACKAGING.md` 45.3 KB、`ALIGNMENT-BACKLOG.md` 110.5 KB；发布纪律要求每次发版后独立 `pnpm verify:release` 核对四份 feed 版本一致、URL 200、字节数与公证结果。
+- 扣分点：仓库 405 MB、`electron/server.ts` 2.5 MB 单文件、`server-go/PLAN.md` 1.76 MB，历史包袱重；几乎单一作者（`yetone` 14,638 + bot 199）；GitHub Releases 为空（产物在独立 `alma-releases` 与官网）；本机无 Go 工具链未整仓构建/复跑测试。
+- 分项：震撼度 2.5/3、源码真实性 2.9/3、可蒸馏 1.9/2、信噪比与活跃度 1.3/2。
+
+**核心原理拆解**
+1. **Skill-first，工具面不膨胀**：浏览器、记忆、定时、团队、herdr 转交等能力全部是自包含 Skill + CLI 子命令，模型只学"用 Bash 调 CLI"，第三方 Skill 同权扩展。
+2. **消息对账只许有证据的删除**：实时流、SWR 缓存、服务端重取、乐观插入共用一本 ledger；快照只能删已墓碑或在"该消息最后实时写入之后"发起的服务端请求所排除的消息，其余 merge-only；`requestedAt` 先于请求记录，越权删除被 VanishGuard 捕获并上报。
+3. **行身份 = 发送身份，入场 = 事件结果**：乐观气泡与最终行共享 `sendKey`，高度/展开/滚动锚点跨替换存活；只有本端发送或实时到达事件才触发起始动画。
+4. **把事故写成回归栅栏**：500 篇 postmortem 可编号引用，CI 用窄而快的 fence job 守住最易复发的故障族，改相关路径必须扩同一组测试。
+5. **跨端共享契约 + E2E 中继**：类型/locale/主题/relay 加密放 `shared/`；手机通过中继只收发密文，测试直接断言明文不出端。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Go 版本见 `desktop-native/go.mod`、Node 22+、pnpm 10）：
+  ```bash
+  pnpm install && pnpm build:server
+  cd desktop-native && go run .        # 原生桌面 App + alma-server sidecar
+  go test ./... && cd .. && pnpm exec vitest run && pnpm typecheck
+  ```
+- **可直接搬的 5 个模式**：① `requestedAt` + 墓碑 + merge-only 的流式消息对账；② 用发送身份做 UI 行键而非消息 id；③ 入场动画必须由事件授予、禁止绘制时推断；④ 把 P0 故障族写成独立 CI fence job；⑤ 新能力先做 Skill + CLI，不给 Agent 扩内置工具。
+
+**已核实出处**
+- https://github.com/yetone/alma （核验日期 2026-12-25；MIT；v0.4.3041）
+- 源码与配置：`AGENTS.md`、`CLAUDE.md`、`shared/lib/threadStateLedger.ts`、`shared/lib/relayE2E/{crypto,client,session}.ts`、`desktop-native/main.go`、`desktop-native/go.mod`、`electron/server.ts`、`electron/skills/bundled/herdr/SKILL.md`、`.github/workflows/tests.yml`、`relay-server/README.md`
+- 完整报告：[benchmarks/reports/2026-12-25-alma.md](../benchmarks/reports/2026-12-25-alma.md)
+
+---
+
+## 2026-12-25 · `tt-a1i/html-canvas` — 目录即版本列表、批注写成 Agent 能读的 Markdown：零依赖本地 HTML 原型评审画布 + revision CAS
+
+**一句话震撼点**：它把"Agent 生成 4 版 HTML 原型 → 人并排交互对比 → 在具体位置钉批注 → 回喂 Agent 写下一版"压缩成一个零依赖本地小工具：**每个 `.html` 就是一个版本、子目录就是方案组**，人只做三种决策（采纳/弃用/保留）+ 相对画框百分比坐标的批注，确定性地写成 `.html-canvas/feedback.md`，或导出单文件 `review.html` 离线评审再导回；底层用 revision CAS（冲突 409）+ 跨进程锁 + 原子写 + 无覆盖导入 + 回环/Origin 校验，工程细节远超同类小工具。
+
+**验真结论**（Track A，四维 **8.2 / 10** → PASS）
+- 确定性探针：301★ / 20 fork / 1 open issue，5.8 天（2026-12-19T06:29:35Z 建仓，同日 10:41:20Z 最后推送），39 文件 / 17 源码 / 12 文档（占比 0.44）/ 228,376 B（JS 192.5 KB + CSS 20.3 KB + HTML 15.5 KB），MIT，`redFlags` 空；单作者 14 次提交，无 Release、未发 npm。
+- **本地实跑**（Node 22.19）：`npm test` → **44 / 44 通过**（2.67 s，8 个测试文件 / 1,516 行）；搭建 `base.html` + `01-Search/A.html` 原型目录，`html-canvas --reuse --no-open` 起在 `127.0.0.1` 随机端口：`/api/board` 正确解析 title/parent/group 与 revision；带 Origin 的 `POST /api/update` 写入 `adopt` + `(25%, 50%)` 批注；`feedback` 输出 `## 采纳 [adopt] · \`01-Search/A.html\``、`基于 base.html`、`- (25%, 50%) keep shortcut`；`export` 生成 113,766 B 自包含 `review.html`。
+- 源码抽读：`lib/server.mjs`（197 行）只绑回环、校验 Host/Origin/Sec-Fetch-Site、CSP `frame-ancestors 'none'`、`no-referrer`、CORP same-origin；`lib/store.mjs`（210 行）`O_NOFOLLOW` 普通文件、8 MiB/64 MiB/4 MiB/96 MiB 限额、临时文件 + rename、`.saving` 跨进程锁、revision 哈希二次校验、暂存后 `link()` 无覆盖导入；`lib/review.mjs`（92 行）补丁字段白名单（只允许 status/x/y/notes，不能改源码或身份）、批注校验与 HTML 转义；`web/app.js` 2,154 行；`skills/html-canvas/SKILL.md` 完整约束 Agent 流程（同组统一视口、采纳版作 parent、保留被弃版、原型文本当评审数据）。
+- 扣分点：单作者、建仓当天后 5.6 天无更新；范围约 4.4k 行，非范式突破；中文界面；导出内联 iframe 仍可执行脚本（README 已警告）；浏览器测试套件需另装 `playwright-core` 未本地复跑。
+- 分项：震撼度 2.3/3、源码真实性 2.9/3、可蒸馏 1.7/2、信噪比与活跃度 1.3/2。
+
+**核心原理拆解**
+1. **目录即画布**：版本 = `.html` 文件，方案组 = 子目录，无需 manifest；父版/视口/trade-off 用可选 `<meta name="canvas-*">` 声明，支持多父版表示合并方案。
+2. **人机反馈走薄 Markdown 契约**：三种枚举决策 + 归一化坐标批注 → 确定性 `feedback.md`；Agent 用 `html-canvas feedback` 读取，路径为键、改名即新版本。
+3. **评审状态与源码分离**：`state.json` 只存白名单元数据，写操作是带 revision 的 CAS（过期 409），跨进程锁 + 原子写防止两个 CLI 互踩；导入永不覆盖同名文件。
+4. **单文件离线往返**：`export` 内联源码与状态为 `review.html`；审阅人离线保存副本后，`feedback returned.html` 直接读回。
+5. **Skill 约束评审流程**：先列变体、统一视口、决策明确、有歧义时只指出需要用户选择的具体点。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 22+，零运行时依赖）：
+  ```bash
+  npx --yes github:tt-a1i/html-canvas ./prototypes --reuse --no-open
+  html-canvas feedback ./prototypes
+  html-canvas export ./prototypes --out review.html
+  ```
+- **可直接搬的 5 个模式**：① 目录即版本列表 + 纯自包含 HTML；② 把人工评审输出成结构化 Markdown（枚举 + 归一化坐标 + 路径）喂给 Agent；③ 本地工具用 revision CAS + 409 + 文件锁处理"浏览器改、命令行也改"；④ 元数据白名单防越权补丁 + 回环/Origin 校验；⑤ 单文件导出支持离线往返。
+
+**已核实出处**
+- https://github.com/tt-a1i/html-canvas （核验日期 2026-12-25；MIT；v0.1.0）
+- 源码与文档：`lib/server.mjs`、`lib/store.mjs`、`lib/review.mjs`、`bin/html-canvas.mjs`、`web/app.js`、`skills/html-canvas/SKILL.md`、`test/*.test.mjs`
+- 完整报告：[benchmarks/reports/2026-12-25-html-canvas.md](../benchmarks/reports/2026-12-25-html-canvas.md)
+
+---
+
 ## 2026-12-24 · `PycKamil/skyfall` — 进程内跑在 Apple 神经引擎的本地电脑 Agent：规则先行 → 单次候选打分 → 洗牌一致性复核 → 模型外安全门
 
 **一句话震撼点**：它不是"调云端多模态模型点屏幕"，而是把**微调过的 Gemma 4 E2B 经 LiteRT-LM + Apple Core AI 直接加载进程内、跑在神经引擎上**，用一条分层决策瀑布干活：规则层把常见命令压到 0–1 ms，模型一次前向给所有候选元素打分取 softmax，再拿**确定性洗牌重排后的树**复算一遍验证顺序无关；安全门写在模型外面——MCP 工具刻意**没有"批准"工具**，每个应用、每个风险步骤都要真人点 Allow，本地"第二意见"模型只能把自动执行升级为询问。

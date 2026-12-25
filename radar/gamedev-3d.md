@@ -4,6 +4,117 @@
 
 ---
 
+## 2026-12-25 · `garycaogan/gary-hometown-3d` — 46 秒一镜到底「江南老家」全代码搭出：对着 52 张真照片量光 + 手持手机镜头模型 + 手机 ISP 顺序降级 + 9 台抢占式 T4 云渲染
+
+**一句话震撼点**：一条看着像手机随手拍的 46 秒视频——堂屋、灶间、小院、柿子树，**约 5,000 个物体、1,380 帧全是 Claude Opus 5.6 写 Python 在 Blender 里搭的**，没用任何图像/视频生成模型；最妙的不是"能渲出来"，而是它把"为什么像真的"拆成了可量化的工程：找 **52 张真实照片当尺子**量出影子只暗 0.7–1.8 档且偏青（据此太阳 5.2→3.7、天光 ×2.3），把手机拍摄拆成**步态/转身/手漂/落脚冲击的程序化镜头模型**，再按手机 ISP 顺序做 19 组可开关的降质后期，最后用"先每 6 帧粗查穿帮再补齐、机器被收走自动回队"的抢占式云渲染 3 小时出片；且公开记录 12 帧混入真照片盲测全部被 AI 认出与 8 条未做好项。
+
+**验真结论**（Track A，四维 **9.0 / 10** → PASS）
+- 确定性探针：194★ / 24 fork / 0 open issues，1.0 天，181 文件 / 125 源码（占比 **0.69**）/ 39 文档 / 1.92 MB（Python 1.89 MB + C 15 KB + Shell 9 KB），代码 MIT、场景/贴图/文档 CC BY 4.0，`redFlags` 空；Release v1.0：`laojia.blend` 873.8 MB（173 次下载）、`scene-tex.zip` 435.8 MB（153 次下载）；单作者 2 次提交。
+- **X 推文核实**（`--verify-tweet`，api.fxtwitter.com）：`@GaryAIytb`（Gary曹淦）2026-12-23T11:24:40Z 原帖，5,767 likes / 482 retweets / 376 replies / 3,472 bookmarks / 628,060 views，原文与仓库宣称一致（Opus 5.6 写代码在 Blender 搭 + 逐帧渲染，CCO 素材与真实录音）。
+- 源码体量：Python **15,657 行 / 119 文件**（`mod_hall` 1,214、`mod_kitchen` 1,193、`mod_house_out` 1,050、`mod_yard` 1,006、`mod_horizon` 794 等 9 个场景模块 + `post/phone.py` 477 + `audio/mix.py` 501 + `camera_path.py` 生成 `camera.json` **1,380 帧**、`steps.json` **57 步**）；本机 `py_compile` **119 / 119 通过**。
+- 源码抽读：`scene/assemble.py` 按 9 模块总装，逐帧写相机位姿/四元数、对焦距离与 f/6.5 景深、`motion_blur_shutter` 并叠 Cycles 滚动快门（0.18 帧读出）；`camera_path.py` 用 240 Hz 内部步进：PCHIP + 平滑路径、minjerk 转身 + 3.5° 过冲回摆、步态状态机（速度调步长、急转强制换脚）、落脚阻尼振荡（7.5 Hz）、分形频带噪声手颤、坐→站高度过渡；`post/phone.py` 七个子命令（meter/frames/focus/still/encode/grab/look），`post/params.json` 19 组参数，自引导 + 引导滤波保边降噪、预生成 int8 噪声库、太阳位置投影与遮挡测量；`cloud/` 含抢占式 worker 镜像与帧包队列；`review/真照片尺子.md` + `photo_stats.csv` + 4 个量图脚本；`docs/我们做的调整.md` 记录五版迭代、盲测与缺陷清单，并自承代码为 AI 赶工、单行很长。
+- 扣分点：本机 Blender 4.5.9 低于要求的 **5.2 LTS**，Poly Haven 素材（约 480 MB）与 Release 贴图（约 436 MB）未下载，`scene/tex/` 源码仓为空，**未本地起 Blender 渲染**、未复现盲测数字；无自动化测试/CI；1 天新仓、2 次提交；Windows 未验证。
+- 分项：震撼度 2.9/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **用真实照片当尺子反推灯光**：先量 52 张八类真照片得到阴影 0.7–1.8 档、偏青，而不是凭感觉调；只改太阳强度与照明天光两个数，影调质变。
+2. **手持手机镜头是一套分层运动模型**：走路路径 PCHIP、视线 minjerk + 过冲、步频起伏/侧摆/落脚冲击、手部低频漂移 + 高频微颤、转向侧倾；自动曝光慢半拍，快门随 ISO 决定室内拖影/室外冻结。
+3. **按手机 ISP 顺序"弄脏"渲染**：时域降噪→镜头畸变暗角→眩光→曝光→传感器噪声→白平衡/CCM→保边降噪→局部色调→曲线→锐化白边→压缩两遍，每步独立可调，参数对照 iPhone/Pixel 实拍校数。
+4. **确定性单帧换并行渲染**：布料先烘成网格，任意帧独立可渲；1,380 帧拆包由 9 台抢占式 T4 领活，先 6 帧间隔全片查穿帮再补齐，回收自动回队。
+5. **先盲测再公开短板**：把渲染帧混进真照片让未参与制作的 AI 辨认，如实记录 12/12 被认出与穿帮点，列出 8 条未做好项。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Blender 5.2 LTS + Python 3.10+）：
+  ```bash
+  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+  .venv/bin/python tools/ph.py need        # 拉 Poly Haven CC0 素材（约 480 MB）
+  # 解压 Release v1.0 的 scene-tex.zip 到仓库根目录
+  ./bl preview --mods house_in,hall --cam 0,4.52,1.22 --look -0.03,3.65,0.98 --res 480x270 --spp 16 --out out/table.jpg
+  ./bl shots --frames 60,720,960 --res 960x540 --spp 64 --out out/shots
+  .venv/bin/python post/phone.py still in.exr out.jpg --ev +0.5
+  ```
+- **可直接搬的 5 个模式**：① 参考素材量化尺（先量再调）；② 分层手持镜头生成器输出逐帧四元数/FOV；③ ISP 顺序降质栈参数化；④ 把耗时模拟烘成确定性帧资产以支持抢占式并行渲染；⑤ 先稀疏关键帧查穿帮再密集补帧的云渲染策略。
+
+**已核实出处**
+- https://github.com/garycaogan/gary-hometown-3d （核验日期 2026-12-25；代码 MIT，场景/贴图/文档 CC BY 4.0；Release v1.0）
+- X 推文：https://x.com/GaryAIytb/status/2135698097284194445 （`--verify-tweet` 核实）
+- 源码与文档：`bl`、`scene/assemble.py`、`scene/lib/core.py`、`scene/camera_path.py`、`scene/mod_hall.py`、`post/phone.py`、`post/params.json`、`audio/mix.py`、`cloud/`、`review/真照片尺子.md`、`docs/我们做的调整.md`、`assets/ASSETS.csv`
+- 完整报告：[benchmarks/reports/2026-12-25-gary-hometown-3d.md](../benchmarks/reports/2026-12-25-gary-hometown-3d.md)
+
+---
+
+## 2026-12-25 · `aimrdy/dotta-experiments` — 真 3D 模型画成锐利像素画：材质只写 tone/ramp/部件号，静止亚像素滑行、操作整像素锁锐，三种外观共享一套运动
+
+**一句话震撼点**：它不是"把 3D 渲成低分辨率"，而是为 hi-bit 像素画重做了一遍管线：材质不写颜色，只输出 **tone（0–1）+ 色板 + 部件号**，后处理在七档手选色板里查色并按**部件号/深度边界**画描边；漂浮余量不足一个美术像素时只在接缝做 1 屏幕像素混合让物体丝滑滑行，一旦拖动/缩放就取整到整屏幕像素保证每颗像素绝对锐利；同一套运动数据还驱动 Blockbench 方块风与赛璐璐描边风两套外观。成品是带樱枝花瓣的武士刀、可拆成 80 件的左轮、带僚机/导弹/无线电的 F-35，并附 Claude Code Skill（脚手架 + 截图工具 + 运动探针 + 收尾脚本）让 Agent 照着做新武器。
+
+**验真结论**（Track A，四维 **8.7 / 10** → PASS）
+- 确定性探针：167★ / 4 fork / 0 open issues，1.0 天，262 文件 / 78 源码 / 17 文档（占比 0.30）/ 108,886 B（JS 69 KB + Python 34 KB + Rust 3 KB + PowerShell 2 KB）；`assets/starter/src` JS 668,169 B / 4,149 行，资产 3.2 MB；MIT，`redFlags` 空；单作者 3 次提交，无 Release、无 npm 发布。
+- **本地实跑**（macOS / Node 22.19 / 无头 Chrome WebGPU）：`new-project.mjs dotta-proj "Dotta Check" --with=katana --port=5211` → `npm install` 18 包 16 s → Vite 8.4.6 760 ms 就绪 → `node tools/flat.mjs katana 4 --size=1280x720` 输出 `shots/katana-4.png`（**2.0 ms/帧**），截图实看为暗墙前像素风武士刀 + 樱枝花瓣 + 链饰流苏 + `Pixel/Blocks/Cel` 外观切换；`--style=1 --pose=...` 输出 Blocks 风截图（**1.2 ms/帧**）；`motion.mjs katana --project=.` → **60 fps、最长 16.8 ms、拖动锐边 100% / 100% / 97%**（>80 为佳）、静止漂浮每画面 0.1–0.3 屏幕像素 `it glides`、`no errors`。
+- 源码与文档抽读：`references/engine.md`（9.5 KB）详述五层渲染（`front` 美术像素层、`next` 每帧只画一次、`back` 墙/光柱/影子、`petals` 屏幕像素卡片、`main` 合成与尘埃）、七档色板、描边、双 `gaussianBlur` 投影、`dash/run/stars` 金属光带、`PULL` 弹簧转身、Blocks（20 texel/单位统一 texel）与 Cel（`hullOf` 外扩壳描边每面只推一次、`fwidth` 保线宽、两阶光照）两套外观，以及 20 条 TSL/着色器实战陷阱；`SKILL.md` 定义 `new-weapon.mjs` 复制可运行副本 → 改 `model/look/post/index` → `flat.mjs` 多机位截图自检 → `motion.mjs` 量化 → `finish.mjs` 收尾 → `notes/taste.md` 记偏好。
+- 扣分点：1 天新仓、单作者 3 次提交，无断言测试/CI（motion 是量化探针）；作者仅在 Windows 测试，本机验证了 macOS 无头 Chrome，未测 Tauri `.exe` 打包；Skill 的"看图返修"依赖视觉模型（但渲染引擎本身已独立验证）；代码风格很密。
+- 分项：震撼度 2.7/3、源码真实性 2.8/3、可蒸馏 1.8/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **按美术像素而非屏幕像素组织渲染**：前景/背景在低分辨率美术网格绘制，材质输出语义（tone/ramp/part）而非颜色，后处理查色板 + 按部件号/深度画轮廓，任何缩放下像素都整块锐利。
+2. **静止滑行 vs 操作锁锐**：余量 < 1 美术像素时移动成品层并只在接缝混合 1 屏幕像素；拖动/缩放时余量取整到整屏幕像素。
+3. **真 3D 部件 + 着色器画细节**：`P.next().add(kind, geometry, ramp, {aux, crease, curved…})` 组装真实几何，表面纹样/光带/磨损在 shader 里按部件坐标计算，避免贴图近距离粒度错乱。
+4. **一套运动、多套外观**：Blocks 与 Cel 是独立场景但复用同一模型数据与 `index.js` 算好的运动，切外观不改手感。
+5. **把 Agent 自检写进 Skill**：脚手架、多机位截图、运动探针、收尾脚本与 taste 记忆组成可闭环的生成工作流。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Node 20.19+、Chrome/Edge WebGPU）：
+  ```bash
+  node skills/dotta-experiments/scripts/new-project.mjs my-project "My Project" --with=katana
+  cd my-project && npm install && npm run dev      # http://localhost:5210
+  node tools/flat.mjs katana 4                      # 截图自检
+  node <skill>/scripts/motion.mjs katana --project=.   # 帧率/漂浮/锐度探针
+  node <skill>/scripts/new-weapon.mjs sword "Ice Sword" --from=katana
+  ```
+- **可直接搬的 5 个模式**：① 语义材质（tone/ramp/partIdx）+ 后处理统一查色描边；② 部件号/深度缓冲描边；③ 亚像素滑行 + 忙时整像素取整；④ 运动层数据与多外观场景解耦；⑤ 给生成型 Skill 配多机位截图 + 数值探针 + 收尾 + taste 文件。
+
+**已核实出处**
+- https://github.com/aimrdy/dotta-experiments （核验日期 2026-12-25；MIT）
+- 源码与文档：`skills/dotta-experiments/SKILL.md`、`references/engine.md`、`references/motion.md`、`scripts/{new-project,new-weapon,finish,motion,common}.mjs`、`assets/starter/tools/{flat,browser}.mjs`、`assets/starter/src/flat/katana/{index,model,look,post,blocks,cel}.js`
+- 完整报告：[benchmarks/reports/2026-12-25-dotta-experiments.md](../benchmarks/reports/2026-12-25-dotta-experiments.md)
+
+---
+
+## 2026-12-25 · `Ajian-Motion/ajian-motion` — 开源程序化人形动画引擎：步态控制器 + 事件配方手势 + 63 万参数小模型把 7/13/21 个关键姿势补成完整动作
+
+**一句话震撼点**：它把"程序化生成人形动作"做成可离线跑的完整开放引擎：走路/跑步/冲刺由速度驱动步态控制器生成，原地手势用**带时间的事件卡**（看、重心转移、挥手）合成，给定 7 / 13 / 21 个稀疏关键姿势时先用**动态规划挑出与线性预测偏差最大的关键帧**，再由一个 **636,118 参数、纯合成轨迹训练的小 MLP** 补全中间轨迹、经骨架与落脚约束求解并导出 JSON / BVH（50 关节）；18 个精选动作（含 7 刀手腕切菜与刀具轨道）、6.5 MB 离线 WebGL2 查看器、训练代码与指标 JSON 全在仓内，另附 Codex Skill 约束生成与许可边界。
+
+**验真结论**（Track A，四维 **8.2 / 10** → 压线 PASS）
+- 确定性探针：123★ / 19 fork / 0 open issues，1.0 天，93 文件 / 29 源码 / 32 文档（占比 0.31）/ 7.06 MB（离线 `index.html` 6.82 MB + JS 123 KB + Python 107 KB + CSS 16 KB）；Python + JS 共 **4,775 行**；Release v6.3.1 / v6.3.0（Full-Kit 86.4 MB、Source 6.7 MB、SHA256SUMS.txt）；引擎与示例动作 MIT，角色 Ajian AC02 另附非商用条款；`redFlags` 空；单作者 6 次提交。
+- **本地实跑**（macOS / Python 3.11 临时虚拟环境 + numpy + scipy）：`motion.py --list` 列出 18 条动作；`tests/smoke.py` → **`PASS | 18 examples | 7 cuts | 3 reconstruction budgets | BVH | custom poses | guards`**（逐条重生成 18 个动作并核对 207 维姿态有限、四元数单位长度误差 <1e-4、步态与示例 `allclose(atol=1e-4)`、切菜场景 7 切口/705 帧、7/13/21 关键姿势重建与 BVH 导出）；`--example run --seconds 4 --speed 3.42` → 410,942 B JSON，`duration 4.0`、241 帧 × 207 维、`controller: coordinated-run`；`--example 06-wave` → 248,838 B BVH（`ROOT hips` + 50 `JOINT`、158 帧 @30 fps）。
+- 源码与模型抽读：`movement/sparse.py` 92 行实现 41 帧归一化身体特征 + DP 选关键帧 + 小 MLP 推理 + 节奏感知选择；`movement/` 另有 `locomotion.py`、`coordinated_run.py`、`compose.py`（209 行事件合成）、`motor.py`、`retarget.py`（206 行可选 VRM 重定向）、`export.py`（BVH）、`format.py`（读取与守卫）；`runtime/sparse.js` 为浏览器端同一推理；`model/synthetic.json` 3.40 MB 权重 + `MODEL.md` + `metrics.json`（3/5/7 姿势手腕误差 0.060/0.0277/0.0153 臂长、胜率 0.980/0.990/0.987）；`learning/synthetic.py` + `train.py` 可复现训练；Skill 写明"角色许可由用户亲自接受、不得代接受或再分发、报告动作来源路径与实际检查项"。
+- 扣分点：1 天新仓、单作者、仅 1 个 smoke 测试文件；角色 AC02 非商用 + Full-Kit 86 MB 增加使用复杂度；视频捕捉/口型/面部不在范围，VRM 重定向实验性；仓库有 Patreon 链接，离线查看器 HTML 与示例占比远大于源码；本轮未在浏览器里做视觉查看。
+- 分项：震撼度 2.6/3、源码真实性 2.7/3、可蒸馏 1.7/2、信噪比与活跃度 1.2/2。
+
+**核心原理拆解**
+1. **按意图分流**：步态（速度驱动走/跑/冲刺）、原地手势（事件配方合成）、已录动作回放三条路径；Skill 要求如实说明用了哪条。
+2. **稀疏姿势 + DP 选帧 + 小模型补全**：41 帧身体特征里用 DP 挑出与线性预测偏差最大的关键姿势（≤21），MLP 预测其余帧，再由骨架与落脚约束求解接触。
+3. **完全合成、可复现的训练**：`learning/synthetic.py` 生成 12k+ 轨迹，`train.py` 训练并输出指标；公开权重与旧私有 checkpoint 解耦。
+4. **可验证导出契约**：207 维姿态（根位置 + 51 四元数）、JSON 保留道具通道、BVH 50 关节；smoke 测试逐项断言。
+5. **Skill 的许可与自检红线**：不代用户接受角色条款、不修改/嵌入/再分发角色资产；生成后核对时长/有限旋转/接触并说明验证范围。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（Python 3.10/3.11 + numpy + scipy；姿势重建可选 Node 20+）：
+  ```bash
+  python motion.py --list
+  python tests/smoke.py
+  python motion.py --example run --seconds 4 --speed 3.42 --out local/run.json
+  python motion.py --example 06-wave --out local/wave.bvh
+  # 浏览器打开仓库 index.html → Skeleton only 预览（无需角色文件），或 Open motion 载入 local/run.json
+  ```
+- **可直接搬的 5 个模式**：① 稀疏关键帧 DP 选帧 + 小 MLP 补间 + 约束后处理；② 事件卡手势 DSL；③ 同一权重多运行时（numpy + 浏览器 JS）离线推理；④ 导出前时长/有限值/四元数/接触/道具通道断言清单；⑤ Agent Skill 许可红线与"报告动作来源路径"。
+
+**已核实出处**
+- https://github.com/Ajian-Motion/ajian-motion （核验日期 2026-12-25；引擎 MIT，角色 AC02 非商用；v6.3.1）
+- 源码与文档：`motion.py`、`movement/{sparse,compose,retarget,export,format}.py`、`runtime/sparse.js`、`learning/{train,synthetic}.py`、`model/{MODEL.md,metrics.json,synthetic.json}`、`tests/smoke.py`、`.agents/skills/ajian-motion/SKILL.md`
+- 完整报告：[benchmarks/reports/2026-12-25-ajian-motion.md](../benchmarks/reports/2026-12-25-ajian-motion.md)
+
+---
+
 ## 2026-12-23 · `matthewthedude/rallybench` — 把 45 秒 Cycles 电影镜头压成浏览器里 16 ms 一帧的可驾驶拉力赛：双层渲染 + 24 方向烘焙座舱光传输 + 49.4 万株几何植被
 
 **一句话震撼点**：不用任何游戏引擎，自研 WebGPU 渲染器把 Blender/Cycles 电影镜头（约 5 秒/帧）变成浏览器里 60 fps 可开的 1.5 km 湿滑森林赛段：窗外世界与座舱分成两层各自 TAA/运动模糊（遮挡壳只着色约 40% 窗内像素），座舱用 Cycles 预烘的 **24 lobe 光传输矩阵** + 实时 128² 环境立方图重打光，494,000 株植物是 3–5 级同面积同色 LOD 几何，挡风玻璃雨滴是 GPU 模拟，五缸引擎声实时合成，车辆物理 480 Hz。

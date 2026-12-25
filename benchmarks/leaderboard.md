@@ -2,10 +2,18 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：82 组（**51 PASS** / **14 WATCHLIST** / **17 REJECTED**）
+- **总计实测**：90 组（**56 PASS** / **14 WATCHLIST** / **20 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-25 | gamedev-3d | A | `garycaogan/gary-hometown-3d` | **PASS** | 9.0 / 10 | 46 秒一镜到底江南老家全代码 Blender 搭建：52 张真照片量光 + 手持手机镜头模型 + 手机 ISP 顺序降质 + 9 台抢占式 T4 云渲染，119 个 Python 文件语法全过、X 推文 5,767 赞已核实 | [报告](reports/2026-12-25-gary-hometown-3d.md) |
+| 2026-12-25 | gamedev-3d | A | `aimrdy/dotta-experiments` | **PASS** | 8.7 / 10 | 真 3D 画成锐利像素画：材质写 tone/ramp/部件号 + 部件/深度描边 + 静止亚像素滑行/操作整像素锁锐，三外观共享运动；本地无头 Chrome 渲染与 60 fps 运动探针通过 | [报告](reports/2026-12-25-dotta-experiments.md) |
+| 2026-12-25 | agents-coding | A | `yetone/alma` | **PASS** | 8.6 / 10 | 成熟多端 Agent Harness 开源：Skill-first 零内置工具 + thread ledger 只许有证据的删除 + 500 篇 postmortem 与四条 CI 回归栅栏，14,984 次提交 | [报告](reports/2026-12-25-alma.md) |
+| 2026-12-25 | gamedev-3d | A | `Ajian-Motion/ajian-motion` | **PASS** | 8.2 / 10 | 程序化人形动画引擎：步态控制器 + 事件配方 + 63 万参数合成训练 MLP 稀疏重建；本地 smoke 全过、生成 241 帧 JSON 与 158 帧 BVH（压线） | [报告](reports/2026-12-25-ajian-motion.md) |
+| 2026-12-25 | agents-coding | A | `tt-a1i/html-canvas` | **PASS** | 8.2 / 10 | 本地 HTML 原型评审画布：目录即版本、坐标批注写成 Agent 可读 Markdown、revision CAS + 跨进程锁；44 单测与本地服务/评审/导出实测通过 | [报告](reports/2026-12-25-html-canvas.md) |
+| 2026-12-25 | agents-coding | A | `xingrui7878-crypto/LokoSpace-AI-Desktop` | REJECTED | 5.8 / 10 | 核心多 Agent 桌面端闭源，仓库是 developer starter + 123 个营销/定价/FDE 培训素材，SDK 多为类型声明、无测试无运行时 | [报告](reports/2026-12-25-lokospace.md) |
+| 2026-12-25 | agents-coding | A | `binkljinokef/dsh-purge` | REJECTED | 1.8 / 10 | 1.9 KB Python 只翻转本地 JSON 六个布尔值，宣称 288+ 对抗测试与四宿主适配均无支撑，723★ 异常 + redFlag 命中 | [报告](reports/2026-12-25-dsh-purge.md) |
+| 2026-12-25 | hacks-tools | A | 伪装 AI 产品刷星与安装器诱导簇「第十一簇」（9 仓） | REJECTED | 1.0 / 10 | 64 分钟内批量建仓、0 fork，盗用真实 AI 产品名 + Click 落地页 + 8–15 KB 多语言桩 + 假验签（长度 >286 即通过） | [报告](reports/2026-12-25-star-farm-11.md) |
 | 2026-12-24 | agents-coding | A | `PycKamil/skyfall` | **PASS** | 9.0 / 10 | 微调 Gemma 4 E2B 进程内跑在 Apple 神经引擎的本地电脑 Agent：规则→单次候选打分→洗牌一致性复核→模型外安全门，MCP 无批准工具 | [报告](reports/2026-12-24-skyfall.md) |
 | 2026-12-24 | agents-coding | A | `thom-heinrich/piratecontextprotocol` | **PASS** | 8.9 / 10 | 一个能力链接让任意 LLM 操作授权应用：入口即状态机 + 预取防护 204 + nonce 幂等 + dry_run/ticket，344 测试与本地读写/重放实测通过 | [报告](reports/2026-12-24-pcp.md) |
 | 2026-12-24 | hacks-tools | A | `Meenic/firing-order` | **PASS** | 8.5 / 10 | 2,164 行无依赖 C++ 终端发动机模拟器：20 台引擎零采样实时物理发声，本机编译 `--test` 20/20 通过、WAV 渲染正常 | [报告](reports/2026-12-24-firing-order.md) |
