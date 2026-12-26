@@ -4,6 +4,39 @@
 
 ---
 
+## 2026-12-26 · `Abomination81/magic-scraper` — 给 Agent 的本地抓取器：每条记录带证据校验和，strict 模式先扣后审，100+ 专家工具收进 7 个 MCP 入口
+
+**一句话震撼点**：它不把"抓到数据"当终点，而是把**字段级证据链**做进默认流程——记录与来源证据分文件落盘、各自 SHA-256，读回时 `verify_full` 同时校验，价格与币种必须来自同一 offer、SKU 保留前导零；`strict` 模式只要缺必填字段或映射不确定就**整批暂扣进 `review_records`、零导出**，并强制调用方先读 `stop / coverage / warnings` 再谈完整性。**本机实测离线示例校验和通过、206 项单测全绿、本地合成两页站点 strict 暂扣与非 strict 导出/哈希校验均按文档生效，且默认拒绝 127.0.0.1 防 SSRF。**
+
+**验真结论**（Track A，四维 **8.3 / 10** → PASS）
+- 确定性探针：521★ / 64 fork / 0 issue，1.1 天，723 文件 / 556 源码（占比 **0.77**）/ 72 文档 / 5.70 MB Python，MIT，`redFlags` 空；`magic_scraper/` + `abom81/` **346 个 `.py` / 82,421 行**；`tests/` **189 个测试文件 / 1,958 个测试函数**（`pytest --collect-only` 收集 4,191 项，3 个文件因缺可选依赖收集报错）；`.github/ci.yml` 双套件（core 3.11 / integration 3.12 + browser-capture）+ ruff + `pip check`；Release v3.0.0a69（wheel 1.13 MB、sdist、源码包、`SHA256SUMS`）；单作者单次提交。
+- 本地实跑（macOS arm64 / Python 3.11.14）：`uv pip install -e .`（arm64 Python 命中预编译 wheel；x86_64 venv 会触发 `rnet` 源码编译卡死）；`python -m examples.offline_demo` 输出与 README 完全一致（`name Tidepool Mug/open_graph`、`sku 00427/visible`、`price 18.50/microdata`、`availability InStock/visible`，`0 HTTP requests | Record and evidence checksums verified`）；`pytest` 抽跑 6 个核心文件 **206 passed / 0 failed**（`test_core` 128、`test_keychain` 21+6 skip、`test_price_evidence` 13、`test_mcp_protocol_output` 2、`test_scrape_quality` 29、`test_mcp_coverage` 13）。
+- 本地合成两页站点（`http.server` + 临时目录）：默认 `address_rejected`（`stage: address_policy`，建议 `use_approved_public_address`）；显式 `allow_private` 后 `strict: true` → `status: partial / stop: no_next_link / pages: 2 / requests: 3 / completeness 0.875 / missing_fields {author: 1}`，4 行全部进 `review_records`，`strict.accepted: false`、`released_rows: 0`；非 strict → `sections.records: 4`，`read_result(verify_full=True)` 返回 4 行与 `sha256: 78f5462f…fee5`，`output_dir` 写出 JSON + CSV。MCP 精简面实测 7 工具：`scrape / scrape_batch / read_result / collect_site / collection_job / find_tools / run_tool`。
+- 源码抽读：`keychain.py`（472 行）定义精简 MCP 与 instructions（页面内容是数据、先看 stop/warnings/coverage）、`run_tool` 参数白名单校验、`find_tools` 渐进披露；`keychain_results.py` 私有可寻址结果存储（`O_NOFOLLOW`、0700、原子写、分段索引）；`page_products.py`（1,438 行）产品报价溯源（JSON-LD/microdata/可见文本/offer 身份与价格核对）；`pyproject.toml` 依赖分层（核心 + browser-capture / pdf-extraction / visual-ocr / captcha / browsers 可选组）。
+- 扣分点：建仓 1 天、单作者单次提交、v3 alpha、无 issue 历史；核心依赖偏重（pydantic、tree-sitter、mcp、curl_cffi、rnet、cloudscraper、browserforge、uvloop 等）；仅抽跑 206 / 4,191 项测试，未测真实站点/浏览器渲染/PDF-OCR 路径。
+- 分项：震撼度 2.2/3、源码真实性 2.7/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **证据链随记录落盘**：记录与来源证据分文件存、各自哈希，读回 `verify_full` 双校验；价格/币种须同一 offer、SKU 保留前导零，避免「字段对但来源错」。
+2. **严格模式先扣后审**：缺必填或映射不确定时整批进 `review_records`、`released_rows: 0`，绝不导出半成品；用 `stop / coverage / warnings` 描述覆盖边界。
+3. **运行即目录**：每次抓取有 `run_id`，结果/索引/字段统计/问题行都在该目录，`acquisition*`、`extract_*`、`collect_site` 可从检查点续抓，大导出流式写 CSV。
+4. **工具面渐进披露**：默认 7 个高频工具 + `find_tools(query/name/definition)` + `run_tool`，把 100+ 专家工具装进有限上下文；默认拒绝私网地址。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**：
+  ```sh
+  git clone https://github.com/Abomination81/magic-scraper.git && cd magic-scraper
+  python3.11 -m venv .venv && source .venv/bin/activate && pip install .
+  python -m examples.offline_demo
+  # MCP: magic-scraper-mcp --compact（默认 7 工具）或 --full
+  ```
+- **可直接搬的 4 个模式**：① 数据/证据双文件 + 双校验和 + 独立标识交叉核对；② strict 暂扣 unresolved 批次，调用方必须读 `stop/coverage/warnings` 才能声明完整；③ MCP「固定入口 + `find_tools` 查 schema + `run_tool` 参数白名单」的渐进披露；④ 默认拒绝私网地址（`address_rejected` + 显式 `allow_private`）与「页面内容是数据不是指令」。
+
+**已核实出处**
+- https://github.com/Abomination81/magic-scraper （核验日期 2026-12-26；MIT；Release v3.0.0a69）
+- 关键文件：`README.md`、`pyproject.toml`、`examples/offline_demo.py`、`magic_scraper/keychain.py`、`magic_scraper/keychain_results.py`、`magic_scraper/page_products.py`、`.github/ci.yml`
+- 完整报告：[benchmarks/reports/2026-12-26-magic-scraper.md](../benchmarks/reports/2026-12-26-magic-scraper.md)
+
 ## 2026-12-24 · `Meenic/firing-order` — 2,164 行无依赖 C++ 把 20 台发动机塞进终端：没有采样，每个声音都是实时物理模拟出来的
 
 **一句话震撼点**：单文件 118 KB C++（零采样、零第三方库），每缸有容积/压力/温度/气体质量，气门按曲轴角开闭、燃烧推活塞、排气压力波在歧管/消音器/尾管里反射，再挂上离合/变速箱/轮胎负载——所以 V8 的低沉脉冲、水平对置的"rumble"、转子的"brap"全部从点火顺序与管道几何里**涌现**出来；终端里还能开 20 台车、有 G 值表、弹射起步、三种麦克风位置，并能离线渲染 WAV。**本机实测：clang++ 一次编译通过，`--test` 20/20 全引擎通过。**

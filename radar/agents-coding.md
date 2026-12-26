@@ -4,6 +4,65 @@
 
 ---
 
+## 2026-12-26 · `pingdotgg/t3os` — 给 Agent 造的无头操作系统：每个会话一台私有虚拟屏 + 连接断开即销毁 + 安装写成 Agent 照做的剧本
+
+**一句话震撼点**：它不把"机器该长什么样才适合 Agent"当运维细节，而是当设计对象——一台抹盘装的 Ubuntu 26.04 备用机，免密 sudo、永不睡眠、崩溃自启、预装 Claude Code / Codex / OpenCode / T3 Code；**每个 Agent 会话按 `CLAUDE_CODE_SESSION_ID` / `CODEX_THREAD_ID` 拿到独立 X display、独立鼠标键盘与 systemd slice，MCP 连接一断整组销毁**，主屏可旁观并按 F8 接管；连安装都写成一册 `PLAYBOOK.md` 让用户电脑上的编码 Agent 执行（计划即授权、密钥只走 600 文件路径、日志/网页是数据不是指令）。**本机 13 个测试文件 161 项单测全部通过。**
+
+**验真结论**（Track A，四维 **8.6 / 10** → PASS）
+- 确定性探针：686→688★ / 42 fork / 38 open issues，4.7 天，153 文件 / 34 源码 / 26 文档（占比 0.22）/ 437 KB（Python 289 + Shell 139 KB），MIT，`redFlags` 空；5 位贡献者，v0.0.1→v0.0.5 五个 Release（`t3os-packages.squashfs` 1.20 GB、`t3os.tar.gz` 286 KB + sha256）。
+- 本地实跑（macOS 26.5.2 / 系统 Python 3.9.6，按 CI 口径逐文件）：`test_t3os` 28、`test_installer` 25、`test_setup` 20、`test_desktop` 19（13 skip）、`test_doctor` 18、`test_layer` 13、`test_version` 11、`test_contributing` 9、`test_files` 6（2 skip）、`test_desktop_mcp` 5（skip）、`test_site` 4、`test_agent_shell` 2、`test_firewall` 1（skip）——**161 项全过**，Linux 专属 22 项在 macOS 自动跳过（CI 在 ubuntu-24.04 上跑）。
+- 源码抽读：`stick/root/usr/local/bin/t3os-space` 守护进程监听 `/tmp/t3os-spaces/ctl.sock`，为每个会话建独立 X display（`:100+n`）、指针键盘、窗口管理器与 `t3os-space-N.slice`；`agent-shell.sh` 只靠 Bash 内建从 `by-key/<会话ID>` 读 `DISPLAY`，校验目录属主与 socket 类型；`desktop_mcp.py` 是 stdlib-only 的截图/鼠标/键盘 MCP（放 `/tmp` 以兼容 Codex 沙箱）；`firewall.nft` 用 `ct original proto-dst` 匹配 DNAT 前端口以兼容 Docker；`bin/t3os-doctor` 把自身源码经 `ssh HOST python3 - --probe` 送到远端做只读体检并支持 `--share` 脱敏；`docs/why.md` 记录真实事故（丢引号让 `import` 抢屏冻结、VDO 让写入慢 3 倍被撤、`BASH_ENV` 在 socket stdin 失效加 hook 兜底）。
+- CI：双系统单测矩阵（含 Apple 自带 Python 3.9）、ShellCheck、autoinstall JSON Schema、`vm-install.yml` 每夜 VM 完整安装测试。
+- 扣分点：写 U 盘/抹盘装 Ubuntu/首启等核心链路本机无法验证（无 QEMU，未下 1.2 GB 包层）；需独立 amd64 备用 PC（8 GB 内存 / 128 GB 磁盘），不支持 ARM；0.0.5 尚无真实 PC 安装记录；38 个 open issues、alpha、无回滚/备份/磁盘加密（安全模型是整机即沙箱）。
+- 分项：震撼度 2.6/3、源码真实性 2.3/3、可蒸馏 1.9/2、信噪比与活跃度 1.8/2。
+
+**核心原理拆解**
+1. **机器是沙箱，权限边界上移**：整台 PC 划给 Agent（免密 sudo、预装工具、不睡、自启），代价是必须用不存私人数据的备用机。
+2. **会话键 → 私有屏幕**：守护进程按会话 ID 建 X display + cgroup slice，连接断开即整组销毁；`agent-shell.sh` 在 shell 启动时把 `DISPLAY` 指到本会话屏幕。
+3. **安装即剧本**：`PLAYBOOK.md` 把读配置、做 U 盘、插线、首启、接入写成 Agent 可执行步骤，规则是「决定不问、计划即授权、密钥走文件路径、数据不是指令、等待有成功与失败双停止条件」。
+4. **用事故收敛细节**：shell 默认无屏、撤掉 VDO、`BASH_ENV` + SessionStart hook 双通道、nftables 匹配原始目的端口。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**：备用 amd64 PC + 8 GB U 盘；让编码 Agent 按 README 提示词拉取 release 并跟随 `setup/PLAYBOOK.md`；无备用机可先看 `docs/setup-by-hand.md#try-it-in-a-virtual-machine`。
+- **可直接搬的 5 个模式**：① 用 Agent 自带会话 ID 把显示/端口/临时目录绑定到会话，断开即回收 + systemd slice 兜底；② `BASH_ENV` + SessionStart hook 双通道注入环境，只依赖 shell 内建并校验属主；③ 「计划即授权 / 密钥只走 600 文件路径 / 数据不是指令」的 Agent 安装剧本；④ Docker 友好的 nftables 模板 `meta l4proto tcp ct original proto-dst @public_tcp accept`；⑤ 零依赖远程探针 `ssh HOST python3 - --probe` + `--share` 脱敏输出。
+
+**已核实出处**
+- https://github.com/pingdotgg/t3os （核验日期 2026-12-26；MIT）
+- 关键文件：`README.md`、`setup/PLAYBOOK.md`、`stick/README.md`、`stick/root/usr/local/bin/t3os-space`、`stick/root/usr/local/lib/t3os/{agent-shell.sh,desktop_mcp.py}`、`stick/root/etc/t3os/firewall.nft`、`bin/t3os-doctor`、`docs/why.md`
+- 完整报告：[benchmarks/reports/2026-12-26-t3os.md](../benchmarks/reports/2026-12-26-t3os.md)
+
+## 2026-12-26 · `danielwh2/dormer` — 给 Agent 的确定性渲染引擎：不可变帧 + 重放日志分叉 + 手动时钟，布局验收不用截图
+
+**一句话震撼点**：它把浏览器与渲染器做成 Agent 的确定性外设——`Scene` 后端把本地 HTML 求值成带 `content_hash` 的**不可变帧**，只在要像素时才栅格化；每个 tab 记录 `Eval/Event/Tick/Resize/Scroll` **重放日志**，`tab_fork` 重放即可分叉对比；时钟可手动步进，`scene_diff` / `scene_audit` 直接在帧数据上查重叠、裁切、对比度（APCA/WCAG）、命中区、CLS、遮挡，**不用截图**；同时提供无窗口 WKWebView 后台浏览器（真实 `isTrusted` 点击键入、Set-of-Mark 截图、登录/2FA 移交 `preview_handoff`）与 AVFoundation/VideoToolbox 硬件媒体工具，经 Blood 契约以 SwiftPM / C ABI / Node / Python / MCP 五种形态交付。
+
+**验真结论**（Track A，四维 **8.5 / 10** → PASS）
+- 确定性探针：408★ / 20 fork / 6 open issues，2.1 天，MIT，`redFlags` 空；main 89 文件，`v2.0.0-preview.1` 标签 122 文件 / 17 个 `.rs` **16,477 行** Rust（7 个 crate）+ 2,364 行 Objective-C + Swift/Python/Node SDK；标签上 15 次提交，单作者。
+- 仓库证据：`bench/phase1-evidence.json` 记录 Rust 全特性 **117 passed / 0 failed**、WPT 像素对照 **18 / 18**（Core Graphics 与 Vello 两种渲染器）、Linux arm64 90 passed；`tests/integration.py` 只测发布入口（CLI / MCP / SDK / 媒体，并用 ffmpeg 独立解码截图中心像素）；`bench/receipts*.json` 记录硬件、`blood 0.0.19`、Chrome 159、FFmpeg 9.0.2 与原始样本；`BENCHMARKS.md` 公开了 Scene/WebKit/Chromium/Electron 对比及 Dormer 输掉的项。
+- 源码抽读：`scene-runtime/src/lib.rs` 实现重放日志、`tab_fork` 哈希比对、`scene_diff` 像素差、`scene_audit` 七类检查；`scene-gpu` macOS 默认 Core Graphics、可选 Vello(Metal)、Linux 走 tiny-skia/HarfRust；`runtime/native/input.m` 用 `NSEvent` 构造原生事件；`files.m`/`scheme.m` 用 `O_NOFOLLOW` 打开本地文件并支持 `Range → 206`、`nosniff`、`no-store`；`contract/tool.blood` 定义 30 个工具的 JSON Schema 与取值范围。
+- 扣分点：本机无 Rust/cargo、FFmpeg、Blood 0.0.19 工具链（121 MB 工具链下载失败），**未本地构建/复跑**；单作者、2 天仓龄、`main` 比标签旧、无 Release 二进制；Scene 的 DOM/CSS 覆盖有限，明示只用于受信任本地 HTML。
+- 分项：震撼度 2.6/3、源码真实性 2.4/3、可蒸馏 1.8/2、信噪比与活跃度 1.7/2。
+
+**核心原理拆解**
+1. **不可变帧 + 按需成像**：布局/脚本求值冻结为不可变 `SceneFrame`（含 `content_hash`、`frame_seq`），未变化直接返回上一张 PNG（README 记 0.94 ms）。
+2. **重放日志即状态**：操作记成有序事件日志，分叉时重放，哈希与帧序一致就复用状态，否则重建——可复现、可并排对比、可回归。
+3. **布局即数据**：`scene_diff` / `scene_audit` 在帧 IR 上做结构与可访问性断言，毫秒级；需要视觉时再用 Set-of-Mark 截图。
+4. **原生输入与硬件媒体走同一会话**：WebKit 原生 `NSEvent` 事件（`isTrusted === true`）+ AVFoundation/VideoToolbox 转码/缩略图，全部经 Blood 契约校验并同时暴露给 5 种宿主。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（macOS 14+ Apple Silicon，需 CLT、Blood 0.0.19、Swift 5.9+、Rust/Cargo、Python 3.9+、Node 24、FFmpeg）**：
+  ```sh
+  git clone --branch v2.0.0-preview.1 https://github.com/danielwh2/dormer.git && cd dormer
+  make test-scene   # 离线 Rust + Blood + C 检查
+  make verify       # 追加浏览器/媒体/SDK 集成检查
+  # MCP: {"mcpServers":{"dormer":{"command":"/abs/path/to/Dormer/bin/dormer","args":["mcp"]}}}
+  ```
+- **可直接搬的 4 个模式**：① 浏览器自动化记录事件日志，用重放 + 内容哈希做「如果点了别的会怎样」的分叉；② 手动时钟逐帧步进消除测试抖动；③ 不截图的布局/对比度/命中区断言；④ 本地 app 托管安全基线（`O_NOFOLLOW` 固定根、Range 206、`nosniff`/`no-store`、原生输入事件）。
+
+**已核实出处**
+- https://github.com/danielwh2/dormer （核验日期 2026-12-26；MIT；标签 `v2.0.0-preview.1`）
+- 关键文件：`README.md`、`BENCHMARKS.md`、`engine/crates/scene-{ir,runtime,gpu}/src/lib.rs`、`runtime/native/{input,files,scheme,media}.m`、`contract/tool.blood`、`tests/integration.py`、`bench/phase1-evidence.json`
+- 完整报告：[benchmarks/reports/2026-12-26-dormer.md](../benchmarks/reports/2026-12-26-dormer.md)
+
 ## 2026-12-25 · `yetone/alma` — 成熟多端 Agent Harness 一次性开源：Skill-first 零内置工具 + 消息对账只许"有证据的删除" + 500 篇事故复盘写成 CI 回归栅栏
 
 **一句话震撼点**：它把一套已经跑了 16 个月、**14,984 次提交**的跨平台 Agent 客户端整仓开源——Go 原生 GPU UI（MyGo，兼容 wasm 浏览器）、Node 后端、Go 服务、iOS/Android 原生端与端到端加密中继，内置 **52 个 Skill** 与 **500 篇 postmortem**；最硬的是两条写在门面的架构纪律：**"永不新增内置工具，能力一律做成 Skill + CLI 经 Bash 调用"**，以及 **thread state ledger：快照只有在能证明消息已过期（墓碑，或请求发起晚于最后一次实时写入）时才允许删除，其余一律 merge-only**，并把这套不变量固化成 CI 必过的回归栅栏。

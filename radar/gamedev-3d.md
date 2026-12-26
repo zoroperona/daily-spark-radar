@@ -4,6 +4,41 @@
 
 ---
 
+## 2026-12-26 · `anomalyco/bloodshot` — 用 Blood 写整座影视工作室：每一帧都是时间戳的纯函数，CPU 先验到 CLEAN 再上 Metal 路径追踪
+
+**一句话震撼点**：3D 建模、OpenPBR 路径追踪、流体/烟火/碎裂/毛发模拟、2D 动效、合成、剪辑与 BS.1770 声音母带全塞进同一门语言、同一份代码；**影片是 `u64 纳秒 → 一帧` 的纯函数**，滚动快门用 `begin_shutter(open, close, trace)` 在快门区间采样，所以任意帧可单独渲染、可倒放、可分片到多机且像素逐字节一致。**本机用官方 macOS arm64 发行版实测：路径追踪静帧 0.95 s 出 1920×1080 PNG（两次渲染 SHA-256 完全相同），2D 成片 150 帧 1080p60 在 2.8 s 内导出，CPU 预检 120/150 帧 `CLEAN`。**
+
+**验真结论**（Track A，四维 **9.0 / 10** → PASS）
+- 确定性探针：427→428★ / 14 fork / 6 open issues，1.0 天，1,512 文件 / 386 源码（0.26）/ 71 文档 / 4.47 MB（ObjC 1.55 + C 1.49 + C++ 1.19 MB + Shell 107 KB…），MIT，`redFlags` 空；源码包清点 **780 个 `.blood` 文件 / 253,463 行** + 原生宿主 **31,630 行** + `src/host/tests/` **111 个测试文件**，全仓 **0 个 `.py`**（`AGENTS.md` 明令 only Blood）；2 位贡献者（`kitlangton` 10、`thdxr` 7）；Blood 0.0.23 钉死在 `scripts/BLOOD_SHA`。
+- 发行版本地实测：`bloodshot-0.1.1-macos-arm64.tar.gz`（6,846,324 B）SHA-256 `e75da3d3…c9486` 与 Release API `digest` 一致，解压单文件 14.25 MB；`probe` 输出真实引擎约束（每帧 4,096 tris/quads/strokes、3D `maps=2048 / map_dim=16384 / sdf_cells=4,194,304` 等）；`demo celadon --still cup.png --at f57` → 1920×1080 RGBA PNG 2.39 MB（`wrote at 00:00.950`），肉眼可见青瓷釉面高光、杯口倒角与景深；再渲 `cup2.png` 哈希同为 `a3f5f33d…3084`；`demo copper_relay --still relay.png --at f92` → 1920×1080 2.85 MB（1.53 s）；`demo copper_relay -o relay.mp4` → 150 帧 1080p60、53.4 fps、2.805 s、782 KB MP4；`--lint`：celadon `CLEAN (120 frames, 0 findings, 3 ms)`、copper_relay `CLEAN (150 frames, 0 findings, 44 ms)`；`--strip` 6 帧接触印样 2.78 MB；`--params` 列出 `lift / key_x / key_width / glaze` 可 `--set`。
+- 架构抽读：`ARCHITECTURE.md`（41 KB）写清 5 批编译期 DAG `core < scene < verify < host < leaf` 与帧管线 `Scene.draw → eval_scene_frame_into（CPU 零热分配）→ pkg/ui Metal 宿主（无 CPU 回读）→ 后处理（路径追踪 / ShaderStamp / LayerComp…）→ 编码`；`celadon.blood` 160 行（32 点旋转体 × 144 段、OpenPBR 釉面、`FilmParams` 强类型参数、`Trace3D { spp: 48, bounces: 5, denoise_passes: 3 }`）；`skills/bloodshot/SKILL.md` 给 Agent 的流程是 `catalog → verify 到 CLEAN → --set 调参看静帧/裁剪 → render → qa`；`AGENTS.md` 门禁：DAG、引擎文件 < 750 行、原生 `.m/.c` `-Werror` 且只导出 `bloodshot_*`、lint 零警告、测试 hermetic。
+- 扣分点：仅本机跑了官方发行版与两部内置演示片，未装 Blood 0.0.23 工具链从源码构建，也未跑全部 111 个测试文件；建仓 1 天、0.1.x 明示无向后兼容、2 位贡献者、32 MB 仓库（`codeFileRatio` 0.26）。
+- 分项：震撼度 2.8/3、源码真实性 2.7/3、可蒸馏 1.9/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **帧是纯函数**：`Scene.draw(t_ns)` 不读时钟/磁盘/上一帧，随机性来自显式种子，滚动快门在区间采样——于是可重放、可并行、可断点续渲，本机两次渲染逐字节一致。
+2. **先 CPU 校验、后 GPU 成像**：`--lint/verify` 毫秒级检查构图、运动、对比度、闪烁与音频门限（本机 3 ms / 44 ms）；`--pick` 读像素、`--dump-layout` 出 JSON、`measure` 做 SSIM/ΔE，让看不到听不到的 Agent 用数字闭环。
+3. **画面与声音共用一条节拍时钟**：`BeatGrid(120 BPM)` 的同一 `beat_ns` 同时驱动 2D 关键帧与音频事件，从源头消灭音画漂移。
+4. **类型化参数 + 编译期 DAG**：`FilmParams` 把可调项声明成带范围/域的强类型字段，运行时 `--set` 不重编译；5 批 DAG + 750 行文件上限 + 原生符号约束让 25 万行代码可被多个 Agent 并行修改。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（macOS arm64 / Linux x64，无需编译）**：
+  ```sh
+  curl -fsSL https://anoma.ly/release/bloodshot/cli/stable/install | sh
+  # 或 brew install anomalyco/tap/bloodshot
+  bloodshot probe
+  bloodshot demo celadon --still cup.png --at f57
+  bloodshot demo celadon --set glaze=0.4 --still cup.png --at f57
+  bloodshot demo copper_relay -o relay.mp4
+  bloodshot demo copper_relay --lint
+  ```
+- **可直接搬的 4 个模式**：① 把渲染/导出/截图定义成 `t -> frame` 纯函数 + 显式 seed/输入哈希，天然可重放、并行、续渲；② 廉价 CPU 预检门拿到 `CLEAN` 再进昂贵 GPU 渲染，并给 Agent 提供 `--pick`、`--dump-layout --json`、`--measure` 机器可读读数；③ `BeatGrid(bpm)` 让动画与音频挂在同一 `beat_ns`；④ 参数声明成带范围/默认值/域的类型化 schema，支持运行时 `--set` 与 `--params` 打印。
+
+**已核实出处**
+- https://github.com/anomalyco/bloodshot （核验日期 2026-12-26；MIT；Blood 0.0.23）
+- 关键文件：`README.md`、`ARCHITECTURE.md`、`AGENTS.md`、`skills/bloodshot/SKILL.md`、`src/examples/flagship/celadon.blood`、`src/mac/pathtrace_*.m`、Release `v0.1.1`
+- 完整报告：[benchmarks/reports/2026-12-26-bloodshot.md](../benchmarks/reports/2026-12-26-bloodshot.md)
+
 ## 2026-12-25 · `garycaogan/gary-hometown-3d` — 46 秒一镜到底「江南老家」全代码搭出：对着 52 张真照片量光 + 手持手机镜头模型 + 手机 ISP 顺序降级 + 9 台抢占式 T4 云渲染
 
 **一句话震撼点**：一条看着像手机随手拍的 46 秒视频——堂屋、灶间、小院、柿子树，**约 5,000 个物体、1,380 帧全是 Claude Opus 5.6 写 Python 在 Blender 里搭的**，没用任何图像/视频生成模型；最妙的不是"能渲出来"，而是它把"为什么像真的"拆成了可量化的工程：找 **52 张真实照片当尺子**量出影子只暗 0.7–1.8 档且偏青（据此太阳 5.2→3.7、天光 ×2.3），把手机拍摄拆成**步态/转身/手漂/落脚冲击的程序化镜头模型**，再按手机 ISP 顺序做 19 组可开关的降质后期，最后用"先每 6 帧粗查穿帮再补齐、机器被收走自动回队"的抢占式云渲染 3 小时出片；且公开记录 12 帧混入真照片盲测全部被 AI 认出与 8 条未做好项。

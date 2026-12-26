@@ -2,10 +2,18 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：90 组（**56 PASS** / **14 WATCHLIST** / **20 REJECTED**）
+- **总计实测**：98 组（**61 PASS** / **14 WATCHLIST** / **23 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-26 | gamedev-3d | A | `anomalyco/bloodshot` | **PASS** | 9.0 / 10 | 用 Blood 写整座影视工作室：帧 = 时间戳纯函数、253k 行 Blood + 111 测试文件、0 Python；官方 arm64 二进制路径追踪静帧 0.95 s、两次渲染哈希一致、150 帧成片 2.8 s、CPU 预检 CLEAN | [报告](reports/2026-12-26-bloodshot.md) |
+| 2026-12-26 | agents-coding | A | `pingdotgg/t3os` | **PASS** | 8.6 / 10 | 给 Agent 的无头操作系统：每会话私有 X 屏 + 断开即销毁 + 安装剧本 PLAYBOOK；本机 13 个测试文件 161 项单测全过，CI 每夜 VM 真安装 | [报告](reports/2026-12-26-t3os.md) |
+| 2026-12-26 | agents-coding | A | `danielwh2/dormer` | **PASS** | 8.5 / 10 | 确定性渲染引擎：不可变帧 + 重放日志分叉 + 手动时钟 + 不截图的布局审计；16.5k 行 Rust、117 Rust 测试、18/18 WPT 像素对照（本机缺工具链未构建） | [报告](reports/2026-12-26-dormer.md) |
+| 2026-12-26 | hacks-tools | A | `Abomination81/magic-scraper` | **PASS** | 8.3 / 10 | 给 Agent 的本地抓取器：记录+证据双校验和、strict 先扣后审、7 工具 MCP 渐进披露、默认拒私网；本机 206 项单测与合成站点 strict/导出实测通过 | [报告](reports/2026-12-26-magic-scraper.md) |
+| 2026-12-26 | prompts-skills | B | `gwevans/skills`（`deslop-ui`） | **PASS** | Δ +1.9 | 77 行硬约束清单去界面 AI 味：盲评 7.9→9.8，渐变 7→0、阴影 10→0、徽章 5→0、可见文案 541→300 字，JS 语法/零外链无倒退（无 LICENSE） | [报告](reports/2026-12-26-deslop-ui.md) |
+| 2026-12-26 | hacks-tools | A | 伪装 CLI 产品刷星与安装器诱导簇「第十二簇」（4 仓） | REJECTED | 1.0 / 10 | 76 分钟内建仓、统一 `Update installer command URL`、0 fork；同款 10,107 B `dom.*.js` + 439,660 B Click 按钮 + AI 虚构访谈 README + Pages 落地页 | [报告](reports/2026-12-26-star-farm-12.md) |
+| 2026-12-26 | agents-coding | A | `bharinosha/deepseek-harness-pojia` | REJECTED | 1.5 / 10 | 93 B `print("ready")` 冒充提示词破甲插件，自测/适配/预设全无，关键词堆砌 + Telegram 内测导流 | [报告](reports/2026-12-26-dsh-pojia.md) |
+| 2026-12-26 | gamedev-3d | A | `PursuerKnight/minecraft-shader-pack-resource-pack` | REJECTED | 1.0 / 10 | 0 源码 0 B 代码，只给第三方下载站短链，并用随机动词工作流自动提交伪造「持续开发」活跃度 | [报告](reports/2026-12-26-minecraft-shader-lure.md) |
 | 2026-12-25 | gamedev-3d | A | `garycaogan/gary-hometown-3d` | **PASS** | 9.0 / 10 | 46 秒一镜到底江南老家全代码 Blender 搭建：52 张真照片量光 + 手持手机镜头模型 + 手机 ISP 顺序降质 + 9 台抢占式 T4 云渲染，119 个 Python 文件语法全过、X 推文 5,767 赞已核实 | [报告](reports/2026-12-25-gary-hometown-3d.md) |
 | 2026-12-25 | gamedev-3d | A | `aimrdy/dotta-experiments` | **PASS** | 8.7 / 10 | 真 3D 画成锐利像素画：材质写 tone/ramp/部件号 + 部件/深度描边 + 静止亚像素滑行/操作整像素锁锐，三外观共享运动；本地无头 Chrome 渲染与 60 fps 运动探针通过 | [报告](reports/2026-12-25-dotta-experiments.md) |
 | 2026-12-25 | agents-coding | A | `yetone/alma` | **PASS** | 8.6 / 10 | 成熟多端 Agent Harness 开源：Skill-first 零内置工具 + thread ledger 只许有证据的删除 + 500 篇 postmortem 与四条 CI 回归栅栏，14,984 次提交 | [报告](reports/2026-12-25-alma.md) |

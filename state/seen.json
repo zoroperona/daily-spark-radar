@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-25T01:24:42.741Z",
-  "lastUpdatedAt": "2026-12-25T01:24:42.741Z",
+  "lastCheckedAt": "2026-12-26T01:46:26.000Z",
+  "lastUpdatedAt": "2026-12-26T01:46:26.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -196,7 +196,27 @@
     "adelcetin/openhands",
     "nytsjared/resonance-toolkit",
     "tt-a1i/html-canvas",
-    "Fabledkogateway/roblox-shaders"
+    "Fabledkogateway/roblox-shaders",
+    "Abomination81/magic-scraper",
+    "danielwh2/dormer",
+    "bharinosha/deepseek-harness-pojia",
+    "gwevans/skills",
+    "pingdotgg/t3os",
+    "frtiwari/replicate-cli",
+    "KulkarniGopal406/blackbox-ai",
+    "lukman-grigoriev-21/qwen-code-cli",
+    "CacheTrueRain02/pinecone-cli",
+    "Hajimi0721owo/HachiMic",
+    "Muurrphy/digitize-home",
+    "PursuerKnight/minecraft-shader-pack-resource-pack",
+    "aimrdy/pixel-worlds",
+    "anomalyco/bloodshot",
+    "adaptyteam/paywall-expert",
+    "brocketdesign/cat-cursor",
+    "Symbolia-Assurance/hybrid-cls-v2",
+    "dyno-lang/dyno",
+    "Het-Bhavsar/loop0",
+    "startvoyager/project-genesis"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -394,7 +414,27 @@
     "https://github.com/nytsjared/resonance-toolkit",
     "https://github.com/tt-a1i/html-canvas",
     "https://github.com/Fabledkogateway/roblox-shaders",
-    "https://x.com/GaryAIytb/status/2135698097284194445"
+    "https://x.com/GaryAIytb/status/2135698097284194445",
+    "https://github.com/Abomination81/magic-scraper",
+    "https://github.com/danielwh2/dormer",
+    "https://github.com/bharinosha/deepseek-harness-pojia",
+    "https://github.com/gwevans/skills",
+    "https://github.com/pingdotgg/t3os",
+    "https://github.com/frtiwari/replicate-cli",
+    "https://github.com/KulkarniGopal406/blackbox-ai",
+    "https://github.com/lukman-grigoriev-21/qwen-code-cli",
+    "https://github.com/CacheTrueRain02/pinecone-cli",
+    "https://github.com/Hajimi0721owo/HachiMic",
+    "https://github.com/Muurrphy/digitize-home",
+    "https://github.com/PursuerKnight/minecraft-shader-pack-resource-pack",
+    "https://github.com/aimrdy/pixel-worlds",
+    "https://github.com/anomalyco/bloodshot",
+    "https://github.com/adaptyteam/paywall-expert",
+    "https://github.com/brocketdesign/cat-cursor",
+    "https://github.com/Symbolia-Assurance/hybrid-cls-v2",
+    "https://github.com/dyno-lang/dyno",
+    "https://github.com/Het-Bhavsar/loop0",
+    "https://github.com/startvoyager/project-genesis"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -486,7 +526,15 @@
     "ajian-motion",
     "lokospace",
     "dsh-purge",
-    "star-farm-11"
+    "star-farm-11",
+    "bloodshot",
+    "t3os",
+    "dormer",
+    "magic-scraper",
+    "deslop-ui",
+    "star-farm-12",
+    "dsh-pojia",
+    "minecraft-shader-lure"
   ],
   "entries": [
     {
@@ -1477,6 +1525,95 @@
         "disoto78/deepseek-cli",
         "adelcetin/openhands"
       ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "anomalyco/bloodshot",
+      "verdict": "PASS",
+      "score": 9.0,
+      "slug": "bloodshot",
+      "report": "benchmarks/reports/2026-12-26-bloodshot.md"
+    },
+    {
+      "date": "2026-12-26",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "pingdotgg/t3os",
+      "verdict": "PASS",
+      "score": 8.6,
+      "slug": "t3os",
+      "report": "benchmarks/reports/2026-12-26-t3os.md"
+    },
+    {
+      "date": "2026-12-26",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "danielwh2/dormer",
+      "verdict": "PASS",
+      "score": 8.5,
+      "slug": "dormer",
+      "report": "benchmarks/reports/2026-12-26-dormer.md"
+    },
+    {
+      "date": "2026-12-26",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "Abomination81/magic-scraper",
+      "verdict": "PASS",
+      "score": 8.3,
+      "slug": "magic-scraper",
+      "report": "benchmarks/reports/2026-12-26-magic-scraper.md"
+    },
+    {
+      "date": "2026-12-26",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "gwevans/skills",
+      "verdict": "PASS",
+      "delta": 1.9,
+      "baselineScore": 7.9,
+      "treatmentScore": 9.8,
+      "slug": "deslop-ui",
+      "report": "benchmarks/reports/2026-12-26-deslop-ui.md",
+      "task": "synthetic-northstar-renewal-ui"
+    },
+    {
+      "date": "2026-12-26",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "cluster:4-repos-star-farm-12",
+      "verdict": "REJECTED",
+      "score": 1.0,
+      "slug": "star-farm-12",
+      "report": "benchmarks/reports/2026-12-26-star-farm-12.md",
+      "repos": [
+        "frtiwari/replicate-cli",
+        "KulkarniGopal406/blackbox-ai",
+        "lukman-grigoriev-21/qwen-code-cli",
+        "CacheTrueRain02/pinecone-cli"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "bharinosha/deepseek-harness-pojia",
+      "verdict": "REJECTED",
+      "score": 1.5,
+      "slug": "dsh-pojia",
+      "report": "benchmarks/reports/2026-12-26-dsh-pojia.md"
+    },
+    {
+      "date": "2026-12-26",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "PursuerKnight/minecraft-shader-pack-resource-pack",
+      "verdict": "REJECTED",
+      "score": 1.0,
+      "slug": "minecraft-shader-lure",
+      "report": "benchmarks/reports/2026-12-26-minecraft-shader-lure.md"
     }
   ]
 }

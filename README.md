@@ -17,17 +17,17 @@
 
 | 赛道 | 关注重点 | 已收录 | 入口 |
 | :--- | :--- | :---: | :--- |
-| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 16 | [radar/agents-coding.md](radar/agents-coding.md) |
-| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 30 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
-| **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 0 | [radar/prompts-skills.md](radar/prompts-skills.md) |
-| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 10 | [radar/hacks-tools.md](radar/hacks-tools.md) |
+| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 18 | [radar/agents-coding.md](radar/agents-coding.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 31 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 1 | [radar/prompts-skills.md](radar/prompts-skills.md) |
+| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 11 | [radar/hacks-tools.md](radar/hacks-tools.md) |
 
 ### 验真档案与日志
 
 - **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
-- **全量验真总榜（90 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **全量验真总榜（98 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
 - **观望 / 条件受限档案（14 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
-- **打假 / 淘汰档案（20 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
+- **打假 / 淘汰档案（23 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
 - **每日巡检日志**：[daily-log/](daily-log/)
 
 ---
@@ -55,6 +55,7 @@ node scripts/sanitize_check.mjs
 
 ## 最近更新
 
+- **2026-12-26** — 5 条震撼信号入主库：`bloodshot`（用 Blood 写整座影视工作室：帧 = 时间戳纯函数，253k 行 Blood + 111 测试文件 + 0 Python，官方 arm64 二进制路径追踪静帧 0.95 s 且两次渲染哈希一致、150 帧成片 2.8 s、CPU 预检 CLEAN，9.0）、`t3os`（给 Agent 的无头操作系统：每会话私有 X 屏 + 断开即销毁 + Agent 安装剧本 PLAYBOOK，本机 13 个测试文件 161 项单测全过、CI 每夜 VM 真安装，8.6）、`dormer`（确定性渲染引擎：不可变帧 + 重放日志分叉 + 手动时钟 + 不截图的布局审计，16.5k 行 Rust、117 Rust 测试、18/18 WPT 像素对照，8.5）、`magic-scraper`（给 Agent 的本地抓取器：记录+证据双校验和、strict 先扣后审、7 工具 MCP 渐进披露、默认拒私网，本机 206 项单测与合成站点实测通过，8.3）、`deslop-ui`（Track B 首个 PASS：77 行去界面 AI 味硬约束，盲评 7.9→9.8、Δ +1.9，渐变 7→0/阴影 10→0/徽章 5→0/文案 541→300 字）；淘汰 4 仓刷星/安装器诱导簇「第十二簇」（1.0）、93 B 伪越狱壳 `deepseek-harness-pojia`（1.5）与 0 源码随机提交诱导仓 `minecraft-shader-pack-resource-pack`（1.0）。详见 [daily-log/2026-12-26.md](daily-log/2026-12-26.md)。
 - **2026-12-25** — 5 条震撼信号入主库：`gary-hometown-3d`（46 秒一镜到底江南老家全代码 Blender 搭建：52 张真照片量光 + 手持手机镜头模型 + 手机 ISP 顺序降质 + 9 台抢占式 T4 云渲染，9.0）、`dotta-experiments`（真 3D 画成锐利像素画：材质写 tone/ramp/部件号 + 部件/深度描边 + 静止亚像素滑行/操作整像素锁锐，本地无头 Chrome 渲染与 60 fps 运动探针通过，8.7）、`alma`（成熟多端 Agent Harness 开源：Skill-first 零内置工具 + thread ledger 只许有证据的删除 + 500 篇 postmortem 与四条 CI 回归栅栏，14,984 次提交，8.6）、`ajian-motion`（程序化人形动画引擎：步态控制器 + 事件配方 + 63 万参数合成训练 MLP 稀疏重建，本地 smoke 全过并生成 JSON/BVH，8.2）、`html-canvas`（本地 HTML 原型评审画布：目录即版本 + 坐标批注写成 Agent 可读 Markdown + revision CAS，44 单测与本地端到端实测通过，8.2）；淘汰闭源获客 Starter 仓 `LokoSpace-AI-Desktop`（5.8）、1.9 KB 伪越狱壳 `dsh-purge`（1.8）并端掉 9 个伪装 AI 产品刷星/安装器诱导仓（第十一簇，1.0）。详见 [daily-log/2026-12-25.md](daily-log/2026-12-25.md)。
 - **2026-12-24** — 4 条震撼信号入主库：`skyfall`（微调 Gemma 4 E2B 进程内跑在 Apple 神经引擎的本地电脑 Agent：规则→单次候选打分→洗牌一致性复核→模型外安全门，MCP 工具无批准权，9.0）、`piratecontextprotocol`（一个能力链接让任意 LLM 操作授权应用：入口即状态机 + 预取防护 204 + nonce 幂等 + dry_run/ticket，344 测试与本地读写/重放实测通过，8.9）、`firing-order`（2,164 行无依赖 C++ 终端发动机模拟器：20 台引擎零采样实时物理发声，本机编译 `--test` 20/20 通过、WAV 渲染正常，8.5）、`cli-kit`（纯字符 34 种加载态 + 23 个 Agent spinner + git 历史地铁图，Python/Node/Rust 逐帧哈希对齐，8.0）；`character-3d`（7.8，Blender 角色建模 Skill 脚手架跑通但视觉闭环无法隔离盲测）进观望；淘汰闭源分发页 `wordrush`（2.0）与 SEO 营销壳 `marvel-rivals-fps-booster`（1.5）。详见 [daily-log/2026-12-24.md](daily-log/2026-12-24.md)。
 - **2026-12-23** — 4 条震撼信号入主库：`blood`（375 万行自举系统语言：效果写进函数签名 + `provide` 编译期换文件系统 + 属性测试自动收缩 + store 增量裁决，官方包本地跑通，9.1）、`rallybench`（45 秒 Cycles 电影镜头压成浏览器可驾驶拉力赛：双层渲染 + 24 lobe 烘焙座舱光传输 + 49.4 万株植被 + 实时五缸声，9.0）、`skyphone`（手机屏幕零转码直送 ChatGPT Skydive：Annex-B→RTP + 三层原子几何快照 + 分层重连 + MCP/Skill，8.9）、`caldera`（一张静帧剥离光照取细节 + 24 个程序化材质函数 → 144 张贴图，8.5）；`HumanGenProc`（7.8，核心模型归档私有且 WebMCP 仍是设计稿）进观望；端掉 6 个股票 CLI 换皮刷星仓（第十簇）。详见 [daily-log/2026-12-23.md](daily-log/2026-12-23.md)。

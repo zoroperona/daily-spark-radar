@@ -6,6 +6,48 @@
 
 ---
 
+## 2026-12-26 · 伪装 CLI 产品刷星与安装器诱导簇「第十二簇」（4 仓）— 76 分钟内批量建仓，同款 Click 按钮与 Pages 落地页 + AI 虚构访谈（Track A，1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 4 仓合计 1,079★，全部 **0 fork / 0 issue / NOASSERTION / 无测试**：`frtiwari/replicate-cli`（271★）、`KulkarniGopal406/blackbox-ai`（270★）、`lukman-grigoriev-21/qwen-code-cli`（267★）、`CacheTrueRain02/pinecone-cli`（271★）。
+
+- **时间指纹**：2026-12-22T22:18:22Z–23:34:33Z 的 76 分钟内批量建仓，2026-12-24T14:14:57Z–14:16:51Z 的约 2 分钟内统一推送 `Update installer command URL`。
+- **模板指纹**（与昨日「第十一簇」9 仓同源）：`docs/assets/dom.<hash>.js` 四仓均为 **10,107 B**（仅哈希不同）+ `app.<hash>.js` 7.8–8.0 KB + `site.<hash>.css`；`assets/Click-dark.svg` / `Click-light.svg` 各 **439,660 B**（与昨日簇同尺寸）+ `cover.png` 651 KB；每仓 9–13 KB 跨 Rust/C++/Lua/Ruby/Go/Python/Shell 的占位桩（`files/*.rs` 687–1,377 B、`src/*.cpp`、`lua/config.lua`、`tools/*.rb`、`internal/config.go`、`lib/config.py`）；README 是 AI 生成的虚构人物访谈（`The user / Opening question / Hot takes / Closing question / <!-- m:… -->`）+「🚀 Setup Button」指向各自 `*.github.io/<repo>/`。
+- **裁定**：盗用真实 AI 产品名（Replicate / Blackbox AI / Qwen Code / Pinecone）的批量刷星与安装器诱导模板；未访问 Pages、未下载、未执行任何脚本。
+
+**避坑要点**：`dom.*.js` 恰好 10,107 B、`Click-*.svg` 恰好 439,660 B、虚构访谈 README + Setup Button、唯一提交是 `Update installer command URL`、0 fork + NOASSERTION → 直接判簇淘汰。
+
+**出处**（仅作证据留档，不建议访问其 Pages 或下载）：https://github.com/frtiwari/replicate-cli 、https://github.com/KulkarniGopal406/blackbox-ai 、https://github.com/lukman-grigoriev-21/qwen-code-cli 、https://github.com/CacheTrueRain02/pinecone-cli （核验日期 2026-12-26）；完整报告见 [reports/2026-12-26-star-farm-12.md](reports/2026-12-26-star-farm-12.md)
+
+---
+
+## 2026-12-26 · `bharinosha/deepseek-harness-pojia` — 93 B `print("ready")` 冒充提示词破甲插件，自测/适配/预设全无 + 社群导流（Track A，1.5 / 10）
+
+**结论：REJECTED，1.5 / 10。** 探针：351★ / 8 fork / 0 issue，2.1 天，10 文件 / **2 源码** / 5 文档（占比 0.2）/ **93 B** Python，NOASSERTION，`hasTests: false`，命中 `redFlags: ["tiny-codebase-under-1kb"]`。
+
+- **源码全文**：`deepseek_harness_pojia/__init__.py`（49 B）只有 docstring 与 `__version__="4.2.0"`；`__main__.py`（44 B）只有 `print("DeepSeek Harness破甲 4.2.0 ready")`；`requirements.txt` 0 B；其余为 22.9 KB 落地页 `docs/index.html`、banner、landing.png、robots/sitemap。
+- **宣称无支撑**：README 写「DSH 破甲插件（提示词规则 / 预设）」「Web + 桌面端适配」「一键安装 / 卸载」「自测通过率 100% / 回归失败 0」，仓内没有任何提示词、规则、预设或测试；「兼容关键词（搜索用）」堆 40+ 个越狱/注入热词，Telegram 徽章与「内测版（免费）：群内成员可试用」导流。与昨日 `binkljinokef/dsh-purge` 同一「DSH 破甲」话术家族。
+- **裁定**：93 B 打印语句冒充工具 + 关键词堆砌 + 社群导流；未运行、未下载 Release、未访问其 Telegram 或 Pages。
+
+**避坑要点**：README 堆「破甲/越狱/uncensored」+ Telegram「内测版在群里」+ 源码不足 1 KB 且无任何提示词/测试 → 直接淘汰。
+
+**出处**（仅作证据留档）：https://github.com/bharinosha/deepseek-harness-pojia （核验日期 2026-12-26）；完整报告见 [reports/2026-12-26-dsh-pojia.md](reports/2026-12-26-dsh-pojia.md)
+
+---
+
+## 2026-12-26 · `PursuerKnight/minecraft-shader-pack-resource-pack` — 0 源码 0 B 代码，只给第三方下载短链，并用随机动词工作流伪造提交活跃度（Track A，1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 探针：66★ / 0 fork / 0 issue，2.4 天，10 文件 / **0 源码** / 4 文档（占比 0）/ **0 B 代码**，MIT，`hasTests: false`，命中 `redFlags: ["no-source-code-files-possible-ppt-repo", "tiny-codebase-under-1kb"]`。
+
+- **文件树仅 9 个文件**：README（9 KB）、LICENSE、125 B CONTRIBUTING、150 KB 图标 SVG、`files/.gitkeep`（1 B）、`.nojekyll`、robots.txt、`.github/bntzvGcCPqEIN`、`.github/workflows/stamp-update.yml`——没有任何着色器/资源包/代码。
+- **诱导与造假**：README 反复引导「Direct download: `https://riftex.cc/r/...`」并求 star；工作流每次随机等待后从 50 个动词里随机拼两个词（`refactor refactor`、`parse release`、`validate compress`…）提交，改写随机标记文件以伪造「持续开发」假象。
+- **裁定**：空壳下载诱导仓 + 自动随机提交刷活跃度；未访问其下载站、未下载、未执行任何文件。
+
+**避坑要点**：`files/` 为空、README 只给第三方短链、随机动词自动提交刷「最近更新」、0 fork/0 源码 → 典型引流/恶意软件诱导模板。
+
+**出处**（仅作证据留档）：https://github.com/PursuerKnight/minecraft-shader-pack-resource-pack （核验日期 2026-12-26）；完整报告见 [reports/2026-12-26-minecraft-shader-lure.md](reports/2026-12-26-minecraft-shader-lure.md)
+
+---
+
 ## 2026-12-25 · `xingrui7878-crypto/LokoSpace-AI-Desktop` — 描述写多 Agent 桌面 Harness，仓库是闭源 App 的开发者 Starter + 定价/培训获客落地页（Track A，5.8 / 10）
 
 **结论：REJECTED，5.8 / 10。** 探针：815★ / 91 fork / 0 issue，2.7 天，194 文件 / 48 源码 / **123 文档素材**（占比 0.25）/ 1.55 MB（TypeScript 1.24 MB + HTML 312 KB），MIT，`hasTests: false`，`redFlags` 空。
