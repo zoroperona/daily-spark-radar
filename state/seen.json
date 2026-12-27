@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-26T01:46:26.000Z",
-  "lastUpdatedAt": "2026-12-26T01:46:26.000Z",
+  "lastCheckedAt": "2026-12-27T01:00:00.000Z",
+  "lastUpdatedAt": "2026-12-27T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -216,7 +216,20 @@
     "Symbolia-Assurance/hybrid-cls-v2",
     "dyno-lang/dyno",
     "Het-Bhavsar/loop0",
-    "startvoyager/project-genesis"
+    "startvoyager/project-genesis",
+    "context-dot-dev/blood-browser",
+    "gokayfem/conceptual-smooth-rigging",
+    "marmolesarnas/roblox-shaders",
+    "grazingdeath/voxel-wars-script",
+    "nugroho-jose/mcp-hub",
+    "malhotradarya/chatdev",
+    "forgwe958/claude-code-cli",
+    "Eduartang/hyperbrowser",
+    "Cuongb79/plandex",
+    "IanCadle/synth-6k",
+    "LegoFighter/pixelart-studio-engine",
+    "Serion89/gamedev",
+    "UverseLabs/crater"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -434,7 +447,20 @@
     "https://github.com/Symbolia-Assurance/hybrid-cls-v2",
     "https://github.com/dyno-lang/dyno",
     "https://github.com/Het-Bhavsar/loop0",
-    "https://github.com/startvoyager/project-genesis"
+    "https://github.com/startvoyager/project-genesis",
+    "https://github.com/context-dot-dev/blood-browser",
+    "https://github.com/gokayfem/conceptual-smooth-rigging",
+    "https://github.com/marmolesarnas/roblox-shaders",
+    "https://github.com/grazingdeath/voxel-wars-script",
+    "https://github.com/nugroho-jose/mcp-hub",
+    "https://github.com/malhotradarya/chatdev",
+    "https://github.com/forgwe958/claude-code-cli",
+    "https://github.com/Eduartang/hyperbrowser",
+    "https://github.com/Cuongb79/plandex",
+    "https://github.com/IanCadle/synth-6k",
+    "https://github.com/LegoFighter/pixelart-studio-engine",
+    "https://github.com/Serion89/gamedev",
+    "https://github.com/UverseLabs/crater"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -534,7 +560,14 @@
     "deslop-ui",
     "star-farm-12",
     "dsh-pojia",
-    "minecraft-shader-lure"
+    "minecraft-shader-lure",
+    "blood-browser",
+    "pixelart-studio-engine",
+    "crater",
+    "synth-6k",
+    "gamedev-skill",
+    "star-farm-13",
+    "roblox-script-lure"
   ],
   "entries": [
     {
@@ -1614,6 +1647,90 @@
       "score": 1.0,
       "slug": "minecraft-shader-lure",
       "report": "benchmarks/reports/2026-12-26-minecraft-shader-lure.md"
+    },
+    {
+      "date": "2026-12-27",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "context-dot-dev/blood-browser",
+      "verdict": "PASS",
+      "score": 9.2,
+      "slug": "blood-browser",
+      "report": "benchmarks/reports/2026-12-27-blood-browser.md"
+    },
+    {
+      "date": "2026-12-27",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "LegoFighter/pixelart-studio-engine",
+      "verdict": "PASS",
+      "score": 8.7,
+      "slug": "pixelart-studio-engine",
+      "report": "benchmarks/reports/2026-12-27-pixelart-studio-engine.md"
+    },
+    {
+      "date": "2026-12-27",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "UverseLabs/crater",
+      "verdict": "PASS",
+      "score": 8.4,
+      "slug": "crater",
+      "report": "benchmarks/reports/2026-12-27-crater.md"
+    },
+    {
+      "date": "2026-12-27",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "IanCadle/synth-6k",
+      "verdict": "WATCHLIST",
+      "score": 7.9,
+      "slug": "synth-6k",
+      "report": "benchmarks/reports/2026-12-27-synth-6k.md"
+    },
+    {
+      "date": "2026-12-27",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "Serion89/gamedev",
+      "verdict": "WATCHLIST",
+      "delta": 0.6,
+      "baselineScore": 8.5,
+      "treatmentScore": 9.1,
+      "slug": "gamedev-skill",
+      "report": "benchmarks/reports/2026-12-27-gamedev-skill.md",
+      "task": "gamedev-02-pixel-platformer"
+    },
+    {
+      "date": "2026-12-27",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "cluster:5-repos-star-farm-13",
+      "verdict": "REJECTED",
+      "score": 1.0,
+      "slug": "star-farm-13",
+      "report": "benchmarks/reports/2026-12-27-star-farm-13.md",
+      "repos": [
+        "nugroho-jose/mcp-hub",
+        "malhotradarya/chatdev",
+        "forgwe958/claude-code-cli",
+        "Eduartang/hyperbrowser",
+        "Cuongb79/plandex"
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "cluster:2-repos-roblox-script-lure",
+      "verdict": "REJECTED",
+      "score": 1.0,
+      "slug": "roblox-script-lure",
+      "report": "benchmarks/reports/2026-12-27-roblox-script-lure.md",
+      "repos": [
+        "marmolesarnas/roblox-shaders",
+        "grazingdeath/voxel-wars-script"
+      ]
     }
   ]
 }

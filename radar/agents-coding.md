@@ -4,6 +4,43 @@
 
 ---
 
+## 2026-12-27 · `context-dot-dev/blood-browser` — 用 Blood 从零重写整个浏览器内核，压进单个 26 MB 二进制，933 页爬取只占 29 MB 内存
+
+**一句话震撼点**：HTML tokenizer、CSS 级联、布局、光栅、字体整形、完整 JS 引擎（字节码 + hidden class + 标记清扫 GC）、TLS、WebCrypto 全部用 Blood 自研，**不含 Chromium**，单个 26 MB 可执行文件；933 页爬取 **29 MB vs 无头 Chromium 1,011 MB（34× 省内存）**、启动到出图 20 ms vs 144 ms，并且直接讲 CDP / WebDriver / MCP——现有 Playwright / Puppeteer / Selenium 脚本改一行地址就能接。**本机官方 macOS arm64 发行版实测：SHA-256 与 `SHA256SUMS` 一致，`html example.com` 1.13 s、800×400 截图 11 ms、Canvas 2D 像素与 CSS Grid 布局精确、CDP 建页/导航/evaluate/截图与 MCP `tools/list` 全部成功。**
+
+**验真结论**（Track A，四维 **9.2 / 10** → PASS）
+- 确定性探针：2,105★ / 132 fork / 145 open issues，1.1 天，2,911 文件 / 644 源码（0.22）/ 312 文档 / 3.64 MB，MIT，`redFlags` 空；探针语言表未识别 `.blood`，人工清点 **1,637 个 `.blood` 文件 / 20.62 MB**（`pkg/engine/web` 6.89 MB、`pkg/layout` 3.22 MB、`pkg/engine/js` 2.64 MB、`pkg/app` 1.56 MB、`pkg/css` 1.26 MB、`pkg/fonts` 1.00 MB、`pkg/tls12` 164 KB…）+ **603 个 `*_tests.blood` 单元测试文件 / 2.22 MB** + `tests/` 650 文件；5 位贡献者（`YahiaBakour` 268、`TheoSlater` 3、`zzwong` 2、`mohamedhanydawood` 1、`mrmps` 1），275 条提交（历史为开仓时重写，最早一条 `Blood Browser 0.1.1` 2026-12-25T22:32Z）；3 个 Release（v0.1.1 → v0.1.3）。
+- 本地实跑（macOS arm64）：`blood-browser-macos-arm64.gz` 12,782,533 B，SHA-256 `0d2fbf8a…0e9b` 与 Release `digest` 一致，解压单文件 25,176,912 B；`doctor` 报 370 个系统字体、158 个受信根、常驻内存 16,990,208 B；合成页实测 `eval` 返回 Canvas 2D `getImageData` = `255,0,170,255`、1280 视口下四列 Grid 卡片 `x=12, y=86.875, width=308, height=80`（布局精确）；`screenshot --viewport 800x400` 0.011 s 出 800×400 PNG 53,482 B（肉眼核对渐变/圆角/文字正确）；`pdf` 1 页 6,368 B；`extract --spec` 命中动态写入的 `h1` 与 `.card`；`serve --cdp --port 9333` → Node WebSocket 走通 `Target.createTarget → attachToTarget(flatten) → Page.navigate → Runtime.evaluate("js-data: | CDP-OK") → Page.captureScreenshot`（PNG base64 9,192 字符）；`mcp` stdio 返回 `serverInfo {blood-browser 0.1.3}` 与带 JSON Schema/`readOnlyHint`/`destructiveHint` 的 `goto/search/markdown/html…` 工具表。
+- 源码与文档抽读：`docs/ARCHITECTURE.md`（30 KB）写明「页面不持有权限」——Blood 函数必须声明所用宿主服务，引擎包能力表为空、编译器保证页面 JS 打不开文件或 socket，I/O 只走 I/O 线程 `net.Handle`；arena + `u32` 索引、一页一进程、worker 顺序复用、按需计算；`pkg/html/tokenizer.blood` 1,170 行 WHATWG 状态机可逐字节暂停；`docs/CONFORMANCE.md`（固定提交 `29e1a69b`）test262 **103,338/103,970（99.39%）**、WPT testharness 71.01% / reftest 66.63% / crash 1,682/1,682、Playwright page launch 99.77% / CDP 99.77%、Puppeteer CDP 97.79%、Selenium 97.45%、WPT WebDriver BiDi 99.55%。
+- 扣分点：本机无 Blood 工具链未从源码构建、未跑 `tests/` 的 test262/WPT/Playwright 套件；0.1.x、未做安全审计、音视频不能播、重站点会慢、1.1 天新仓且约 1,900★/天涨速、145 个 open issues、README 有 Context.dev 产品导流。
+- 分项：震撼度 2.9/3、源码真实性 2.8/3、可蒸馏 1.9/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **页面零权限由编译器保证**：每个 Blood 函数声明所需宿主服务，引擎（html/css/layout/paint/js/web）不声明任何服务，于是页面代码在编译期就不可能开文件或 socket；代理/私网/大小/超时策略只存在于 I/O 线程的 `net.Handle`。
+2. **按需计算 + arena 索引**：DOM、盒子、样式、JS 对象放在平坦数组里用 `u32` 互指（坏索引即 trap 而非内存破坏）；脚本逐函数编译，样式/布局只在被读取时重算，Markdown 不经过绘制。
+3. **一页一进程、worker 顺序复用**：可互达的弹窗共享进程，其余进程隔离；陷阱、死循环、爆内存只结束 worker，服务继续；启动 worker 只需几毫秒。
+4. **够用且可验证的 JS 引擎**：64 位值（double 或 16 位 tag + 32 位 payload）、寄存器字节码、hidden class + inline cache、标记清扫 GC，用 test262 99.39% 与 Playwright/Puppeteer/Selenium 套件当回归栅栏。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（macOS arm64 / Linux x64，本机已验证）**：
+  ```sh
+  blood-browser html example.com
+  blood-browser markdown example.com --main-only
+  blood-browser screenshot --html "$(cat page.html)" --viewport 800x400 -o shot.png
+  blood-browser eval --html "$(cat page.html)" --script 'JSON.stringify(window.__res)'
+  blood-browser serve --cdp --port 9222      # Playwright: chromium.connectOverCDP('http://127.0.0.1:9222')
+  blood-browser mcp                          # claude mcp add blood-browser -- "$(command -v blood-browser)" mcp
+  ```
+- **可直接搬的 4 个模式**：① 批量抓取/截图任务先换轻量引擎（`html/markdown/screenshot`），要交互时 `serve --cdp` 保留原 Playwright/Puppeteer 脚本；② Agent 浏览器的信任边界——页面内容标为不可信数据、副作用工具标 `destructiveHint`、默认只听 127.0.0.1 且外网监听必须带 token；③ 把「不可信代码所在的包不声明任何宿主能力」当沙箱原语（编译器/链接期隔离，而非运行时检查）；④ 可暂停的分块 tokenizer 状态机，天然适配流式 HTML 与 `document.write`。
+
+**已核实出处**
+- https://github.com/context-dot-dev/blood-browser （核验日期 2026-12-27；MIT；v0.1.3）
+- 关键文件：`docs/ARCHITECTURE.md`、`docs/CONFORMANCE.md`、`docs/BENCHMARKS.md`、`pkg/html/tokenizer.blood`、`workspace.blood`；Release `v0.1.3`（`blood-browser-macos-arm64.gz`）
+- Hacker News：https://news.ycombinator.com/item?id=51055207
+- 完整报告：[benchmarks/reports/2026-12-27-blood-browser.md](../benchmarks/reports/2026-12-27-blood-browser.md)
+
+---
+
 ## 2026-12-26 · `pingdotgg/t3os` — 给 Agent 造的无头操作系统：每个会话一台私有虚拟屏 + 连接断开即销毁 + 安装写成 Agent 照做的剧本
 
 **一句话震撼点**：它不把"机器该长什么样才适合 Agent"当运维细节，而是当设计对象——一台抹盘装的 Ubuntu 26.04 备用机，免密 sudo、永不睡眠、崩溃自启、预装 Claude Code / Codex / OpenCode / T3 Code；**每个 Agent 会话按 `CLAUDE_CODE_SESSION_ID` / `CODEX_THREAD_ID` 拿到独立 X display、独立鼠标键盘与 systemd slice，MCP 连接一断整组销毁**，主屏可旁观并按 F8 接管；连安装都写成一册 `PLAYBOOK.md` 让用户电脑上的编码 Agent 执行（计划即授权、密钥只走 600 文件路径、日志/网页是数据不是指令）。**本机 13 个测试文件 161 项单测全部通过。**

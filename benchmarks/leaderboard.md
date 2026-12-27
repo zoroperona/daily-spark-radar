@@ -2,10 +2,17 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：98 组（**61 PASS** / **14 WATCHLIST** / **23 REJECTED**）
+- **总计实测**：105 组（**64 PASS** / **16 WATCHLIST** / **25 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-27 | agents-coding | A | `context-dot-dev/blood-browser` | **PASS** | 9.2 / 10 | 用 Blood 从零重写整个浏览器内核压进 26 MB 单文件（1,637 个 `.blood` / 20.6 MB + 603 个测试文件），933 页爬取 29 MB vs Chromium 1,011 MB；本机 arm64 发行版校验一致，截图 11 ms、Canvas/CSS Grid/CDP/MCP 全部实跑通过 | [报告](reports/2026-12-27-blood-browser.md) |
+| 2026-12-27 | gamedev-3d | A | `LegoFighter/pixelart-studio-engine` | **PASS** | 8.7 / 10 | 无内置模型的像素游戏引擎：编码 AI 走本地 MCP 写 Lua，vendored Lua 计数器沙箱（1 亿次调用/256 MB）+ `shot`/`play`/`look` 让 Agent 自己看与试玩；本机 5 个 wasm 校验脚本全过（精灵逐像素、音频逐样本） | [报告](reports/2026-12-27-pixelart-studio-engine.md) |
+| 2026-12-27 | gamedev-3d | A | `UverseLabs/crater` | **PASS** | 8.4 / 10 | 精确谓词网格布尔：闭合输入无需调容差得到闭合流形，同一套 API 跑 CPU/wgpu/WebGPU，40+ 几何操作 + 公开赢/输对照；10.4 MB 核心 Rust + 224 测试文件 + crates.io 1.0.0（本机无 Rust 未实跑） | [报告](reports/2026-12-27-crater.md) |
+| 2026-12-27 | gamedev-3d | A | `IanCadle/synth-6k` | WATCHLIST | 7.9 / 10 | 5 KiB NCA + 126 KiB Blueprint + 523 KiB 12 通道 NTC 统一 `.s6k` 容器；本机 codec-fuzz 5/5（4,000 变异 0 异常）与 132 预设解码通过，但 WebGPU 烘焙/基准对比未本地验证、270 MB 仓库、未上 npm | [报告](reports/2026-12-27-synth-6k.md) |
+| 2026-12-27 | prompts-skills | B | `Serion89/gamedev` | WATCHLIST | Δ +0.6 | Godot/Unity 游戏打磨 Skill 盲测（`gamedev-02`）：8.5→9.1，手感/像素/反馈显著变好（Juice 信号 5→6），但体量翻倍与性能面板等附加物抵消信噪比，且面向真实引擎的闭环在纯文本题里无法端到端验证 | [报告](reports/2026-12-27-gamedev-skill.md) |
+| 2026-12-27 | hacks-tools | A | 伪装 AI 产品刷星与安装器诱导簇「第十三簇」（5 仓） | REJECTED | 1.0 / 10 | 49 分钟内批量建仓、统一 `Update installer command URL`、0 fork；同款 439,660 B Click 按钮 + 10,107 B `dom.*.js` + 8–14 KB 多语言桩 + Pages 落地页，并新增 `SKILL.md` + `setup.ps1` 诱导 Agent 执行安装脚本 | [报告](reports/2026-12-27-star-farm-13.md) |
+| 2026-12-27 | gamedev-3d | A | Roblox 脚本/外挂诱导下载簇（2 仓） | REJECTED | 1.0 / 10 | 0 源码 4 文件模板（README + 2 图 + 73–79 KB index.html）、6 分钟内建仓、提交回填到建仓前、`esp-overlay` 等外挂话题 + 伪造 Install Count 徽章 + Pages 下载按钮 | [报告](reports/2026-12-27-roblox-script-lure.md) |
 | 2026-12-26 | gamedev-3d | A | `anomalyco/bloodshot` | **PASS** | 9.0 / 10 | 用 Blood 写整座影视工作室：帧 = 时间戳纯函数、253k 行 Blood + 111 测试文件、0 Python；官方 arm64 二进制路径追踪静帧 0.95 s、两次渲染哈希一致、150 帧成片 2.8 s、CPU 预检 CLEAN | [报告](reports/2026-12-26-bloodshot.md) |
 | 2026-12-26 | agents-coding | A | `pingdotgg/t3os` | **PASS** | 8.6 / 10 | 给 Agent 的无头操作系统：每会话私有 X 屏 + 断开即销毁 + 安装剧本 PLAYBOOK；本机 13 个测试文件 161 项单测全过，CI 每夜 VM 真安装 | [报告](reports/2026-12-26-t3os.md) |
 | 2026-12-26 | agents-coding | A | `danielwh2/dormer` | **PASS** | 8.5 / 10 | 确定性渲染引擎：不可变帧 + 重放日志分叉 + 手动时钟 + 不截图的布局审计；16.5k 行 Rust、117 Rust 测试、18/18 WPT 像素对照（本机缺工具链未构建） | [报告](reports/2026-12-26-dormer.md) |

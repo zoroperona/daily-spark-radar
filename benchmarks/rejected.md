@@ -6,6 +6,35 @@
 
 ---
 
+## 2026-12-27 · 伪装 AI 产品刷星与安装器诱导簇「第十三簇」（5 仓）— 49 分钟内批量建仓，同款 Click 按钮 / 10,107 B `dom.*.js` + Pages 落地页（Track A，1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 5 仓合计 2,084★，全部 **0 fork / 0 issue / NOASSERTION / 无测试**：`nugroho-jose/mcp-hub`（418★）、`malhotradarya/chatdev`（418★）、`forgwe958/claude-code-cli`（417★）、`Eduartang/hyperbrowser`（417★）、`Cuongb79/plandex`（414★）。
+
+- **时间指纹**：2026-12-22T22:50:35Z–23:39:19Z 的 49 分钟内批量建仓，2026-12-24T14:15:29Z–14:17:13Z 的约 2 分钟内统一推送 `Update installer command URL`；`claude-code-cli` 另在 12-24T21:59Z / 12-25T00:12Z 追加 `Update bundled Windows setup script`、`Update automatic agent execution command`、`Point setup fallback to deployed landing page`，并夹带 `skills/*/SKILL.md`（1.5 KB）与 122 B `setup.ps1` 诱导 Agent 执行安装脚本。
+- **模板指纹**（与 12-25 第十一簇、12-26 第十二簇同源）：`docs/assets/dom.<hash>.js` 四仓均为 **10,107 B**（`claude-code-cli` 9,745 B）+ `app.<hash>.js` 7,796–8,007 B + `site.<hash>.css` 8,804–8,812 B；`assets/Click-{dark,light}.svg` 各 **439,660 B** + `cover.png` 668–709 KB；每仓 8–14 KB 跨 Rust/C++/Go/PHP/Ruby/Python/TS/Shell 的占位桩（`files/*.rs` 674–1,375 B、`src/core/*.cpp`、`cmd/config.go`、`pkg/cli.go`、`app/cli.php`、`lib/config.rb`、`lib/config.py`、`app/store.ts`）；README 为居中 H1 + shields 徽章 + cover 大图 + 20 个堆砌话题标签，主页即 `*.github.io/<repo>/`。
+- **裁定**：盗用真实 AI 产品名（MCP Hub / ChatDev / Claude Code CLI / Hyperbrowser / Plandex）的批量刷星与安装器诱导模板；未访问 Pages、未下载、未执行任何脚本。
+
+**避坑要点**：`Click-*.svg` 恰好 439,660 B、`dom.*.js` 恰好 10,107 B、居中徽章 + cover 大图 + 20 个话题标签的 README、提交 `Update installer command URL`、0 fork + NOASSERTION + 8–14 KB 多语言桩 → 直接判簇淘汰。
+
+**出处**（仅作证据留档，不建议访问其 Pages 或下载）：https://github.com/nugroho-jose/mcp-hub 、https://github.com/malhotradarya/chatdev 、https://github.com/forgwe958/claude-code-cli 、https://github.com/Eduartang/hyperbrowser 、https://github.com/Cuongb79/plandex （核验日期 2026-12-27）；完整报告见 [reports/2026-12-27-star-farm-13.md](reports/2026-12-27-star-farm-13.md)
+
+---
+
+## 2026-12-27 · Roblox 脚本/外挂诱导下载簇（2 仓）— 0 源码 4 文件模板、提交回填建仓前、ESP 话题 + Pages 下载按钮（Track A，1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 2 仓合计 565★，全部 **0 fork / 0 issue / 无 License / 0 源码 / 无测试**：`marmolesarnas/roblox-shaders`（283★）、`grazingdeath/voxel-wars-script`（282★）。探针均命中 `redFlags: ["no-source-code-files-possible-ppt-repo", "very-low-code-ratio-possible-list-or-hype", "no-license"]`。
+
+- **模板指纹**：两仓各只有 4 个文件——`README.md`（3.6–4.0 KB）、`assets/*.png` 两张（约 300 KB 引导图 + 4 KB 按钮图）、`index.html`（73–79 KB 落地页），没有任何 Lua/脚本/着色器代码。
+- **批量与回填**：6 分钟内建仓（2026-12-24T09:36:39Z 与 09:42:55Z）；两条 `Update index.html` 提交时间完全相同（12-25T08:35Z、12-25T20:02Z）；`Init` 回填到 12-14T05:27Z、`Add landing page` 回填到 11-20T03:06Z（均早于 `Initial commit`）。
+- **外挂/诱导信号**：话题含 `esp-overlay`、`download-roblox-shaders`、`pc-script-2026`、`roblox-script-hub-2026`、`roblox-script-voxel-wars`；描述宣称自动瞄准、ESP 叠加、抢载具；README 为「On This Page 目录 + Requirements (Windows 10/11 x64) + Download 大图按钮指向 `*.github.io` + 伪造 Install Count 徽章（174 / 271）+ 法律免责声明」模板。
+- **裁定**：典型游戏外挂/脚本 SEO 诱导下载仓，存在恶意软件/诈骗风险；未访问 Pages、未下载、未执行任何文件。
+
+**避坑要点**：4 文件结构（README + 2 图 + 大体积 index.html）、`esp-overlay`/`download-*`/`*-script-2026` 话题、提交早于建仓、伪造安装计数徽章、Pages 下载按钮 → 直接判淘汰。
+
+**出处**（仅作证据留档，不建议访问其 Pages 或下载）：https://github.com/marmolesarnas/roblox-shaders 、https://github.com/grazingdeath/voxel-wars-script （核验日期 2026-12-27）；完整报告见 [reports/2026-12-27-roblox-script-lure.md](reports/2026-12-27-roblox-script-lure.md)
+
+---
+
 ## 2026-12-26 · 伪装 CLI 产品刷星与安装器诱导簇「第十二簇」（4 仓）— 76 分钟内批量建仓，同款 Click 按钮与 Pages 落地页 + AI 虚构访谈（Track A，1.0 / 10）
 
 **结论：REJECTED，1.0 / 10。** 4 仓合计 1,079★，全部 **0 fork / 0 issue / NOASSERTION / 无测试**：`frtiwari/replicate-cli`（271★）、`KulkarniGopal406/blackbox-ai`（270★）、`lukman-grigoriev-21/qwen-code-cli`（267★）、`CacheTrueRain02/pinecone-cli`（271★）。

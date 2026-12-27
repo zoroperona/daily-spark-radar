@@ -6,6 +6,51 @@
 
 ---
 
+## 2026-12-27 · `IanCadle/synth-6k` — 5 KiB 神经细胞自动机 + 126 KiB Blueprint + 523 KiB 12 通道 NTC 统一成 `.s6k` 容器：编解码器本机 fuzz 5/5，但 WebGPU 烘焙与基准对比未本地验证（Track A 参考分，7.9 / 10）
+
+**候选是什么**：一个零依赖 WebGPU 运行时 + 15 个单源 Slang 文件（41 个 compute kernel）+ 一种 `S6K2` 二进制容器，做三档 PBR 贴图工作流：Tier 1 Classic/Ultra（5–11 KiB，GPU 现场训练 8 层 NCA 生成不重复的统计相似贴图）、Tier 2 Blueprint（中位 126 KiB，12 通道 1K PBR）、Tier 3 NTC（中位 523 KiB，12 通道，含 Height/Cutout SDF/HDR Emissive/双角各向异性）与 NTC-4K（2.3–3.8 MiB），GPU 直接烘焙 `bc7-rgba-unorm` / `astc-4x4-unorm`；另带 4,000 例 fuzz 的二进制解码器、`decodeS6kAsync` Worker 解码、反重复与 32×32 局部编辑 API。探针：99★ / 8 fork / 0 issue，1.0 天，507 文件 / **270.3 MB**（`evidence` + `evidence/boards` 214 MB、预设 35 MB、`src` 799 KB、`shaders` 212 KB、`test` 182 KB），MIT，`redFlags` 空，单作者 6 次提交，**未发布到 npm**。
+
+**本地实跑已经核实为真的部分**
+- 拉取 `src/`、`test/`、`docs/FORMAT.md`、`tools/`、`datasets/` 与全部 132 个 `.s6k` 预设后跑 `npm run test:unit` 对应文件：`codec-fuzz` **5/5 通过**——容器/节边界校验、NCAP/NTCB/ABAC32/rANS32 定向越界与 DoS 校验、全部合法预设零误报解码、**4,000 例带合法 CRC32C 的种子化变异四档全 `rawErr=0 slow=0`**（Classic 正常 0.22 ms / 最大 2.4 ms、Ultra 0.63/1.91、Blueprint 4.68/11.44、NTC 24.54/37.97）、`docs/FORMAT.md` 规范校验向量；`provenance-suitability`（41 材质 125 文件 CC0 URL/SHA-256/适用性评级）通过；`viewer-server`（防 EISDIR 与路径穿越）通过。
+- 直接解码 `presets/{classic,blueprint,ntc}/red_brick.s6k`：5,322 B / 154,242 B（tier 2）/ 1,375,337 B（tier 3），magic `S6K2`，返回 seed/sections/sectionStats 等真实结构。
+- `shaders/s6k/s6k_ntc_blueprint.slang` 是真实 MLP 解码 kernel（56→64→64→16 HGELU，权重 float4 偏移精确到 0..2223）；`docs/FORMAT.md` 是完整可第三方实现的格式规范。
+- README 主动列出败项：AVIF 在同字节下 Albedo PSNR/LPIPS 赢 8/11 材质、标准 NTC 只面向 1K、ASTC 未上真机、Unity/Godot 适配已删除、Tier 1 在 34 材质中 6 个评为不适合。
+
+**为什么只进观望**
+- **核心价值未本地验证**：WebGPU 烘焙/解码测试（需 `webgpu`/Dawn npm 包与 GPU）与 Python/CUDA 训练器未跑；作者只在 Windows 11 + RTX 3060 上测过，Apple Silicon / AMD / Intel / 手机明确未测；「同字节赢 KTX2 ETC1S、比 BC7 小 10 倍」等关键数字均为自报。`types-exports` 测试因未安装 `typescript`/`@webgpu/types` 未跑通。
+- **体量与信噪比**：270 MB 仓库里 214 MB 是证据图/视频；README 信息密度高但营销味重；1 天新仓、单作者 6 次提交、未上 npm；同作者上一仓 `gelatin-ultra-water-native` 也因依赖外部引擎进观望（7.6）。
+
+**分项**：震撼度 2.5/3、源码真实性 2.4/3、可蒸馏 1.8/2、信噪比与活跃度 1.2/2 = **7.9**
+
+**触发 PASS 的条件**：发布到 npm；在 macOS/Apple Silicon 或 CI 用 Dawn 跑通 `npm test` 的 GPU 套件并公开结果；提供 AVIF/KTX2 对比的可一键复测原始日志。
+
+**出处**：https://github.com/IanCadle/synth-6k （核验日期 2026-12-27；MIT）；完整报告见 [reports/2026-12-27-synth-6k.md](reports/2026-12-27-synth-6k.md)
+
+---
+
+## 2026-12-27 · `Serion89/gamedev` — 面向 Godot/Unity 的 3D 游戏打磨 Skill：单文件小原型盲测 Δ +0.6，手感/像素/反馈显著变好但体量与领域错位抵消了部分增益（Track B，Δ +0.6）
+
+**候选是什么**：Claude Code 的 `gamedev` Skill（`skills/gamedev/SKILL.md` 8.9 KB + 10 篇 references 66 KB + Godot/Unity 固定机位截图、对比、烘焙脚本；MIT）：先运行截图再判断、一次只改一件事、同机位前后对比与 ms 帧时间证明、每轮优化 pass 与回归检查、**帧时间上限**（60 fps → 16.7 ms；中位数 ≤ 90% 上限、最慢 1% ≤ 上限；超限不留）、**手感/Juice**（输入 < 100 ms、输入缓冲、土狼时间、顿帧、按力度缩放的震屏可关闭、闪白、击退、接触点粒子、前摇/生效/后摇）、**2D 像素**（像素锁格、整数缩放、有限调色板、色相偏移、视差、明度分离）、**设计/UI/可访问性**、**只用真实录音音效**。探针：144★ / 10 fork / 0 issue，1.6 天，124 文件 / 49 源码 / 58 文档（0.40）/ 165 KB Python+GDScript+C#，MIT，无测试，单作者 19 次提交。
+
+**隔离 A/B 盲测（标准合成题 `gamedev-02-pixel-platformer`）**
+- 两个全新上下文子 Agent 并发：Baseline 仅原题；Treatment 原题 + Skill 核心规则自然中文版；随机洗牌为甲/乙后由第 3 个全新上下文子 Agent 盲评（完成度 3 / 痛点改善 3 / 信噪比与质感 2 / 无副作用 2）；揭盲 甲 = Treatment、乙 = Baseline。
+- 硬探针：双方 `jsSyntaxOk: true`、`externalAssetLinkCount: 0` 无倒退；Juice 信号 Baseline 5 项（震屏/粒子/土狼或缓冲/像素锁格/调参常量）→ Treatment **6 项**（+ 顿帧）；Treatment 44,796 chars / 1,291 行（含近 50 行交付说明），Baseline 21,863 chars / 774 行。
+- 盲评：完成度 3.0/3.0、痛点改善 2.1→2.9、信噪比与质感 1.5→1.4、无副作用 1.9→1.8，总分 **8.5 → 9.1（Δ +0.6）**。裁判确认 Treatment 的非对称重力、转向加减速、挤压拉伸弹簧（ζ=0.55）、单向平台、相机前瞻、死亡/通关顿帧、trauma² 震屏（可关 + `prefers-reduced-motion`）、闪白、96 粒子对象池、9 段抖动天空 + 4 层烘焙视差、`aria-live`、固定 60 Hz 步进全部落在代码里；扣分在约 1,100 行体量、P 性能面板/V 开关等超范围附加物与偏长说明。Baseline 是 772 行完整游戏（土狼 0.09 s、缓冲 0.11 s、可变跳高、粒子、震屏、烘焙夜空/像素狐狸/金币旋转），但实心平台侧撞丢动量、无挤压拉伸与顿帧、可变步长、非整数缩放、画布内低分辨率文字。
+- 规则忠实执行的结果：Skill 要求「只用真实录音、不用合成哔声」，本题零素材单文件环境无授权录音，Treatment 因此完全不放音效并在说明中注明。
+
+**为什么只进观望**
+- **净提升在边际区间（+0.5 ≤ Δ < +1.5）**：痛点改善 +0.8，但体量翻倍与超范围附加物让信噪比、无副作用各 −0.1。
+- **领域错位**：Skill 面向真实引擎工程的「运行 → 固定机位截图 → 改 → 测 ms」闭环；在零素材 HTML 小原型上只能用出手感/像素/可访问性部分，真实帧时间与截图对比无法在纯文本盲测里发生。
+- 受限于本机无 Godot/Unity，未能做真实引擎端到端验证。
+
+**分项（参考）**：完成度 3.0、痛点改善 2.9、信噪比与质感 1.4、无副作用 1.8 = **9.1**（Baseline 8.5，Δ +0.6）
+
+**触发 PASS 的条件**：在真实 Godot/Unity 工程上做端到端盲测并证明帧时间/画质改善；或拆出轻量「单文件原型」模式（去掉性能面板等附加要求、明确程序化音效例外）后复测 Δ ≥ +1.5。
+
+**出处**：https://github.com/Serion89/gamedev （核验日期 2026-12-27；MIT）；完整报告见 [reports/2026-12-27-gamedev-skill.md](reports/2026-12-27-gamedev-skill.md)
+
+---
+
 ## 2026-12-24 · `CheshireMew/character-3d` — 让 AI 助手对照原画在 Blender 做可编辑角色 + 可查图建模手册：脚手架本地跑通，但视觉建模闭环无法隔离盲测（Track A 参考分，7.8 / 10）
 
 **候选是什么**：Agent Skill（`SKILL.md` 22.5 KB + `references/` 14 篇约 150 KB）+ 15 个 Python 脚本 / **3,551 行** 的 Blender 无头工具链（28 个子命令）：`init` 建项目与 `TODO.md`、`build` 调 Blender 构建 `.blend`、`preview` 固定相机/画框出白模或结构线稿、`overlay` 把原画曲线叠到同机位模型、`compare` 列保护项差异、`patch` 在指定基准上另存新版本、`base-*`/`deform-check`/`face-fit`/`shape-transfer`/`garment-fit` 等底模适配；另含 79 页示例建模指导手册 PDF（约 23 MB）。探针：134★ / 12 fork，1.0 天，60 文件 / 17 源码 / 26 文档（占比 **0.28**）/ 176 KB Python，MPL-2.0，`redFlags` 空，单作者。

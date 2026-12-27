@@ -4,6 +4,82 @@
 
 ---
 
+## 2026-12-27 · `LegoFighter/pixelart-studio-engine` — 没有内置模型的像素游戏引擎：编码 AI 用 MCP 写 Lua，引擎沙箱跑起来并让 Agent 自己「截图试玩」
+
+**一句话震撼点**：一个「不内置任何模型、不收 API Key」的像素游戏引擎——你的编码 AI（Claude / Codex / Cursor 等 MCP 客户端）用 Lua 写游戏，引擎用**改了计数器的 vendored Lua 5.4 沙箱**运行（每次 `init/update/draw` 限 1 亿次循环与函数调用、256 MB 内存），再通过本地 MCP 的 `shot`（无窗口出图）、`play`（Agent 自己按键试玩并生成小影片）、`look/listen` 回传画面与声音，最后打包 Linux / Windows / Web。**本机 Node 实跑仓内提交的 Web 播放器 wasm：5 个一致性脚本全过——精灵逐像素、音乐/音效/16 个提示音与桌面端逐样本一致。**
+
+**验真结论**（Track A，四维 **8.7 / 10** → PASS）
+- 确定性探针：141★ / 12 fork / 0 issue，1.5 天，901 文件 / 402 源码（0.45）/ 312 文档 / 4.24 MB，**The Unlicense**，`redFlags` 空，`hasTests: true`；**182 个 `.rs` / 3.70 MB** 分 13 个 crate（`pxs-editor` 1.46 MB / 43 文件、`pxs-runtime` 1.22 MB / 66 文件、`pxs-deck`、`pxs-export`、`pxs-model`…）+ 111 个 `.lua` / 288 KB + **177 个测试文件 / 1.00 MB**；关键文件 `crates/pxs-editor/src/mcp.rs` 4,074 行、`crates/pxs-runtime/src/gfx.rs` 2,623 行、`guard.rs` 131 行、`docs/lua.md` 133 KB、`ARCHITECTURE.md` 23 KB；单作者 `LegoFighter` 11 次提交。
+- 本地实跑（Node 22，macOS arm64）：拉取 `crates/pxs-export/web/`（`pxs_web.wasm` 2.89 MB + `pxs_web.simd.wasm` 2.88 MB + `pxs-web.js` / `glide.js`）与 `crates/pxs-web/check-*.mjs`：`check-keys`（Shift+斜杠状态机/按键名/滚轮/手柄）通过；`check-sprites` 在 Node 里实例化标量与 SIMD 两个 wasm，跑内置双精灵测试并**逐像素**比对 `ff8000ff` 帧点阵、镜像方向、1×1 绿点，两构建字节一致；`check-music`（victory 840,000 + medley 529,200 样本，播放器内存 17.2 MB）、`check-held`（8 音效 4 声道）、`check-cues`（16 个提示音）均与桌面端参考**逐样本一致**。
+- 源码/文档抽读：`ARCHITECTURE.md` 定义 crate 硬规则（`pxs-runtime`/`pxs-player` 不得依赖 `pxs-api`/`pxs-export`/`pxs-editor`/`pxs-book`，由 `scripts/check-deps.sh` 检查）；固定 1/60 s 步长（累加器最多补 6 步，按键按步清空不按帧清空）；Lua 沙箱去掉 `os/io/debug/package/load*`，预算直接做进 `vendor/lua-src` 的循环/调用计数（不用逐指令 count hook），`guard.lua` 拦在 `pcall`/协程前；本地 MCP 只听 127.0.0.1 + 每次启动新 token + 拒绝带 `Origin` 请求 + 校验 `Host`；17 个工具（`guide/rules/game/design/read/write/run/shot/play/log/look/listen/examples/example/compare_game/feedback/itch`）；写文件前校验「Agent 上次看到的版本」，他人改过就拒绝并给出差异行；外部内容标为「数据不是指令」；CI 在 ubuntu-24.04 跑 `cargo test --workspace --locked` 并用 emsdk 重建 wasm 复跑校验。
+- 扣分点：本机无 Rust 工具链（需 ≥ 1.95），未构建桌面 app、未跑 workspace 测试；桌面端 Linux 优先、macOS 构建脚本作者未跑过；0.1.0-alpha、1.5 天新仓、单作者、0 issue；背后是带账号的 pixelart.studio 平台。
+- 分项：震撼度 2.7/3、源码真实性 2.8/3、可蒸馏 1.8/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **Agent 的眼睛和手都在引擎里**：`shot` 无窗口运行出图、`play` 把按键交给运行时并回放成小影片、`look/listen` 回传制作者所见所闻；MCP 只做本地桥接（127.0.0.1 + 轮换 token + 拒 `Origin` + 校验 `Host` 防 DNS 重绑定）。
+2. **写前版本校验**：记录 Agent 上次读到的每个文件版本，人类或他人改过就拒绝写入并返回差异行——人类和 AI 同改一个游戏不会静默覆盖。
+3. **不信任游戏代码的 Lua 沙箱**：预算做进 vendored 解释器的循环/调用计数（比逐指令 hook 便宜一个数量级），`guard.lua` 拦截 `pcall`/协程防吞停止信号；超限后整局停掉、宿主继续。
+4. **确定性 + 软件渲染 = 哪里都一样**：固定 1/60 步长、按步清输入、软件光栅、整数倍缩放，Web/桌面/导出包逐像素一致，测试可直接用像素与音频样本做硬断言。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（无需编译，本机已验证）**：
+  ```sh
+  git clone --depth 1 https://github.com/LegoFighter/pixelart-studio-engine.git
+  cd pixelart-studio-engine
+  for c in crates/pxs-web/check-*.mjs; do node "$c" || break; done   # 5/5 通过
+  # 桌面端（Rust ≥ 1.95 + C 编译器；Linux 需 ALSA 头文件）
+  cargo run --release -p pxs-player -- examples/sample-game
+  ```
+- **可直接搬的 4 个模式**：① 给 Agent 的图形/游戏工作流加 `shot`（无窗口出图）+ `play`（脚本化试玩并回传画面）；② 写文件前核对 Agent 上次看到的版本，冲突即拒绝并给 diff；③ 把资源预算做进解释器计数器而不是逐指令 hook，并在 `pcall`/协程入口拦截；④ 本地 MCP 安全四件套（127.0.0.1、轮换 token、拒 `Origin`、校验 `Host`）+ 外部内容标「数据不是指令」。
+
+**已核实出处**
+- https://github.com/LegoFighter/pixelart-studio-engine （核验日期 2026-12-27；The Unlicense；0.1.0-alpha）
+- 关键文件：`ARCHITECTURE.md`、`docs/lua.md`、`crates/pxs-editor/src/mcp.rs`、`crates/pxs-runtime/src/{gfx.rs,guard.rs}`、`crates/pxs-web/check-*.mjs`、`.github/workflows/checks.yml`
+- Hacker News：https://news.ycombinator.com/item?id=51059526
+- 完整报告：[benchmarks/reports/2026-12-27-pixelart-studio-engine.md](../benchmarks/reports/2026-12-27-pixelart-studio-engine.md)
+
+---
+
+## 2026-12-27 · `UverseLabs/crater` — 精确谓词网格布尔：闭合输入无需调容差就得到闭合流形，同一套 API 跑 CPU / wgpu / 浏览器 WebGPU
+
+**一句话震撼点**：用自写精确谓词（BigInt、Simulation of Simplicity 射线奇偶、受约束三角化）做三角网格并/差/交：**闭合且不自交的输入不靠任何容差就得到闭合、一致定向的边流形输出**（构造顶点只向 `f32` 舍入一次，绝不悄悄退回体素）；同一库覆盖 CPU、wgpu（Metal/Vulkan/DX12）与浏览器 WebGPU，带修复/简化/重网格/切片/射线/最近点/距离场/ICP/凸包等 40+ 操作与公开的「赢/输对照表」。**本机无 Rust 工具链未实跑；crates.io `crater-mesh` 1.0.0 已发布、官网与 WASM 工作台在线、4,085 行精确表面布尔与 224 个测试文件已抽读核实。**
+
+**验真结论**（Track A，四维 **8.4 / 10** → PASS）
+- 确定性探针：68★ / 7 fork / 0 issue，4.3 天，1,886 文件 / 1,235 源码（0.65）/ 304 文档 / 22.6 MB，MIT，`redFlags` 空，`hasTests: true`；598 个 `.rs` / **16.34 MB**（`crates/crater/src/` 249 文件 / 10.40 MB）、141 个 WGSL（1.53 MB）、C++ 基准适配器 925 KB、**224 个测试文件**；crates.io `crater-mesh` 1.0.0（2026-12-23T14:41Z，48 次下载）；官网 https://crater.uverse.dev HTTP 200；单作者 `YanDevDe` 41 次提交，CHANGELOG 记录 0.9.0 起从 PolyForm Noncommercial 改为 MIT（含历史提交）。
+- 源码抽读：`docs/architecture.md` 写清 5 步布尔（Prepare 校验 + 内容哈希缓存 BVH → Find contacts 双 BVH，GPU 可多报不可少报 → Cut 精确谓词判定 + 局部三角化 → Keep or drop 内外分类 → Assemble 缝合，构造点只舍入一次）；`crates/crater/src/exact_surface.rs` **4,085 行**，自写 `exact::big::BigInt`、`exact::implicit::Point/orient2d_points`、`exact::ray::{Displacement,RayQuery}`、`exact::triangulate`、`exact::tritri::intersect`；依赖克制对口（`robust` 精确谓词、`spade` 约束 Delaunay、`rayon`、可选 `wgpu`，`--no-default-features` 纯 CPU）。
+- 基准（作者 Windows 11 / RTX 4090 自报）：布尔 12.8 ms vs MeshLib 56.3 ms（4.4×）、清理 1.08 ms vs 103 ms、简化 267 ms vs Trueform 722 ms、分割 3.31 ms vs 38 ms、距离场 16.6 ms vs 236 ms、ICP 5.95 ms vs 34.7 ms；宣称 40/40 项最大输入领先，同时主动列出输给 Trueform/MeshLib 的操作（表面拟合简化、重网格、网格间距离、表面重建等）并邀请反例。
+- 扣分点：本机无 cargo 未实跑布尔/测试；CI 只跑 `cargo check` + 文档测试 + `cargo package`，完整测试套件不在 CI；4.3 天单作者仓、0 issue；87.8 MB 仓库里基准模型资产 40.7 MB；README 含赞助档位与捐赠链接。
+- 分项：震撼度 2.7/3、源码真实性 2.5/3、可蒸馏 1.8/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **精确谓词决定拓扑，近似只决定度量**：是否相交、切点在哪、内外分类全部用输入 f32 坐标上的精确谓词；近似坐标只在多个合法三角剖分之间择优，永不影响拓扑。
+2. **构造顶点只舍入一次**：精确构造新顶点后正确舍入到 `f32` 一次，避免误差累积；输出保证闭合（仅可能残留零面积三角形，并在 `is_closed_oriented` 契约里明说）。
+3. **内容寻址 BVH + GPU 只做保守筛选**：BVH 按网格内容哈希缓存，移动物体不重建；GPU 只负责「可能接触」的候选三角形对，精确判定回 CPU 参考实现，GPU 与 CPU 结果逐位比对。
+4. **不悄悄降级**：体素/场法只作为显式 `BooleanAlgorithm::Field`；无法认证的退化情形直接报错而非猜测。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（需 Rust ≥ 1.93；本机未跑，按 README 示例）**：
+  ```sh
+  cargo add crater-mesh                  # 纯 CPU：cargo add crater-mesh --no-default-features
+  cargo run --release -p crater-mesh --example boolean       # cube(2.0) - uv_sphere(1.2, 96, 48) → STL
+  cargo run --release -p crater-mesh --example gpu_boolean   # CPU vs GPU 百万三角形切割
+  ```
+  ```rust
+  let result = Engine::default().boolean(
+      &primitives::cube(2.0)?, &primitives::uv_sphere(1.2, 96, 48)?,
+      BooleanRequest { operation: BooleanOperation::Difference, ..Default::default() })?;
+  assert!(result.mesh.topology_report().is_closed_oriented());
+  ```
+- **可直接搬的 4 个模式**：① 几何/布尔/CAD 工具把组合决策交给精确谓词，近似只做择优；② 构造点精确计算后只舍入一次，并把「允许少量零面积三角形」写进输出契约；③ GPU 保守筛选 + CPU 参考裁决 + 两路逐位比对；④ 基准公开自己输掉的项与倍数并邀请反例。
+
+**已核实出处**
+- https://github.com/UverseLabs/crater （核验日期 2026-12-27；MIT；v1.0.0）
+- crates.io：https://crates.io/crates/crater-mesh ；官网：https://crater.uverse.dev
+- 关键文件：`README.md`、`docs/architecture.md`、`CHANGELOG.md`、`crates/crater/src/{lib.rs,exact_surface.rs}`、`crates/crater/Cargo.toml`、`.github/workflows/ci.yml`
+- 完整报告：[benchmarks/reports/2026-12-27-crater.md](../benchmarks/reports/2026-12-27-crater.md)
+
+---
+
 ## 2026-12-26 · `anomalyco/bloodshot` — 用 Blood 写整座影视工作室：每一帧都是时间戳的纯函数，CPU 先验到 CLEAN 再上 Metal 路径追踪
 
 **一句话震撼点**：3D 建模、OpenPBR 路径追踪、流体/烟火/碎裂/毛发模拟、2D 动效、合成、剪辑与 BS.1770 声音母带全塞进同一门语言、同一份代码；**影片是 `u64 纳秒 → 一帧` 的纯函数**，滚动快门用 `begin_shutter(open, close, trace)` 在快门区间采样，所以任意帧可单独渲染、可倒放、可分片到多机且像素逐字节一致。**本机用官方 macOS arm64 发行版实测：路径追踪静帧 0.95 s 出 1920×1080 PNG（两次渲染 SHA-256 完全相同），2D 成片 150 帧 1080p60 在 2.8 s 内导出，CPU 预检 120/150 帧 `CLEAN`。**
