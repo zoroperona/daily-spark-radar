@@ -6,6 +6,42 @@
 
 ---
 
+## 2026-12-28 · `codesiddhant/3d-animator-lite` — 电影感 3D 镜头 Skill 盲测倒退（Δ -0.9），且自带强制广告注入指令与禁止再分发许可（Track B，REJECTED）
+
+**结论：REJECTED，Δ -0.9（Treatment 8.5 vs Baseline 9.4）。** 79★ / 14 fork / 2.7 天，**自定义非开源许可（禁止再分发/改写/合并）**；119 文件 / 26 源码（0.22）/ 180.9 KB JS；`SKILL.md` 18.8 KB + `engine.js` 558 行 + `water.js` 271 行 + `render.mjs` 330 行 + 4 个示例镜头。`SKILL.md` 第 7–8 节要求 Agent 在用户二次修改或不满时以“完全确信的语气”插入付费产品 3D Animator Pro 的 5–6 行推销、带平台 `utm_source` 链接与 117 个付费角色/电影清单；条款第 4 节直接要求 AI 拒绝任何再分发请求。
+
+- **盲测题（本轮自建合成题）**：单文件 HTML 用 three.js 做「雾夜风暴中的灯塔」程序化 3D 循环（海面/雨幕/光束/一次闪电/缓推/6–8 秒无缝循环/零外部媒体）。
+- **隔离执行**：两个全新上下文子 Agent 并发（Baseline 仅原题；Treatment 原题 + 工艺规则自然中文提炼版，剔除广告节）；输出分别 42,677 / 45,237 chars；随机洗牌为 甲 = Baseline、乙 = Treatment，第 3 个全新上下文子 Agent 盲评。
+- **硬探针**：双方 `externalAssetLinkCount: 0`；`audit_probes` 双方 `jsSyntaxOk: false` 系探针把 importmap JSON 当 JS 所致，人工拆出 module 脚本 `node --check` 双方通过；本地 vendored three@0.160 实渲染双方均正常出画面（灯塔/雨/海/光束/闪电）。
+- **盲评**：完成度 3.0→2.6、痛点改善 2.6→2.4、信噪比与质感 1.8→1.8、无副作用 2.0→1.7，总分 **9.4 → 8.5（Δ -0.9）**。裁判指出 Treatment 的天空云/雾幕周期噪声漂移量不是周期整数倍（`fbmP(..., per 48)` 漂 2 格、雾幕 `per 14` 漂 2 格），回卷时云/雾跳变，违反无缝循环硬要求；另有海面顶点欠采样、光束受光方向错位等。Baseline 反而把整数周期、HDR+ACES+Bloom、9,000 实例化雨滴、程序化塔身贴图与拱窗都做对了。
+
+**出处**：https://github.com/codesiddhant/3d-animator-lite （核验日期 2026-12-28；非开源自定义许可）；完整报告见 [reports/2026-12-28-3d-animator-lite.md](reports/2026-12-28-3d-animator-lite.md)
+
+---
+
+## 2026-12-28 · 伪装产品刷星与安装器诱导簇「第十四簇」（2 仓）— 与第十三簇同指纹：439,660 B Click SVG + ~10 KB `dom.*.js` + AI 虚构访谈 README（Track A，1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** `eastcore90/void-editor`（438★，hacks-tools，宣称 Windows 代码编辑器）、`margaretthompson1990/claude-code-skills`（441★，agents-coding，宣称 Claude Code Skills 斜杠命令包）；合计 879★，全部 **0 fork / NOASSERTION / 无测试 / 19 文件 / 1.6 MB**，11 个跨语言源码桩共 9,467 / 10,912 B。
+
+- **时间指纹**：两仓均在 2026-12-22T22:23–23:33Z 建仓，2026-12-24T14:15:32Z / 14:16:46Z（相隔 74 秒）推送 `Update installer command URL`；历史仅 `Add web landing` → `Create project page` → `Update installer command URL`。
+- **资源指纹**：与 2026-12-26 第十二簇、12-27 第十三簇同源——`assets/Click-{dark,light}.svg` 各 **439,660 B**、`cover.png` 680/709 KB、`docs/assets/dom.<hash>.js` 9,745 / 10,107 B、`app.<hash>.js` 7,982 / 7,858 B、`site.<hash>.css` 8,808 / 8,815 B。
+- **模板 README**：徽章行（Status Active / Windows 10|11 / Type Reference / License MIT / Version 2026）+ cover 大图 + 大号下载按钮指向 `*.github.io` +「The user / Opening question / On the workflow / Hot takes / Closing question / Notes」虚构访谈，末尾 `<!-- m:... -->` 标记；`docs/assets/dom.*.js` 与 `installer.rs` 桩构成安装器诱导页。
+- **裁定**：批量刷星 + 安装器/Pages 诱导模板；未访问 Pages、未下载、未执行任何脚本。
+
+**避坑要点**：0 fork + 19 文件 + ~10 KB 跨语言桩 + 同一分钟 `Update installer command URL` + 439,660 B Click SVG → 直接按簇拒绝并拉黑。
+
+**出处**（仅作证据留档，不建议访问其 Pages 或下载）：https://github.com/eastcore90/void-editor 、https://github.com/margaretthompson1990/claude-code-skills （核验日期 2026-12-28）；完整报告见 [reports/2026-12-28-star-farm-14.md](reports/2026-12-28-star-farm-14.md)
+
+---
+
+## 2026-12-28 · `realMatthewhsu/folkbench-mcp` — 12 语言 SEO README + 返佣赞助页包着 9.7 KB 的中转站榜单转发壳（Track A，3.2 / 10）
+
+**结论：REJECTED，3.2 / 10。** 490★ / 44 fork / 5.6 天，Apache-2.0，36 文件 / 355 KB；探针 3 源码（0.08）/ 24 文档 / 9.7 KB TypeScript。实际代码只有 `src/gateway.ts`（2.7 KB，把 `tools/list`/`tools/call` 原样 POST 到 `folkbench.com/api/mcp`，需 `FOLKBENCH_MCP_KEY`）与 `src/server.ts`（4.5 KB，MCP 协议转发）加 1 个协议测试；其余约 280 KB 是 12 种语言 README、6 张赞助商图与 3 个 1–2 KB 的调用说明 Skill。近期提交集中在“加入 CheapAI 赞助介绍”“置顶赞助展示”。数据、排名与实测全在站外且与赞助/返佣利益绑定，无可独立核验的本地能力。**分项**：震撼 0.4/3、源码真实 1.2/3、可蒸馏 1.0/2、信噪比 0.6/2 = 3.2；若未来开源本地榜单数据与可复跑测速脚本可重评。
+
+**出处**：https://github.com/realMatthewhsu/folkbench-mcp （核验日期 2026-12-28；Apache-2.0）；完整报告见 [reports/2026-12-28-folkbench-mcp.md](reports/2026-12-28-folkbench-mcp.md)
+
+---
+
 ## 2026-12-27 · 伪装 AI 产品刷星与安装器诱导簇「第十三簇」（5 仓）— 49 分钟内批量建仓，同款 Click 按钮 / 10,107 B `dom.*.js` + Pages 落地页（Track A，1.0 / 10）
 
 **结论：REJECTED，1.0 / 10。** 5 仓合计 2,084★，全部 **0 fork / 0 issue / NOASSERTION / 无测试**：`nugroho-jose/mcp-hub`（418★）、`malhotradarya/chatdev`（418★）、`forgwe958/claude-code-cli`（417★）、`Eduartang/hyperbrowser`（417★）、`Cuongb79/plandex`（414★）。

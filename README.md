@@ -18,16 +18,16 @@
 | 赛道 | 关注重点 | 已收录 | 入口 |
 | :--- | :--- | :---: | :--- |
 | **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 19 | [radar/agents-coding.md](radar/agents-coding.md) |
-| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 33 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 36 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
 | **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 1 | [radar/prompts-skills.md](radar/prompts-skills.md) |
 | **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 11 | [radar/hacks-tools.md](radar/hacks-tools.md) |
 
 ### 验真档案与日志
 
 - **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
-- **全量验真总榜（105 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
-- **观望 / 条件受限档案（16 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
-- **打假 / 淘汰档案（25 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
+- **全量验真总榜（112 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **观望 / 条件受限档案（17 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
+- **打假 / 淘汰档案（28 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
 - **每日巡检日志**：[daily-log/](daily-log/)
 
 ---
@@ -55,6 +55,7 @@ node scripts/sanitize_check.mjs
 
 ## 最近更新
 
+- **2026-12-28** — 3 条震撼信号入主库：`nobody`（零图片/零模型/零运行时库的单文件 3.3 MB HTML：WebGPU 31 波长皮肤光学、GPU 软组织物理、112 个 WGSL、8–90 岁同拓扑融合；本机 typecheck/build/行数复算一致，隐藏窗口 WebGPU 实渲染出头部轮廓与 22% 进度，9.3）、`nemo-for-blender`（124,815 行 Python 把 After Effects 搬进 Blender：662 个模块 + 437 个测试脚本 + JS 表达式烘焙原生 driver，存盘离开扩展也能播；本机全量编译与三项静态门禁通过，8.7）、`op-nova`（Rust AI 原生游戏引擎：一句话设计→路由本机多 AI CLI 生成→F5 试玩→多端打包，GUI/CLI/16 MCP 共用项目；公开 Godot 24 类差距表与 2D 离屏基准 1.93×，8.0）；`OpenFactory`（7.9，九行可审计 AI 工厂标准 + 多 CLI 统一终端，CLI 与核心测试实跑通过但收益未独立证实、导流偏重）进观望；淘汰 `3d-animator-lite`（Track B，自建灯塔合成题盲测 Δ -0.9，周期噪声循环跳变 + 内置付费推销话术与禁再分发许可）、刷星/安装器诱导簇「第十四簇」（2 仓，1.0）与商业榜单转发壳 `folkbench-mcp`（3.2）。详见 [daily-log/2026-12-28.md](daily-log/2026-12-28.md)。
 - **2026-12-27** — 3 条震撼信号入主库：`blood-browser`（用 Blood 从零重写整个浏览器内核并压进单个 26 MB 二进制：1,637 个 `.blood` / 20.6 MB + 603 个测试文件，933 页爬取 29 MB vs Chromium 1,011 MB，本机 arm64 发行版校验一致、截图 11 ms、Canvas/CSS Grid/CDP/MCP 全部实跑通过，9.2）、`pixelart-studio-engine`（没有内置模型的像素游戏引擎：编码 AI 走本地 MCP 写 Lua，vendored Lua 计数器沙箱 + `shot`/`play`/`look` 让 Agent 自己看与试玩，本机 5 个 wasm 校验脚本全过——精灵逐像素、音频逐样本，8.7）、`crater`（精确谓词网格布尔：闭合输入无需调容差得到闭合流形，同一套 API 跑 CPU/wgpu/WebGPU，40+ 操作 + 公开赢/输对照，10.4 MB 核心 Rust + 224 测试文件 + crates.io 1.0.0，8.4）；`synth-6k`（7.9，编解码器 fuzz 5/5 与 132 预设解码通过，但 WebGPU 烘焙与基准对比未本地验证、270 MB 仓库）与 `Serion89/gamedev`（Track B，Δ +0.6，手感/像素/反馈显著变好但体量翻倍与领域错位）进观望；淘汰 5 仓刷星/安装器诱导簇「第十三簇」（1.0）与 2 仓 Roblox 脚本/外挂诱导下载簇（1.0）。详见 [daily-log/2026-12-27.md](daily-log/2026-12-27.md)。
 - **2026-12-26** — 5 条震撼信号入主库：`bloodshot`（用 Blood 写整座影视工作室：帧 = 时间戳纯函数，253k 行 Blood + 111 测试文件 + 0 Python，官方 arm64 二进制路径追踪静帧 0.95 s 且两次渲染哈希一致、150 帧成片 2.8 s、CPU 预检 CLEAN，9.0）、`t3os`（给 Agent 的无头操作系统：每会话私有 X 屏 + 断开即销毁 + Agent 安装剧本 PLAYBOOK，本机 13 个测试文件 161 项单测全过、CI 每夜 VM 真安装，8.6）、`dormer`（确定性渲染引擎：不可变帧 + 重放日志分叉 + 手动时钟 + 不截图的布局审计，16.5k 行 Rust、117 Rust 测试、18/18 WPT 像素对照，8.5）、`magic-scraper`（给 Agent 的本地抓取器：记录+证据双校验和、strict 先扣后审、7 工具 MCP 渐进披露、默认拒私网，本机 206 项单测与合成站点实测通过，8.3）、`deslop-ui`（Track B 首个 PASS：77 行去界面 AI 味硬约束，盲评 7.9→9.8、Δ +1.9，渐变 7→0/阴影 10→0/徽章 5→0/文案 541→300 字）；淘汰 4 仓刷星/安装器诱导簇「第十二簇」（1.0）、93 B 伪越狱壳 `deepseek-harness-pojia`（1.5）与 0 源码随机提交诱导仓 `minecraft-shader-pack-resource-pack`（1.0）。详见 [daily-log/2026-12-26.md](daily-log/2026-12-26.md)。
 - **2026-12-25** — 5 条震撼信号入主库：`gary-hometown-3d`（46 秒一镜到底江南老家全代码 Blender 搭建：52 张真照片量光 + 手持手机镜头模型 + 手机 ISP 顺序降质 + 9 台抢占式 T4 云渲染，9.0）、`dotta-experiments`（真 3D 画成锐利像素画：材质写 tone/ramp/部件号 + 部件/深度描边 + 静止亚像素滑行/操作整像素锁锐，本地无头 Chrome 渲染与 60 fps 运动探针通过，8.7）、`alma`（成熟多端 Agent Harness 开源：Skill-first 零内置工具 + thread ledger 只许有证据的删除 + 500 篇 postmortem 与四条 CI 回归栅栏，14,984 次提交，8.6）、`ajian-motion`（程序化人形动画引擎：步态控制器 + 事件配方 + 63 万参数合成训练 MLP 稀疏重建，本地 smoke 全过并生成 JSON/BVH，8.2）、`html-canvas`（本地 HTML 原型评审画布：目录即版本 + 坐标批注写成 Agent 可读 Markdown + revision CAS，44 单测与本地端到端实测通过，8.2）；淘汰闭源获客 Starter 仓 `LokoSpace-AI-Desktop`（5.8）、1.9 KB 伪越狱壳 `dsh-purge`（1.8）并端掉 9 个伪装 AI 产品刷星/安装器诱导仓（第十一簇，1.0）。详见 [daily-log/2026-12-25.md](daily-log/2026-12-25.md)。

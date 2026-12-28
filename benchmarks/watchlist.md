@@ -6,6 +6,29 @@
 
 ---
 
+## 2026-12-28 · `AgentlyLabs/OpenFactory` — 把“AI 工厂”落成九行可审计标准 + 多 CLI 统一终端，而检查必须能变红（Track A，7.9 / 10）
+
+**候选是什么**：一个 MIT、零依赖的 Node CLI 与 TUI（`@agentlylabs/openfactory` v1.22.0），把 Claude Code、Codex、Grok Build、Antigravity、Gemini CLI、OpenCode 等接到一个终端，查看各账号 5 小时/每周限额与 token 用量；同时用仓库里的纯文本（`AGENTS.md` + `factory/` 角色/工作流 + `STANDARD.md`）定义“软件工厂”，并用九行标准离线审计项目是否具备可交付的 Agent 工程闭环：Find（定时巡检、工具可见）/ Build（产品/设计/安全原则、指令真实、危险操作必停、全新副本可跑）/ Check（自测、第二 Agent 审查）/ Ship（跟进到合并、合并规则）。
+
+**本地实跑已经核实为真的部分**
+- 探针：543★ / 46 fork / 0 issue，3.4 天，181 文件 / 77 源码（0.43）/ 86 文档 / 1.10 MB JS，MIT，`redFlags` 空；`src/` **46 个 `.mjs` / 7,445 行**，`test/` **29 文件 / 5,942 行**；npm 包 1.22.0 已发布（unpacked 797,140 B），`dependencies` 为空、无安装脚本；单作者 67 提交。
+- 本机 CLI 实跑（Node 22，合成 Git 仓库）：`setup --plan` 列出将新增的 `AGENTS.md`/`CLAUDE.md`/`factory/*` 且**零文件变更**；`check` 输出 **0/9 行**及逐行稳定 id 的发现（缺失项、`?` 无法从仓库证明项等）。
+- 测试实跑：全量 `node --test` **408 项 / 405 通过 / 3 失败**（失败为屏幕/时序类用例；本次经 API 拉取时未含 `assets/` 媒体，未完全定位）；核心 4 个测试文件 `audit/core/standard/flow` **64/64 通过**。
+- 源码抽读：`audit.mjs` 九行判定与多部门支持；`accounts.mjs` 调本机 CLI 读用量、以隔离环境变量启动子进程、不读密码/Key；`run.mjs`/`open.mjs`/`screen.mjs` 分角色起新 Agent、按账号限额换号、worktree 隔离；无业务网络请求代码；`docs/measurements.md` 诚实写出作者自测负面结果（Claude Code 加 setup 后耗时约 4 倍、正确率未提升；Codex 12 次中 8 次停在计划/提问）。
+
+**为什么只进观望**
+- **收益未被独立证实**：作者自测显示“更慢但不更正确”，Pull Request/CI/合并路径尚未测试；3.4 天单作者公司仓，无第三方复现。
+- **信噪比偏低**：README 含大量 Agently 公司产品导流与 `utm_source` 链接；多订阅账号轮换需自行核对各服务条款（合规灰区）。
+- **本地全量测试 3 项失败未完全定位**（疑似缺资产/时序）。
+
+**分项**：震撼度 2.2/3、源码真实性 2.8/3、可蒸馏 1.8/2、信噪比与活跃度 1.1/2 = **7.9**
+
+**触发 PASS 的条件**：出现独立对照实验证明 setup 提升交付质量/速度；或补全资产后全量测试全绿并稳定 2 周以上；或第三方团队公开完整使用报告。
+
+**出处**：https://github.com/AgentlyLabs/openfactory （核验日期 2026-12-28；MIT；npm v1.22.0）；完整报告见 [reports/2026-12-28-openfactory.md](reports/2026-12-28-openfactory.md)
+
+---
+
 ## 2026-12-27 · `IanCadle/synth-6k` — 5 KiB 神经细胞自动机 + 126 KiB Blueprint + 523 KiB 12 通道 NTC 统一成 `.s6k` 容器：编解码器本机 fuzz 5/5，但 WebGPU 烘焙与基准对比未本地验证（Track A 参考分，7.9 / 10）
 
 **候选是什么**：一个零依赖 WebGPU 运行时 + 15 个单源 Slang 文件（41 个 compute kernel）+ 一种 `S6K2` 二进制容器，做三档 PBR 贴图工作流：Tier 1 Classic/Ultra（5–11 KiB，GPU 现场训练 8 层 NCA 生成不重复的统计相似贴图）、Tier 2 Blueprint（中位 126 KiB，12 通道 1K PBR）、Tier 3 NTC（中位 523 KiB，12 通道，含 Height/Cutout SDF/HDR Emissive/双角各向异性）与 NTC-4K（2.3–3.8 MiB），GPU 直接烘焙 `bc7-rgba-unorm` / `astc-4x4-unorm`；另带 4,000 例 fuzz 的二进制解码器、`decodeS6kAsync` Worker 解码、反重复与 32×32 局部编辑 API。探针：99★ / 8 fork / 0 issue，1.0 天，507 文件 / **270.3 MB**（`evidence` + `evidence/boards` 214 MB、预设 35 MB、`src` 799 KB、`shaders` 212 KB、`test` 182 KB），MIT，`redFlags` 空，单作者 6 次提交，**未发布到 npm**。

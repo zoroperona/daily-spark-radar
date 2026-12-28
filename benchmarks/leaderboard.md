@@ -2,10 +2,17 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：105 组（**64 PASS** / **16 WATCHLIST** / **25 REJECTED**）
+- **总计实测**：112 组（**67 PASS** / **17 WATCHLIST** / **28 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-28 | gamedev-3d | A | `EddizEge/nobody` | **PASS** | 9.3 / 10 | 零图片/零模型/零运行时库的单文件 3.3 MB HTML：WebGPU 31 波长皮肤光学、GPU 软组织物理、112 个 WGSL、8–90 岁融合；本机 typecheck/build/行数复算一致，隐藏窗口 WebGPU 实渲染出头部轮廓至 22% 进度 | [报告](reports/2026-12-28-nobody.md) |
+| 2026-12-28 | gamedev-3d | A | `mysteropodes/nemo-for-blender` | **PASS** | 8.7 / 10 | 把 After Effects 搬进 Blender：662 个 `.py` / 124,815 行 + 437 测试脚本 + JS 表达式烘焙原生 driver（存盘离开扩展也能播）；本机全量编译与三项静态门禁通过（本机 Blender 4.5.9 < 5.2 未跑运行时） | [报告](reports/2026-12-28-nemo-kit.md) |
+| 2026-12-28 | gamedev-3d | A | `ZSeven-W/op-nova` | **PASS** | 8.0 / 10 | Rust AI 原生游戏引擎：一句话设计→路由本机多 AI CLI 生成→F5 试玩→多端打包，GUI/CLI/16 MCP 共用项目；公开 Godot 24 类差距表与 2D 离屏基准 1.93×；本机无 Rust 未实跑 | [报告](reports/2026-12-28-op-nova.md) |
+| 2026-12-28 | agents-coding | A | `AgentlyLabs/OpenFactory` | WATCHLIST | 7.9 / 10 | 九行可审计“AI 工厂”标准 + 多 CLI 统一终端；本机 CLI `setup --plan`/`check` 实跑正常、核心 64/64 测试通过；但作者自测耗时 4 倍而正确率未升、README 商业导流重、全量测试 3 项未定位 | [报告](reports/2026-12-28-openfactory.md) |
+| 2026-12-28 | prompts-skills | B | `codesiddhant/3d-animator-lite` | REJECTED | Δ -0.9 | 自建合成题「雾夜风暴灯塔」盲测 8.5 vs 9.4：工艺规则让构图/雾/尺度更好，但周期噪声漂移非整周期导致云/雾循环跳变、海面欠采样；原 Skill 还内置付费产品推销话术与禁止再分发许可 | [报告](reports/2026-12-28-3d-animator-lite.md) |
+| 2026-12-28 | hacks-tools | A | 伪装产品刷星与安装器诱导簇「第十四簇」（2 仓） | REJECTED | 1.0 / 10 | `void-editor` + `claude-code-skills`：0 fork / 19 文件 / ~10 KB 跨语言桩；与第十二、十三簇同指纹（439,660 B Click SVG、~10 KB `dom.*.js`、74 秒内同推 `Update installer command URL`）+ Pages 下载按钮 | [报告](reports/2026-12-28-star-farm-14.md) |
+| 2026-12-28 | agents-coding | A | `realMatthewhsu/folkbench-mcp` | REJECTED | 3.2 / 10 | 490★ 但仅 9.7 KB 转发壳（把 MCP 调用 POST 到商业榜单站点，需付费 key）+ 12 语言 SEO README 与返佣赞助页；无本地能力或可独立核验资产 | [报告](reports/2026-12-28-folkbench-mcp.md) |
 | 2026-12-27 | agents-coding | A | `context-dot-dev/blood-browser` | **PASS** | 9.2 / 10 | 用 Blood 从零重写整个浏览器内核压进 26 MB 单文件（1,637 个 `.blood` / 20.6 MB + 603 个测试文件），933 页爬取 29 MB vs Chromium 1,011 MB；本机 arm64 发行版校验一致，截图 11 ms、Canvas/CSS Grid/CDP/MCP 全部实跑通过 | [报告](reports/2026-12-27-blood-browser.md) |
 | 2026-12-27 | gamedev-3d | A | `LegoFighter/pixelart-studio-engine` | **PASS** | 8.7 / 10 | 无内置模型的像素游戏引擎：编码 AI 走本地 MCP 写 Lua，vendored Lua 计数器沙箱（1 亿次调用/256 MB）+ `shot`/`play`/`look` 让 Agent 自己看与试玩；本机 5 个 wasm 校验脚本全过（精灵逐像素、音频逐样本） | [报告](reports/2026-12-27-pixelart-studio-engine.md) |
 | 2026-12-27 | gamedev-3d | A | `UverseLabs/crater` | **PASS** | 8.4 / 10 | 精确谓词网格布尔：闭合输入无需调容差得到闭合流形，同一套 API 跑 CPU/wgpu/WebGPU，40+ 几何操作 + 公开赢/输对照；10.4 MB 核心 Rust + 224 测试文件 + crates.io 1.0.0（本机无 Rust 未实跑） | [报告](reports/2026-12-27-crater.md) |

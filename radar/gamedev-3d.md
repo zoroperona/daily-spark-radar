@@ -4,6 +4,114 @@
 
 ---
 
+## 2026-12-28 · `EddizEge/nobody` — 零图片、零模型、零运行时库：单个 3.3 MB HTML 用 WebGPU 实时画出一个可以捏脸、泼水、从 8 岁拖到 90 岁的人
+
+**一句话震撼点**：没有一张图片、没有 3D 扫描、没有音频文件、页面无任何运行时库——只有 TypeScript + WebGPU + Web Audio，Vite 构建成**单个 3.3 MB HTML**：31 个波长的 Kubelka-Munk 皮肤光学、GPU 上的软组织物理、逐根计算毛发、角膜折射、水/雪/风场与 8/24/58/90 岁融合全部由 112 个 WGSL 着色器实时算出。**本机类型检查与构建通过、单文件 3,354,618 B（gzip 2.49 MB）、行数复算 17,477/392 文件完全一致；隐藏窗口 WebGPU 实开已渲染出头部轮廓/眼部高光/进度条 22%。**
+
+**验真结论**（Track A，四维 **9.3 / 10** → PASS）
+- 确定性探针：70★ / 8 fork / 0 issue，1.0 天，440 文件 / **394 源码（0.96）** / 6 文档 / 6.75 MB，MIT，`redFlags` 空；源码 = TypeScript 5.17 MB + **WGSL 1.56 MB（112 个）**；`npm run count`：17,477 行 / 392 文件（`.wgsl` 5,626 / 112、`.ts` 11,643 / 276、`.css` 208 / 4）；仅 devDependencies（typescript 7、vite 8），运行时零库；单作者 `EddizEge` 3 次提交，无测试/Release。
+- 本地实跑（Node 22，macOS arm64）：`npm ci` 成功；`npm run typecheck` 0 错；`npm run build` 产出 `dist/index.html` **3,354,618 B（gzip 2,490,610 B）**，与 README 宣称一致；`npm run count` 复算一致。用隐藏隔离窗口以 `file://` 打开产物两次（1280×800，各等 10 s 上限），均成功启动 WebGPU 计算并截到**暗背景头部轮廓、双眼高光、受光肩颈与皮肤噪点质感**，进度条 `eyes 20%~22%`（页面提示首访较慢、二次更快；隐藏窗口 10 s 上限内未等到完整人脸）。
+- 源码抽读：`src/cizici/renk.ts` 真实包含 31 个波长（400–700 nm，步长 10 nm）的 `HBO2/HB/X/Y/D65` 数组与两层 Kubelka-Munk→线性 sRGB；`src/doku/ogrenci*.ts` 四个年龄表（各 ~300 KB，表头注明 12000 细纹 / 17196 斑点 / 小网格）；`src/fizik/coz.wgsl` 是真实顶点块下降求解器（节点质量/四面体邻接/23 肌肉 3×8 bit 驱动/接触与嘴唇场）；`src/kil/kil.wgsl` 为 12 字段/根发丝结构逐丝投影；`src/goz/isik.wgsl` 含角膜折射相关 180 项表；`src/kafes/kafa.ts` 注明 3 级细分与 4 年龄差表。README 单列 “What was measured” 坦承测量表来自 Gemini 生成的虚构肖像且测量脚本不公开、代码由 Claude Opus 5.6 编写。
+- 扣分点：本地未跑完完整人脸（隐藏窗口 10 s 上限，仅到 22%）、无自动化测试；1 天新仓、单作者 3 提交；画质数据表不可复现；需 WebGPU + 9 存储缓冲/阶段 + Float16Array（Chrome 135+）。
+- 分项：震撼度与原创性 3.0/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **把“实时不可能”拆成可并行的 GPU 子系统**：控制网格 3 次细分 → 皮肤 31 波长颜色 + 毫米级次表面散射 → GPU 480 Hz 软组织求解 → 逐根发丝计算 → 每帧少量辐照度反弹；每块都是独立 compute shader，可单独降档/关闭。
+2. **拓扑不变、只移顶点**：8/24/58/90 四个头共享同一网格与求解器（物理在 58 岁解算再迁移），所有附着物（皱纹/毛发/水膜）不脱离，年龄滑杆才拖得动。
+3. **测量表替代贴图**：把 AI 生成肖像“量”成细纹/斑点/色网/位移/表情数值表，按真实毫米/波长单位直接算，单文件完全不需要任何图片。
+4. **单 HTML + 首访渐进**：Vite 插件内联 worker 与 WGSL 进一个 HTML；首访多 worker 并行算并写入浏览器存储，弱机降低并发、中断两次后下次保守启动。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（本机已验证）**：
+  ```bash
+  git clone https://github.com/EddizEge/nobody.git && cd nobody
+  npm ci && npm run typecheck && npm run build   # dist/index.html 单文件
+  # 用支持 WebGPU 的 Chrome/Edge 打开（https 或 file:// 均可）
+  ```
+- **技巧 1 · 数值表代替贴图**：把测量/生成结果压缩为数值表随代码分发，以物理单位实时计算，省体积也绕开图片版权与加载。
+- **技巧 2 · 母状态求解 + 位移插值**：多变体（年龄/款式/体型）共用拓扑与求解器，只插值位移表，稳定又便宜。
+- **技巧 3 · 重计算 UX**：阶段进度（eyes/skin/hair…）+ 按硬件探测降并发 + 结果缓存 + 中断后保守启动。
+- **技巧 4 · 单 HTML 打包**：自写 Vite 插件把 worker 入口与 shader 以字符串/Blob 内联，产出可单文件分发的 WebGPU Demo。
+
+**已核实出处**
+- https://github.com/EddizEge/nobody （核验日期 2026-12-28；MIT）
+- 在线 Demo：https://lab.edizegemercan.com/play/nobody/
+- 本机验证：`npm ci` / `typecheck` / `build`（dist/index.html 3,354,618 B）/ `count`（17,477 行 / 392 文件）/ 隐藏窗口 WebGPU 首屏截图（eyes 20–22%）；完整报告见 [reports/2026-12-28-nobody.md](../benchmarks/reports/2026-12-28-nobody.md)
+
+---
+
+## 2026-12-28 · `mysteropodes/nemo-for-blender` — 124,815 行 Python 把 After Effects 搬进 Blender：表达式一次算完烘成原生 driver，存盘离开扩展也能播
+
+**一句话震撼点**：不只是给 Blender 套个 AE 皮肤——合成/图层时间线/表达式/100+ 效果/2D 手绘动画/遮罩/文本动画/3D 场景进 comp/Figma 与 PSD 导入/Rive 导出全部落地（`nemo_kit/` 662 个 `.py` / **124,815 行** + 437 个测试脚本 + QuickJS-ng/JavaScriptCore 表达式引擎），并坚持“存盘后没有扩展也能渲染”的原生数据原则。**本机全量语法编译与三项静态门禁（未定义名/复杂度门禁/翻译占位符）全过；本机 Blender 4.5.9 低于扩展要求 5.2，未在 Blender 内实跑。**
+
+**验真结论**（Track A，四维 **8.7 / 10** → PASS）
+- 确定性探针：178★ / 8 fork / 0 issue，4.6 天，1,737 文件 / 1,161 源码（0.67）/ 379 文档 / 11.67 MB 源码，GPL-3.0-or-later，`hasTests: true`，`redFlags` 空；`nemo_kit/` 971 文件 / 14.18 MB；`tests/` 456 文件（437 个 `.py`，`tests/liste.txt` 637 项）；`nemo_kit/moteurs/lecteur_rive_macos_arm64.dylib` 为真实 Mach-O；`blender_manifest.toml`：`nemo_kit` v0.8.5、`blender_version_min = 5.2.0`。
+- 贡献者 4 位（`mysteropodes` 208、`claude` 46、`salahhim` 7、`gasdyueer` 1）；v0.8.0 → v0.8.5 共 5 个 Release/4 天；CI `.github/workflows/systemes.yml`：Linux/Windows/Win-arm64 构建 QuickJS 轮子与 Rive 读取器 → 打 zip → Blender 5.3.1 在 Ubuntu/Windows 分 8 片跑全部测试。
+- 本机实跑（macOS arm64 / Python 3）：codeload 全量 tarball（1,737 文件）解压；`python3 -m compileall -q nemo_kit moteur langues outils` 退出 0；`tests/noms.py` 0 未定义名；`outils/limites.py` “Rien n'a empiré”；`outils/mots_pieges.py` 0。
+- 源码抽读：`nemo_kit/exprs.py`（表达式整段 compo 一次算完，写入逐帧原生 driver，按依赖指纹重算）；`nemo_kit/js.py` + `moteur/nemo_js.c`（Mac 走系统 JavaScriptCore，Win/Linux 走 QuickJS-ng 轮子，`JSC_usePollingTraps`/`tick` 中断死循环）；`export_rive_formes.py` 真实解析 SVG path 并生成 Rive；`docs/MODULES.md` 689 行 661 条逐文件说明；`CHANGELOG.md` v0.8.5 列出 3D 场景做图层、Figma 链接导入、平滑慢动作、21 种文字动画、18 个效果、3D 复制器、Kitsu 集成、17 种手绘笔刷等。
+- 扣分点：本机 Blender 4.5.9 < 5.2 且无 ffmpeg，Blender 内运行时测试未实跑；4.6 天新仓、主作者单点；仓库 42 MB 含大量演示媒体；代码/注释为法语。
+- 分项：震撼度与原创性 2.6/3、源码真实性 2.7/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **原生数据优先**：comp=Blender 场景、layer=对象、folder=带隐藏控制对象的集合；动画全落成原生曲线/节点/约束/driver，文件脱离扩展仍可播放/渲染，卸载扩展不回滚工程。
+2. **JS 表达式“一次算完、烘焙为 driver”**：JavaScriptCore/QuickJS 一次求值整段 compo 所有帧并写入原生关键帧，播放只插值、渲染与分享不依赖 JS 引擎。
+3. **内部名与界面语言解耦**：存盘属性/节点/字段名永远是法语常量，法/英/中界面由字典生成并做占位符校验，旧名字有兼容映射（`ancien_nom.py`）。
+4. **效果即原生节点 + `fx<编号>_<设置>` 属性**：参数直接挂在对象上，效果节点读取；动画、复制、预合成、撤销全复用 Blender 自身系统。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（需 Blender 5.2+；静态检查本机已验证）**：
+  ```bash
+  git clone https://github.com/mysteropodes/nemo-for-blender.git && cd nemo-for-blender
+  python3 tests/noms.py && python3 outils/limites.py && python3 outils/mots_pieges.py
+  python3 langues/anglais.py && blender --command extension build --source-dir nemo_kit --output-dir dist
+  ```
+- **模式 1 · 重计算一次，持久化为宿主原生数据**：脚本/表达式驱动宿主软件时，预计算整段结果固化成原生关键帧/driver，离线可编辑、零解释器开销。
+- **模式 2 · 内部键稳定常量 + UI 全走字典**：翻译只改显示层，带占位符一致性校验，改名保留旧键映射。
+- **模式 3 · 小 C 桥 + 超时中断嵌脚本引擎**：UTF-8 过边界、`tick` 时间片中止死循环，Mac 用系统 JS 引擎、Win/Linux 用随包 QuickJS。
+- **模式 4 · 把复杂度门禁写进 CI**：每个文件体量/复杂度“只准变好”，配合 8 分片真实宿主测试，适合 AI 高频提交的大型插件仓。
+
+**已核实出处**
+- https://github.com/mysteropodes/nemo-for-blender （核验日期 2026-12-28；GPL-3.0-or-later；v0.8.5）
+- 本机验证：codeload 全量拉取（1,737 文件）；`compileall` 退出 0；`tests/noms.py` / `outils/limites.py` / `outils/mots_pieges.py` 全过；完整报告见 [reports/2026-12-28-nemo-kit.md](../benchmarks/reports/2026-12-28-nemo-kit.md)
+
+---
+
+## 2026-12-28 · `ZSeven-W/op-nova` — 一句话设计 → 调本机多种 AI CLI 生成素材 → F5 立刻试玩 → 打包到 Win/Linux/Android/Web/微信：Rust 写的 AI 原生游戏引擎
+
+**一句话震撼点**：把“AI 做游戏”做成完整闭环的 Rust 引擎：GUI 编辑器、CLI 与 16 个 MCP 工具读写同一份项目（`plan.json` + QuickJS 游戏脚本 + 关卡 JSON），可按任务把策划/生图/建模/战斗脚本路由给本机 Codex、Claude Code、OpenCode 等不同 CLI 并设失败回退；AI 生成的脚本要校验并点击“应用”才转正，打包前可自动通关测试与双分辨率取帧验收。公开 Godot 24 类能力差距表和可复跑离屏基准（1,024 个移动矩形离屏读回 **1,027.4 FPS vs Godot 533.5，约 1.93×**）。**本机无 Rust 且发行版下载受限，未构建/未实跑。**
+
+**验真结论**（Track A，四维 **8.0 / 10** → PASS）
+- 确定性探针：86★ / 17 fork / 0 issue，4.9 天，273 文件 / 133 源码（0.49）/ 87 文档 / 1.24 MB 源码，MIT，`redFlags` 空；探针未识别测试但源码内 **65 处 `#[test]`**；`src/` **69 个 `.rs` / 24,367 行** + `native/` 多端播放器模板（C/Java/Swift/JS）+ Python 检查脚本；Cargo 依赖 `.deps/op/...`（由 `scripts/prepare.sh` 锁定上游 OP Studio 与 Jian UI 提交拉取，不在本仓）。
+- 贡献者 3 位（`Kayshen-X` 29、`finiking` 1、`xdgf558` 1），31 次提交；5 个 Release（v0.1.1 → **v0.3.1**，macOS/Windows/Linux 编辑器 + 源码包 + `SHA256SUMS`）；CI 覆盖模板离线检查、Win32 播放器自测、Linux/Win 播放器编译、三端编辑器构建、Chrome 回放战斗与微信页面逻辑。
+- 文档抽读：`docs/godot-coverage.md` 按 Godot 24 大类逐项写清能力与缺口（无刚体关节、无通用音频接口、无用户着色器、无多人等）；`benchmarks/field/README.md` 给出可复跑脚本与三轮采样、逐帧 RGB 校验、长测数据（P95 1.391 vs 2.526 ms、物理内存 75.6 vs 244.0 MiB），并明确窄口径不可外推；`docs/scheduling.md` 写清模型路由只检测本机工具与登录状态、不存凭据、点击确认才消耗额度、敏感项目可停用服务。
+- 扣分点：核心渲染/UI 在上游仓库、本仓不含；本机无 Rust 未构建，Release 二进制经 API 下载约 6.6/39.3 MB 超时未完成；单主作者、4.9 天新仓、48 MB 仓库以截图/示例资产为主。
+- 分项：震撼度与原创性 2.3/3、源码真实性 2.4/3、可蒸馏 1.7/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **一份项目，三种入口**：GUI / CLI / 16 个 MCP 工具操作同一目录；AI 产物先入草稿，校验通过且人点“应用”后才写正式关卡，兼顾自动化与可控。
+2. **任务级模型路由**：策划/提示词/图像/3D/战斗脚本各有优先列表，可指定不同本机 CLI/模型，失败顺延、可关自动补位；配置只存路由不存凭据。
+3. **自我验收再导出**：打包前自动通关测试、双分辨率取帧、生成评审意见与回放记录；脚本在 QuickJS 受限绘制接口内运行。
+4. **可执行基准 + 差距表**：拆解脚本准备/绘制读回耗时，公开可复跑脚本与原始汇总，并把与 Godot 的差距逐项公开，不把“AI 能写”混同“引擎能做”。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（需 Rust ≥ 1.94；本机未构建）**：
+  ```bash
+  git clone https://github.com/ZSeven-W/op-nova.git && cd op-nova
+  scripts/prepare.sh && cargo test --release --locked
+  op-nova --project <目录> demo 3D
+  op-nova --project <目录> package '{"target":"web"}'
+  ```
+- **模式 1 · 项目目录即协议**：玩法、脚本、关卡、构建产物同目录，GUI/CLI/MCP 共用；AI 产物先进草稿再人工提升。
+- **模式 2 · 任务级模型路由 + 失败回退**：每类任务独立有序候选与“自动补位”开关，配置不落凭据。
+- **模式 3 · 打包前自动验收**：通关脚本 + 多分辨率取帧 + 评审意见，让“可玩”变成机器可复核。
+- **模式 4 · 窄口径基准写清边界**：公开测试场景、脚本与原始数据，同时在文档写明不能外推到什么。
+
+**已核实出处**
+- https://github.com/ZSeven-W/op-nova （核验日期 2026-12-28；MIT；v0.3.1）
+- 本机核实：codeload 全量源码 tarball（43.9 MB）、`Cargo.toml`/`src/` 69 `.rs` 24,367 行、CI 配置、Release 元数据；完整报告见 [reports/2026-12-28-op-nova.md](../benchmarks/reports/2026-12-28-op-nova.md)
+
+---
+
 ## 2026-12-27 · `LegoFighter/pixelart-studio-engine` — 没有内置模型的像素游戏引擎：编码 AI 用 MCP 写 Lua，引擎沙箱跑起来并让 Agent 自己「截图试玩」
 
 **一句话震撼点**：一个「不内置任何模型、不收 API Key」的像素游戏引擎——你的编码 AI（Claude / Codex / Cursor 等 MCP 客户端）用 Lua 写游戏，引擎用**改了计数器的 vendored Lua 5.4 沙箱**运行（每次 `init/update/draw` 限 1 亿次循环与函数调用、256 MB 内存），再通过本地 MCP 的 `shot`（无窗口出图）、`play`（Agent 自己按键试玩并生成小影片）、`look/listen` 回传画面与声音，最后打包 Linux / Windows / Web。**本机 Node 实跑仓内提交的 Web 播放器 wasm：5 个一致性脚本全过——精灵逐像素、音乐/音效/16 个提示音与桌面端逐样本一致。**

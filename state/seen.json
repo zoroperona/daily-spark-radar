@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-27T01:00:00.000Z",
-  "lastUpdatedAt": "2026-12-27T01:00:00.000Z",
+  "lastCheckedAt": "2026-12-28T01:00:00.000Z",
+  "lastUpdatedAt": "2026-12-28T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -229,7 +229,15 @@
     "IanCadle/synth-6k",
     "LegoFighter/pixelart-studio-engine",
     "Serion89/gamedev",
-    "UverseLabs/crater"
+    "UverseLabs/crater",
+    "AgentlyLabs/OpenFactory",
+    "realMatthewhsu/folkbench-mcp",
+    "margaretthompson1990/claude-code-skills",
+    "eastcore90/void-editor",
+    "EddizEge/nobody",
+    "mysteropodes/nemo-for-blender",
+    "codesiddhant/3d-animator-lite",
+    "ZSeven-W/op-nova"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -460,7 +468,15 @@
     "https://github.com/IanCadle/synth-6k",
     "https://github.com/LegoFighter/pixelart-studio-engine",
     "https://github.com/Serion89/gamedev",
-    "https://github.com/UverseLabs/crater"
+    "https://github.com/UverseLabs/crater",
+    "https://github.com/AgentlyLabs/OpenFactory",
+    "https://github.com/realMatthewhsu/folkbench-mcp",
+    "https://github.com/margaretthompson1990/claude-code-skills",
+    "https://github.com/eastcore90/void-editor",
+    "https://github.com/EddizEge/nobody",
+    "https://github.com/mysteropodes/nemo-for-blender",
+    "https://github.com/codesiddhant/3d-animator-lite",
+    "https://github.com/ZSeven-W/op-nova"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -567,7 +583,14 @@
     "synth-6k",
     "gamedev-skill",
     "star-farm-13",
-    "roblox-script-lure"
+    "roblox-script-lure",
+    "nobody",
+    "nemo-kit",
+    "op-nova",
+    "openfactory",
+    "3d-animator-lite",
+    "star-farm-14",
+    "folkbench-mcp"
   ],
   "entries": [
     {
@@ -1731,6 +1754,83 @@
         "marmolesarnas/roblox-shaders",
         "grazingdeath/voxel-wars-script"
       ]
+    },
+    {
+      "date": "2026-12-28",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "EddizEge/nobody",
+      "verdict": "PASS",
+      "score": 9.3,
+      "slug": "nobody",
+      "report": "benchmarks/reports/2026-12-28-nobody.md"
+    },
+    {
+      "date": "2026-12-28",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "mysteropodes/nemo-for-blender",
+      "verdict": "PASS",
+      "score": 8.7,
+      "slug": "nemo-kit",
+      "report": "benchmarks/reports/2026-12-28-nemo-kit.md"
+    },
+    {
+      "date": "2026-12-28",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "ZSeven-W/op-nova",
+      "verdict": "PASS",
+      "score": 8.0,
+      "slug": "op-nova",
+      "report": "benchmarks/reports/2026-12-28-op-nova.md"
+    },
+    {
+      "date": "2026-12-28",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "AgentlyLabs/OpenFactory",
+      "verdict": "WATCHLIST",
+      "score": 7.9,
+      "slug": "openfactory",
+      "report": "benchmarks/reports/2026-12-28-openfactory.md"
+    },
+    {
+      "date": "2026-12-28",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "codesiddhant/3d-animator-lite",
+      "verdict": "REJECTED",
+      "delta": -0.9,
+      "baselineScore": 9.4,
+      "treatmentScore": 8.5,
+      "slug": "3d-animator-lite",
+      "report": "benchmarks/reports/2026-12-28-3d-animator-lite.md",
+      "task": "synthetic-procedural-lighthouse-loop"
+    },
+    {
+      "date": "2026-12-28",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "cluster:2-repos-star-farm-14",
+      "verdict": "REJECTED",
+      "score": 1.0,
+      "slug": "star-farm-14",
+      "report": "benchmarks/reports/2026-12-28-star-farm-14.md",
+      "repos": [
+        "eastcore90/void-editor",
+        "margaretthompson1990/claude-code-skills"
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "realMatthewhsu/folkbench-mcp",
+      "verdict": "REJECTED",
+      "score": 3.2,
+      "slug": "folkbench-mcp",
+      "report": "benchmarks/reports/2026-12-28-folkbench-mcp.md"
     }
   ]
 }
