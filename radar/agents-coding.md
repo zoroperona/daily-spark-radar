@@ -4,6 +4,44 @@
 
 ---
 
+## 2026-12-29 · `sherwinvishesh/bungee` — 可以“倒带”的桌面 Agent：每步动作先写可撤销 journal、文件改动进 vault、回读验证才能 snap back
+
+**一句话震撼点**：桌面 Agent 的关键不只是会点，而是**可回滚、可审计、可拒绝**：每次改状态前先把“改前值 + 逆转指令”写入磁盘 `journal.jsonl`、被覆盖文件进 vault；Snap back 逆放并逐步回读验证，首个失败即停并报告剩余步骤，用户在之后手动改过的东西不动，不可逆动作（发送/支付/发布/永久删除）执行时即标记并需审批。安全规则（never / always ask / 18 语风险标签）写死在代码层，模型只能提高谨慎；控制通道（CLI/MCP/coding agent）物理上没有 approve 能力。**本机实跑测试套件：111 个文件 110 通过，2,534 项通过 / 1 项失败（环境差异：本机已登录 codex）/ 9 跳过，15.25 s 跑完。**
+
+**验真结论**（Track A，四维 **8.8 / 10** → PASS）
+- 确定性探针：694★ / 111 fork / 0 open issues，5.9 天，593 文件 / 463 源码（0.78）/ 5.19 MB 源码，Apache-2.0，`hasTests: true`，`redFlags` 空；TypeScript 3.69 MB（351 文件）+ Go 475 KB（46）+ JS 400 KB + HTML 390 KB + Swift 220 KB（24）；单作者 `sherwinvishesh` 273 贡献，1 个 Release（v1.0.0）。
+- 本机实跑（macOS arm64 / Node 22.19 / npm 11.19）：`npm ci --ignore-scripts` 因 workspace 版本号不一致报 `404 @bungee/agents@0.1.0`（`packages/*` 声明 1.0.0，依赖写 0.1.0）；临时副本统一版本后 `npm install --ignore-scripts`（533 包）→ `npx vitest run`：**111 文件 110 通过 / 1 失败；2,534 passed / 1 failed / 9 skipped（2,544）**；唯一失败为 `hired-agent.test.ts` 期望“codex 未找到”但本机有 codex 登录态，属环境差异。
+- 架构抽读：`ARCHITECTURE.md` 三进程模型——Electron 主进程（唯一可信审批窗口，校验可信手势/聚焦/布防延时）+ 独立 utility 引擎（模型 provider、driver、journal、vault、文件工具、语音）+ 桌面 helper（macOS Swift / Win+Linux Go，JSON-lines stdio，无障碍树/带标记键鼠/ScreenCaptureKit 截窗/listen-only 事件监听）；CLI 与 MCP 经 0700 目录 Unix socket + 随机 token 通信，无 TCP 端口、无 approve 方法。
+- 闭环：瞬时命令（53 条，中位 175 ms，无模型）→ Look（无障碍树优先，过薄才附图并涂黑密码框，排除隐私窗口）→ 模型流式动作解析（截断行不执行）→ 目标解析 → 代码闸门 → 审批后重读界面（防 TOCTOU）→ **先写 journal 再执行** → 等待界面稳定再回读；“完成”需检查后成立；同目标同动作 3 次无效即停问。
+- 测试：`packages/core`（引擎/gate/journal/snapback/instant/parser/vault/control）、`driver`（FakeDesktop 场景）、`providers`（假服务器）、`cli`、`bench`（129 任务 Gauntlet 代码判分）、`apps/desktop`；README 自报 Drive 模式 118 任务完成 107、32 密封新任务完成 31、268 次真屏 0 有害步骤（自报未独立复核）。
+- 扣分点：未跑真实 Electron 桌面/语音/无障碍链路；Windows/Linux helper 作者自述已构建但未真机运行；macOS 仅单机测试；`npm ci` 开箱失败（workspace 版本不一致）；单作者 5.9 天首版。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.3/2。
+
+**核心原理拆解**
+1. **先记账再动手（write-ahead journal）**：改状态前落盘 `{step, app, target, before, reverse, irreversible?}`；文件覆盖先复制进 vault；撤销仅按账本逆放并逐步回读确认，崩溃后仍可从磁盘 journal 恢复。
+2. **审批收口到唯一可信窗口**：批准需窗口聚焦 + 可信用户事件 + 布防延时；批准后立即重读目标状态，不一致即取消；此后所有执行通道都绕不过该闸门。
+3. **安全规则在代码层、模型只能加严**：never / always ask / 18 语风险词在 `gate/gate.ts` 判定，模型标记只能提高 caution；控制通道不暴露 approve。
+4. **无障碍优先、截图为辅 + listen-only 监听**：动作先走无障碍 API，控件树太薄才给截图；事件监听只旁听不吞键，Bungee 自己的事件带标签以区分用户输入，Drive 模式下用户一动鼠标即暂停。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**：`npx bungee-irci`（Node ≥ 22，macOS 14+ Apple Silicon 或 Linux X11）；从源码测试先把各 `@bungee/*` workspace 版本统一到 0.1.0 再 `npm install --ignore-scripts && npx vitest run`。
+- **直接可抄的 Agent 安全模板**：
+  ```text
+  1) 每个写操作前落盘 journal：{step, app, target, before, reverse, irreversible?}；文件覆盖先备进 vault。
+  2) 撤销最新优先、每步回读验证；首个失败即停并报告剩余步；不覆盖用户之后的手动修改。
+  3) 风险判定（永不/必问/18 语关键词）放代码层，模型输出只能提高谨慎等级。
+  4) 用户批准后、执行前重读目标状态；与批准时不同则取消。
+  5) 同一动作同目标连续 3 次无效即停并询问；“完成”必须经回读验证。
+  ```
+- **工程借鉴**：把桌面/浏览器 helper 做成独立进程 + JSON-lines，主进程只管 UI 与审批；控制通道设计成“物理上没有 approve 方法”；审批窗显示动作/目标/应用/小图后再二次确认。
+
+**已核实出处**
+- https://github.com/sherwinvishesh/bungee （核验日期 2026-12-29；Apache-2.0；Release v1.0.0）
+- 关键文件：`ARCHITECTURE.md`、`packages/core/src/engine/{journal,snapback,undo-plan,gate}.ts`、`apps/desktop/test/*`、npm `bungee-irci`
+- 完整报告：[benchmarks/reports/2026-12-29-bungee.md](../benchmarks/reports/2026-12-29-bungee.md)
+
+---
+
 ## 2026-12-27 · `context-dot-dev/blood-browser` — 用 Blood 从零重写整个浏览器内核，压进单个 26 MB 二进制，933 页爬取只占 29 MB 内存
 
 **一句话震撼点**：HTML tokenizer、CSS 级联、布局、光栅、字体整形、完整 JS 引擎（字节码 + hidden class + 标记清扫 GC）、TLS、WebCrypto 全部用 Blood 自研，**不含 Chromium**，单个 26 MB 可执行文件；933 页爬取 **29 MB vs 无头 Chromium 1,011 MB（34× 省内存）**、启动到出图 20 ms vs 144 ms，并且直接讲 CDP / WebDriver / MCP——现有 Playwright / Puppeteer / Selenium 脚本改一行地址就能接。**本机官方 macOS arm64 发行版实测：SHA-256 与 `SHA256SUMS` 一致，`html example.com` 1.13 s、800×400 截图 11 ms、Canvas 2D 像素与 CSS Grid 布局精确、CDP 建页/导航/evaluate/截图与 MCP `tools/list` 全部成功。**

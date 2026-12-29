@@ -17,17 +17,17 @@
 
 | 赛道 | 关注重点 | 已收录 | 入口 |
 | :--- | :--- | :---: | :--- |
-| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 19 | [radar/agents-coding.md](radar/agents-coding.md) |
-| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 36 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 20 | [radar/agents-coding.md](radar/agents-coding.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 38 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
 | **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 1 | [radar/prompts-skills.md](radar/prompts-skills.md) |
-| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 11 | [radar/hacks-tools.md](radar/hacks-tools.md) |
+| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 12 | [radar/hacks-tools.md](radar/hacks-tools.md) |
 
 ### 验真档案与日志
 
 - **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
-- **全量验真总榜（112 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
-- **观望 / 条件受限档案（17 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
-- **打假 / 淘汰档案（28 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
+- **全量验真总榜（126 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **观望 / 条件受限档案（22 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
+- **打假 / 淘汰档案（33 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
 - **每日巡检日志**：[daily-log/](daily-log/)
 
 ---
@@ -55,6 +55,7 @@ node scripts/sanitize_check.mjs
 
 ## 最近更新
 
+- **2026-12-29** — 4 条震撼信号入主库：`assemblium`（27 万行纯 NASM 汇写的完整浏览器压进 896.9 KB 静态 ELF、零 libc，实现 TLS 1.3/HTTP3、CSS Grid、JS/WASM/WGSL JIT 与 10 工具 MCP；本机 macOS 发行版 SHA-256 一致、Rosetta 下实跑截图/实时 HTTPS/a11y/SOM/json，9.2）、`claymation`（纯代码 SDF 黏土 + 12 fps 停格/boil + 微距镜头，给 three.js 与编码 Agent；本机 npm 实装 1.5 s 渲出黏土兔 PNG、loopcheck 0.1× 闭合，9.1）、`bungee`（可倒带的桌面 Agent：动作前落盘 journal + 文件 vault + 回读快照倒放，18 语风险闸门在代码层；本机 vitest 2,534 项通过，8.8）、`procedural-webgpu-vegitation`/Ravine（浏览器实时雨林瀑布：GPU 6.25 cm 有限体积浅水方程 + 3D 气泡流 + 千万面程序化植被，21 个物理断言测试，8.3）；`openblocks-ui`（7.9，QuickJS 沙箱生成式 UI 构建与 22/22 测试通过，但“MIT + NO CLAUDE”许可排除 Anthropic 相关方）、`BUADive`（7.7，Rust 语音转向桌面 Agent，无 LICENSE）、`ai-minigame-publisher`（7.5，13 平台小游戏发布编排器打包实跑通过）、`reva`（7.2，Docker 隔离逆向工作台，核心 66 MB 引擎闭源预编译）、`not-just-x`（Track B，Δ +1.4）进观望；淘汰薄导流 Skill `viral-hook-launch`（4.4）/`cinematic-scroll`（3.8）、67 B 伪破甲壳 `dsh-pojia`（1.5）、游戏脚本诱导簇 `beeswarm`+`jujutsu-shenanigans-script`（1.0）与带 DLL/加密载荷的伪 Panda3D 仓 `panda3d-game-engine`（1.0）。详见 [daily-log/2026-12-29.md](daily-log/2026-12-29.md)。
 - **2026-12-28** — 3 条震撼信号入主库：`nobody`（零图片/零模型/零运行时库的单文件 3.3 MB HTML：WebGPU 31 波长皮肤光学、GPU 软组织物理、112 个 WGSL、8–90 岁同拓扑融合；本机 typecheck/build/行数复算一致，隐藏窗口 WebGPU 实渲染出头部轮廓与 22% 进度，9.3）、`nemo-for-blender`（124,815 行 Python 把 After Effects 搬进 Blender：662 个模块 + 437 个测试脚本 + JS 表达式烘焙原生 driver，存盘离开扩展也能播；本机全量编译与三项静态门禁通过，8.7）、`op-nova`（Rust AI 原生游戏引擎：一句话设计→路由本机多 AI CLI 生成→F5 试玩→多端打包，GUI/CLI/16 MCP 共用项目；公开 Godot 24 类差距表与 2D 离屏基准 1.93×，8.0）；`OpenFactory`（7.9，九行可审计 AI 工厂标准 + 多 CLI 统一终端，CLI 与核心测试实跑通过但收益未独立证实、导流偏重）进观望；淘汰 `3d-animator-lite`（Track B，自建灯塔合成题盲测 Δ -0.9，周期噪声循环跳变 + 内置付费推销话术与禁再分发许可）、刷星/安装器诱导簇「第十四簇」（2 仓，1.0）与商业榜单转发壳 `folkbench-mcp`（3.2）。详见 [daily-log/2026-12-28.md](daily-log/2026-12-28.md)。
 - **2026-12-27** — 3 条震撼信号入主库：`blood-browser`（用 Blood 从零重写整个浏览器内核并压进单个 26 MB 二进制：1,637 个 `.blood` / 20.6 MB + 603 个测试文件，933 页爬取 29 MB vs Chromium 1,011 MB，本机 arm64 发行版校验一致、截图 11 ms、Canvas/CSS Grid/CDP/MCP 全部实跑通过，9.2）、`pixelart-studio-engine`（没有内置模型的像素游戏引擎：编码 AI 走本地 MCP 写 Lua，vendored Lua 计数器沙箱 + `shot`/`play`/`look` 让 Agent 自己看与试玩，本机 5 个 wasm 校验脚本全过——精灵逐像素、音频逐样本，8.7）、`crater`（精确谓词网格布尔：闭合输入无需调容差得到闭合流形，同一套 API 跑 CPU/wgpu/WebGPU，40+ 操作 + 公开赢/输对照，10.4 MB 核心 Rust + 224 测试文件 + crates.io 1.0.0，8.4）；`synth-6k`（7.9，编解码器 fuzz 5/5 与 132 预设解码通过，但 WebGPU 烘焙与基准对比未本地验证、270 MB 仓库）与 `Serion89/gamedev`（Track B，Δ +0.6，手感/像素/反馈显著变好但体量翻倍与领域错位）进观望；淘汰 5 仓刷星/安装器诱导簇「第十三簇」（1.0）与 2 仓 Roblox 脚本/外挂诱导下载簇（1.0）。详见 [daily-log/2026-12-27.md](daily-log/2026-12-27.md)。
 - **2026-12-26** — 5 条震撼信号入主库：`bloodshot`（用 Blood 写整座影视工作室：帧 = 时间戳纯函数，253k 行 Blood + 111 测试文件 + 0 Python，官方 arm64 二进制路径追踪静帧 0.95 s 且两次渲染哈希一致、150 帧成片 2.8 s、CPU 预检 CLEAN，9.0）、`t3os`（给 Agent 的无头操作系统：每会话私有 X 屏 + 断开即销毁 + Agent 安装剧本 PLAYBOOK，本机 13 个测试文件 161 项单测全过、CI 每夜 VM 真安装，8.6）、`dormer`（确定性渲染引擎：不可变帧 + 重放日志分叉 + 手动时钟 + 不截图的布局审计，16.5k 行 Rust、117 Rust 测试、18/18 WPT 像素对照，8.5）、`magic-scraper`（给 Agent 的本地抓取器：记录+证据双校验和、strict 先扣后审、7 工具 MCP 渐进披露、默认拒私网，本机 206 项单测与合成站点实测通过，8.3）、`deslop-ui`（Track B 首个 PASS：77 行去界面 AI 味硬约束，盲评 7.9→9.8、Δ +1.9，渐变 7→0/阴影 10→0/徽章 5→0/文案 541→300 字）；淘汰 4 仓刷星/安装器诱导簇「第十二簇」（1.0）、93 B 伪越狱壳 `deepseek-harness-pojia`（1.5）与 0 源码随机提交诱导仓 `minecraft-shader-pack-resource-pack`（1.0）。详见 [daily-log/2026-12-26.md](daily-log/2026-12-26.md)。

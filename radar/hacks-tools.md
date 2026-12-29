@@ -4,6 +4,44 @@
 
 ---
 
+## 2026-12-29 · `abedelez/assemblium` — 27 万行纯 NASM 汇编写成的完整浏览器：896.9 KB 静态二进制、零 libc，跑通 TLS 1.3/HTTP3、CSS Grid、JS/WASM/WGSL JIT 与 MCP
+
+**一句话震撼点**：不是玩具——75 个 `.asm` / **270,628 行纯 x86-64 NASM**（0 libc / 0 C / 0 外部库）实现 HTML5 + CSS4 级联/Grid/Flex、ES2022 JS 引擎、WASM+WASI、三重 W^X JIT（JS / WASM / WebGPU WGSL→AVX2）、后量子混合 TLS 1.3 + HTTP/3 + Brotli、H.264 Main + AAC-LC + MSE、PDF、MV3 扩展、CDP/Playwright 与 10 工具 MCP。**本机下载 Release v0.10.1 macOS x86-64 包：SHA-256 校验一致、单文件 1,007,840 B 仅链系统框架；在 Rosetta 2 下实跑 `--version`、本地合成页 CSS Grid 截图（1280×800）、实时 HTTPS `example.com` 截图 + markdown、`--a11y` 可访问性树（button/link/textbox 含坐标）、`--screenshot-som` 与 `--json --select` 全部成功。**
+
+**验真结论**（Track A，四维 **9.2 / 10** → PASS；雷达原归 `gamedev-3d`）
+- 确定性探针：106★ / 6 fork / 3 open issues，1.2 天，196 文件 / 34 源码（0.17，仓内含 5.3 MB 截图与 1.9 MB GIF/MP4）/ 7.1 MB 源码，MIT，`hasTests: true`，`redFlags` 空；探针语言：Assembly 6.59 MB + Python 583 KB（27 个测试脚本）+ C++/PS/Shell 少量。
+- 源码清点：**75 个 `.asm` + 4 个 `.inc` = 270,628 行**（`.asm` 265,870 行）；最大 `src/js/vm.asm` 25,249 行、`src/dom/css.asm` 20,272、`src/js/es_std.asm` 18,328、`src/render/layout.asm` 16,940、`h264.asm` 12,308、`devtools.asm` 9,389、`cdp.asm` 7,486、`webgpu.asm` 7,439、`svg.asm` 7,149、`pdf_view.asm` 6,815、`http.asm` 6,675 行；无 `.o/.a/.so/.bin` 预编译桩；50 个文件直接封装 `syscall`；单作者 `abedelez` 20 提交（12-27T20:51Z→12-28T23:08Z），3 个 Release（v0.9.1→v0.10.1）。
+- 本机实跑（macOS arm64 + Rosetta 2）：Release tarball 548,096 B，`shasum -a 256 -c SHA256SUMS` **OK**；解出 Mach-O x86_64 `assemblium` **1,007,840 B**，`otool -L` 仅 `libSystem/libobjc/AppKit/CoreGraphics/Foundation/AudioToolbox`；合成 HTML（深色背景、三列 CSS Grid、圆角卡片）→ 1280×800 PNG 46,243 B 视觉正确；`https://example.com/` → PNG 53,429 B + 正文（与改版后真实页面一致）；`--a11y` 输出 `[e1] button "Save" (36,110,61,32)`、`[e2] link "Learn more"`、`[e3] textbox "Name"`；`--screenshot-som` 产出叠加标注后的不同 PNG；`--json --select ".card"` 返回选择文本 + JSON 元数据。
+- 源码抽读：`src/net/tls13.asm` 真实含 SHA-256 常量、X25519 4×64-bit 肢、ChaCha20-Poly1305、TLS 1.3 Client 与 `mlkem768_keygen/decaps`；`Makefile` 列 51 个共享 NASM 模块并按 `elf64/win64/macho64` 跨平台汇编；`src/main.asm` 汇入 HTTP3/JS/WASM/渲染/PDF/CDP/MCP/`serve`/X11/Wayland；`tests/` 27 个 Python 测试 + fuzz。
+- 扣分点：本机无 `nasm` 未从源码重建、未跑 36 个测试套件/CDP/MCP/Playwright/WASM/WebGPU JIT/H.264/PDF/MV3；**macOS 发行版无头模式每次调用实测约 15–16 s**（连本地文件和 `--timeout 500` 也如此），与 README Linux 10.6 ms 严重不符且原因未明；单作者 1.2 天超新仓；README 基准表营销密度高（但附诚实限制清单）。
+- 分项：震撼度与原创性 3.0/3、源码真实性 2.7/3、可蒸馏 2.0/2、信噪比与活跃度 1.5/2。
+
+**核心原理拆解**
+1. **51 个 ABI 统一的纯汇编共享模块 + 三套 OS 后端**：共享模块只用内部 System V AMD64 ABI、不发系统调用，Linux 原始 syscall / Win64 / macOS libSystem 三套后端提供同一 80 符号 OS 合约，同一份核心可跨三平台汇编。
+2. **自研最小网络与媒体栈**：混合后量子 TLS 1.3 + X.509 fail-closed 校验、QUIC v1/HTTP3、HTTP2、Brotli/gzip、DNS、代理/ Cookie；H.264 Main CABAC + AAC-LC + fMP4/MSE 全自写，无 OpenSSL/FFmpeg。
+3. **三重 W^X JIT**：JS→x86-64、WASM→x86-64、WGSL→8-wide AVX2/FMA3，代码页先 RW 后翻 RX，零 RWX 映射；内置 unmodified DOOM/SQLite WASM 与 React/Preact/htmx 用例。
+4. **浏览器即 Agent 工具**：`--a11y` 序号引用树、`--screenshot-som` 外侧避让编号截图、`--mcp` 10 个有状态 stdio 工具、`--serve` 常驻 `/v1/{fetch,markdown,screenshot,a11y,extract}`、CDP 兼容 Playwright `connectOverCDP`。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（本机已验证 macOS x86-64 发行版；生产优先 Linux x86-64 原生）**：
+  ```bash
+  ./assemblium --headless --screenshot shot.png https://example.com
+  ./assemblium --headless --markdown https://example.com/
+  ./assemblium --headless --a11y --screenshot-som som.png https://example.com/
+  ./assemblium --mcp        # 接入 Claude Code / Cursor / Codex（10 工具）
+  ./assemblium serve --port 8080   # /v1/fetch /v1/markdown /v1/a11y /v1/extract
+  ```
+- **可抄模式 1 · Set-of-Mark + 编号引用**：截图标注画在元素外侧、避免遮挡文字；同时给文本树 `[e1] role "name" (x,y,w,h)`，让视觉定位与 DOM 动作共享同一引用。
+- **可抄模式 2 · 精简有状态 MCP 工具集**：`fetch/links/screenshot/eval/snapshot/click/type/scroll/wait/navigate` 十件套 + 有状态会话，比“整页截图 + 坐标点击”省 token 且可回放。
+- **可抄模式 3 · `serve` 常驻抓取服务**：免冷启动 JSON API，适合 Agent 后台批量抓取/截图/抽取；源码里“页面零权限/所有 I/O 走宿主合约”的设计也值得借鉴。
+
+**已核实出处**
+- https://github.com/abedelez/assemblium （核验日期 2026-12-29；MIT；Release v0.10.1）
+- 关键文件：`src/main.asm`、`src/net/tls13.asm`、`Makefile`、`tests/*.py`、Release `SHA256SUMS`
+- 完整报告：[benchmarks/reports/2026-12-29-assemblium.md](../benchmarks/reports/2026-12-29-assemblium.md)
+
+---
+
 ## 2026-12-26 · `Abomination81/magic-scraper` — 给 Agent 的本地抓取器：每条记录带证据校验和，strict 模式先扣后审，100+ 专家工具收进 7 个 MCP 入口
 
 **一句话震撼点**：它不把"抓到数据"当终点，而是把**字段级证据链**做进默认流程——记录与来源证据分文件落盘、各自 SHA-256，读回时 `verify_full` 同时校验，价格与币种必须来自同一 offer、SKU 保留前导零；`strict` 模式只要缺必填字段或映射不确定就**整批暂扣进 `review_records`、零导出**，并强制调用方先读 `stop / coverage / warnings` 再谈完整性。**本机实测离线示例校验和通过、206 项单测全绿、本地合成两页站点 strict 暂扣与非 strict 导出/哈希校验均按文档生效，且默认拒绝 127.0.0.1 防 SSRF。**

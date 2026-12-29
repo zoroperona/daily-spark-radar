@@ -2,10 +2,24 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：112 组（**67 PASS** / **17 WATCHLIST** / **28 REJECTED**）
+- **总计实测**：126 组（**71 PASS** / **22 WATCHLIST** / **33 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-29 | hacks-tools | A | `abedelez/assemblium` | **PASS** | 9.2 / 10 | 27 万行纯 NASM 汇编的完整浏览器：896.9 KB 静态 ELF、零 libc，TLS1.3/HTTP3/CSS Grid/JS+WASM+WGSL JIT/MCP；本机 macOS 发行版 SHA-256 一致，Rosetta 下实跑截图/实时 HTTPS/a11y/SOM/json（macOS 无头每次 15–16 s 待修） | [报告](reports/2026-12-29-assemblium.md) |
+| 2026-12-29 | gamedev-3d | A | `fournarin/claymation` | **PASS** | 9.1 / 10 | 纯代码 SDF 黏土 + 12 fps 停格/boil + 微距镜头，给 three.js 与编码 Agent；本机 npm 1.5.0 实装 1.5 s 渲出黏土兔 PNG，loopcheck 0.1× 闭合；942★/12 贡献者，公开 10 题含失败评测 | [报告](reports/2026-12-29-claymation.md) |
+| 2026-12-29 | agents-coding | A | `sherwinvishesh/bungee` | **PASS** | 8.8 / 10 | 可倒带的桌面 Agent：动作前落盘 journal + 文件 vault、snap back 逐步回读、18 语风险闸门在代码层、控制通道无 approve；本机 vitest 111 文件 2,534 项通过（1 项环境差异失败） | [报告](reports/2026-12-29-bungee.md) |
+| 2026-12-29 | gamedev-3d | A | `diffusionstudio/procedural-webgpu-vegitation`（Ravine） | **PASS** | 8.3 / 10 | 浏览器实时雨林瀑布：60 Rust + 41 WGSL，GPU 6.25 cm 有限体积浅水方程 + 3D 气泡流 + 千万面程序化植被，21 个含物理断言测试；本机无 Rust 未构建，预览图核对高完成度 | [报告](reports/2026-12-29-ravine.md) |
+| 2026-12-29 | hacks-tools | A | `XiaoDuoYa/openblocks-ui` | WATCHLIST | 7.9 / 10 | 聊天回答嵌 QuickJS 沙箱 JSX 的生成式 UI（32 MB/时间截止/严格白名单），本机构建 + 22/22 测试通过；但许可证“MIT + NO CLAUDE”明确排除 Anthropic 相关方 | [报告](reports/2026-12-29-openblocks-ui.md) |
+| 2026-12-29 | agents-coding | A | `AliSharjeell/BUADive` | WATCHLIST | 7.7 / 10 | Rust 桌面 Computer-Use Agent：~3 词增量语音转向、嵌套打断、语义等待、0 ms 预压缩；166 Rust 文件 + 5 Release 带摘要，但 **无 LICENSE** 且本机无法编译/实跑 | [报告](reports/2026-12-29-buadive.md) |
+| 2026-12-29 | agents-coding | A | `paipiange2/ai-minigame-publisher` | WATCHLIST | 7.5 / 10 | 2,015 行零依赖编排器覆盖 13 小游戏平台打包/发布台/确认门禁；本机 6/6 测试与 13 平台 pack 实跑通过，真实上传依赖官方 CLI 与账号未验 | [报告](reports/2026-12-29-ai-minigame-publisher.md) |
+| 2026-12-29 | hacks-tools | A | `EynaExp/reva` | WATCHLIST | 7.2 / 10 | 每会话独立无网 Docker 沙箱 + AI 分析师 + REA MCP 逆向工作台；子集 17 项测试通过但全量挂起，核心 66 MB `bin/rea` 为闭源预编译 ELF | [报告](reports/2026-12-29-reva.md) |
+| 2026-12-29 | prompts-skills | B | `farrashaykar/not-just-x` | WATCHLIST | Δ +1.4 | 422 个 Markdown 的反 AI 味全媒介 Skill：标准写作题盲评 7.6→9.0（无副作用 0.9→1.7），未达 +1.5；1 天 635★/0 fork 增长异常待观察 | [报告](reports/2026-12-29-not-just-x.md) |
+| 2026-12-29 | agents-coding | A | `atharvamhaske/viral-hook-launch` | REJECTED | 4.4 / 10 | 59 KB Remotion 快切模板 + 15 MB 手工成片示例（无 Skill 端到端产出）+ 赞助位导流 + 强闪副作用 | [报告](reports/2026-12-29-viral-hook-launch.md) |
+| 2026-12-29 | prompts-skills | A | `Motionsites-AI/cinematic-scroll` | REJECTED | 3.8 / 10 | 10 条滚动设计 prompt + 6.6 KB JS + 10 MB webp 宣传图，展示全在站外且带 utm 引流漏斗，无测试/无独立成片 | [报告](reports/2026-12-29-cinematic-scroll.md) |
+| 2026-12-29 | agents-coding | A | `joranemla/dsh-pojia` | REJECTED | 1.5 / 10 | 67 B Python 伪“破甲提示词插件”壳 + SEO/落地页/Telegram 导流，无实现无测试 | [报告](reports/2026-12-29-dsh-pojia-2.md) |
+| 2026-12-29 | hacks-tools | A | 游戏脚本/外挂诱导下载簇（2 仓） | REJECTED | 1.0 / 10 | `beeswarm` 仿 GitHub 等待页 5 秒外部重定向；`jujutsu-shenanigans-script` 混淆 HTML 载荷 + 伪造徽章 + BTC；均 0 可验证实现 | [报告](reports/2026-12-29-game-script-lure-2.md) |
+| 2026-12-29 | gamedev-3d | A | `ampstaffbarrow83/panda3d-game-engine` | REJECTED | 1.0 / 10 | 冒充 Panda3D 的随机文件结构：2 个 Windows DLL + 2 个 .enc 载荷，6 份同大小模板文档，Auto Commit Activity 定时刷提交 | [报告](reports/2026-12-29-panda3d-lure.md) |
 | 2026-12-28 | gamedev-3d | A | `EddizEge/nobody` | **PASS** | 9.3 / 10 | 零图片/零模型/零运行时库的单文件 3.3 MB HTML：WebGPU 31 波长皮肤光学、GPU 软组织物理、112 个 WGSL、8–90 岁融合；本机 typecheck/build/行数复算一致，隐藏窗口 WebGPU 实渲染出头部轮廓至 22% 进度 | [报告](reports/2026-12-28-nobody.md) |
 | 2026-12-28 | gamedev-3d | A | `mysteropodes/nemo-for-blender` | **PASS** | 8.7 / 10 | 把 After Effects 搬进 Blender：662 个 `.py` / 124,815 行 + 437 测试脚本 + JS 表达式烘焙原生 driver（存盘离开扩展也能播）；本机全量编译与三项静态门禁通过（本机 Blender 4.5.9 < 5.2 未跑运行时） | [报告](reports/2026-12-28-nemo-kit.md) |
 | 2026-12-28 | gamedev-3d | A | `ZSeven-W/op-nova` | **PASS** | 8.0 / 10 | Rust AI 原生游戏引擎：一句话设计→路由本机多 AI CLI 生成→F5 试玩→多端打包，GUI/CLI/16 MCP 共用项目；公开 Godot 24 类差距表与 2D 离屏基准 1.93×；本机无 Rust 未实跑 | [报告](reports/2026-12-28-op-nova.md) |

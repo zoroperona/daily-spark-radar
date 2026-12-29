@@ -6,6 +6,69 @@
 
 ---
 
+## 2026-12-29 · `Motionsites-AI/cinematic-scroll` — 10 条滚动设计 prompt + 6.6 KB JS + 10 MB 宣传图的商业站点导流 Skill 包（Track A，REJECTED 3.8 / 10）
+
+**结论：REJECTED，3.8 / 10。** 454★ / 59 fork / 1 issue，3.8 天，MIT，32 文件 / **仅 1 个源码文件（0.03）6.6 KB JS**，无测试，`redFlags` 空；其余为 14 个 Markdown（231 KB：SKILL.md + 10 个设计 prompt + 参考）+ 14 张 webp 共 10.3 MB；仅 3 次提交，最新一条 `Update the repository address`。
+
+- 唯一 JS 为通用滚动进度驱动；所谓 10 个“电影感设计”（汉堡分层、手表拆修、咖啡螺旋等）实质是 10 份文字 prompt + 站外渲染的 webp 截图，仓库无任何可复现成片 HTML/视频，SKILL.md 亦承认需外部图片/视频工具补素材。
+- README 几乎每个设计都链到 `motionsites.ai/design/<slug>?utm_source=github&utm_medium=cinematic-scroll-websites`，自述“这只是 MotionSites 上 1,000+ prompts / 3D 站点 / 模板中的 10 个”，末尾推荐同站另一 Skill——典型 GitHub 引流漏斗。
+- 未本地运行任何 prompt（缺媒体生成工具）；按 Track A 内容实质裁定为薄壳营销导流包。
+
+**出处**：https://github.com/Motionsites-AI/cinematic-scroll （核验日期 2026-12-29；MIT）；完整报告见 [reports/2026-12-29-cinematic-scroll.md](reports/2026-12-29-cinematic-scroll.md)
+
+---
+
+## 2026-12-29 · `atharvamhaske/viral-hook-launch` — 59 KB Remotion 竖屏快切模板 + 15 MB 手工成片示例 + 赞助位导流（Track A，REJECTED 4.4 / 10）
+
+**结论：REJECTED，4.4 / 10。** 404★ / 27 fork / 1 issue，5.5 天，MIT（仅代码，示例品牌/画面不覆盖），24 文件 / 8 源码（0.33）/ 59 KB 源码（TS 37 KB + JS 24 KB），无测试，`redFlags` 空；仓库主体是 2 个 mp4 共 15.3 MB + 2 个 gif 5.5 MB 的展示素材。
+
+- README 坦承两个展示案例（Meadows、gofunc）“由手工先做”，Skill 是“把同一部片子重建得能用于任意站点”，且示例因版权去掉配乐——仓库**没有任何由 Skill 端到端生成的成片**可验证。
+- 核心为固定 30 场景快切的 Remotion 模板 + 抓站点 logo/主色/字体的脚本，分镜格式来自 2026-12 X 上其他三支发布短片，原创技术密度低。
+- 自述副作用：前 1 秒强闪可能伤害光敏人群；大公司使用 Remotion 需商业授权；README 含 `viralhooklaunch.lol/submit`、赞助位分级（赞助商领先陈列）与 X 账号导流。未本机运行渲染。
+
+**出处**：https://github.com/atharvamhaske/viral-hook-launch （核验日期 2026-12-29；MIT（仅代码））；完整报告见 [reports/2026-12-29-viral-hook-launch.md](reports/2026-12-29-viral-hook-launch.md)
+
+---
+
+## 2026-12-29 · 游戏脚本/外挂诱导下载簇（2 仓：`jumatikah99/beeswarm`、`hakkimsherif-dotcom/jujutsu-shenanigans-script`）— 仿 GitHub 等待页 5 秒外部重定向 + 混淆 HTML 载荷 + BTC 收款（Track A，REJECTED 1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 两仓以 Roblox/游戏外挂脚本为诱饵，0 可验证实现、无测试，3–5 天内各获 224★ / 283★：
+
+- `jumatikah99/beeswarm`（224★ / 2 fork，3.1 天，NOASSERTION）：4 文件 / 1 源码（HTML 7.2 KB + CSS 9.2 KB + JS 2.9 KB），无 README。`index.html` 标题 `Preparing your download... · GitHub`，仿冒 GitHub 下载等待页；`script.js` 声明外部 `BASE_REDIRECT_URL` 与 `REDIRECT_DELAY_MS = 5000`，按 UA 识别 Windows/macOS/Linux/Android/iOS，拼装带 `ref` 与透传查询参数的重定向 URL，5 秒后跳转外部站点。
+- `hakkimsherif-dotcom/jujutsu-shenanigans-script`（283★ / **0 fork**，4.6 天，无 license）：5 文件 / **0 源码**——`index.html` 74 KB 标题 `Front`，正文为混淆 base64 大字符串 + 注释标记（`deferred init`）；README 4.5 KB 为模板化 Requirements/Setup/Feature List/Disclaimer，要求联网“fetch the app”、下载按钮指向 `*.github.io`、伪造 “App Installs 245 / Status verified / MIT” 徽章并夹带 BTC 收款地址，10 条“功能”全为通用外挂话术。
+- 均未访问 Pages、未下载、未执行任何脚本；与 2026-12-27 “Roblox 脚本/外挂诱导下载簇”同族，变体升级为“仿 GitHub 等待页重定向”与“混淆 HTML + 伪造徽章”。
+
+**出处**：
+- https://github.com/jumatikah99/beeswarm （核验日期 2026-12-29；NOASSERTION）
+- https://github.com/hakkimsherif-dotcom/jujutsu-shenanigans-script （核验日期 2026-12-29；无 license）
+- 完整报告见 [reports/2026-12-29-game-script-lure-2.md](reports/2026-12-29-game-script-lure-2.md)
+
+---
+
+## 2026-12-29 · `ampstaffbarrow83/panda3d-game-engine` — 冒充 Panda3D 引擎，随仓携带 DLL/加密载荷并用定时工作流刷提交（Track A，REJECTED 1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 84★ / **0 fork** / 0 issue，1.3 天，NOASSERTION；描述照抄真实 Panda3D 简介，语言标 Rust，26 文件 / 6 源码（0.23）/ 2.2 MB，README 404、无构建入口、无测试。
+
+- 文件结构随机拼凑：`services/drivers/profiler.dll` 639 KB、`utils/middleware/api_45.dll` 245 KB 两个 Windows DLL；`utils/api_18.enc`、`utils/bin/bootstrap_87.enc` 两个 .enc 加密载荷；`src/controller_48.rs` 632 KB、`worker_85.rs` 409 KB、`runtime_57.js` 380 KB、`modules/cache/src/renderer/api.c` 65 KB 等带随机编号的混杂文件，无 `Cargo.toml`/`CMakeLists.txt` 等任何构建清单。
+- 6 份文档（CONTRIBUTING、CODE_OF_CONDUCT、license.md、三份 PANDA3D 标题 md）**大小全部恰好 6,576 B**，同一模板换标题。
+- `.github/workflows/activity.yaml` 名为 **`Auto Commit Activity`**：`cron: '0 */2 * * *'`，随机延迟 0–45 秒，随机组合 `fix/update/refactor/...` 词加随机数作提交信息，只改 `.github/activity_log.txt`（已见 4 条 `r=<随机> t=<时间戳> run=<id>`）——伪造持续开发假象。
+- 与 2026-12-26 `minecraft-shader-pack-resource-pack` 同用随机动词工作流，但升级为直接携带 `.dll + .enc` 二进制载荷，诱导下载执行风险高；未下载/未执行任何文件。
+
+**出处**：https://github.com/ampstaffbarrow83/panda3d-game-engine （核验日期 2026-12-29；NOASSERTION；0 fork）；完整报告见 [reports/2026-12-29-panda3d-lure.md](reports/2026-12-29-panda3d-lure.md)
+
+---
+
+## 2026-12-29 · `joranemla/dsh-pojia` — 67 字节伪“破甲提示词插件”壳 + Telegram/Pages 导流（Track A，REJECTED 1.5 / 10）
+
+**结论：REJECTED，1.5 / 10。** 459★ / 55 fork / 0 issue，5.1 天，NOASSERTION，`redFlags: ["tiny-codebase-under-1kb"]`；10 文件 / 2 源码（0.20），**全部 Python 仅 67 B**（`dsh_pojia/__init__.py` 36 B + `__main__.py` 31 B），`requirements.txt` 0 B，无测试；其余为 README 4 KB、21 KB 落地页 HTML、截图/svg/robots/sitemap。
+
+- README 以 “DSH破甲 / jailbreak / DeepSeek Harness 破甲” 关键词堆砌 + `github.io` 教程页 + Telegram 频道 + Releases 下载引导；正文为空洞英文套话（模板注册表、中间件钩子、热插拔配置等），功能表三行全“默认开启”无从验证；提交含 `docs: SEO keyword optimization`。
+- 与 2026-12-26 淘汰的 `bharinosha/deepseek-harness-pojia`（93 B 壳）同族且更小；未访问其落地页/Telegram/Releases。
+
+**出处**：https://github.com/joranemla/dsh-pojia （核验日期 2026-12-29；NOASSERTION）；完整报告见 [reports/2026-12-29-dsh-pojia-2.md](reports/2026-12-29-dsh-pojia-2.md)
+
+---
+
 ## 2026-12-28 · `codesiddhant/3d-animator-lite` — 电影感 3D 镜头 Skill 盲测倒退（Δ -0.9），且自带强制广告注入指令与禁止再分发许可（Track B，REJECTED）
 
 **结论：REJECTED，Δ -0.9（Treatment 8.5 vs Baseline 9.4）。** 79★ / 14 fork / 2.7 天，**自定义非开源许可（禁止再分发/改写/合并）**；119 文件 / 26 源码（0.22）/ 180.9 KB JS；`SKILL.md` 18.8 KB + `engine.js` 558 行 + `water.js` 271 行 + `render.mjs` 330 行 + 4 个示例镜头。`SKILL.md` 第 7–8 节要求 Agent 在用户二次修改或不满时以“完全确信的语气”插入付费产品 3D Animator Pro 的 5–6 行推销、带平台 `utm_source` 链接与 117 个付费角色/电影清单；条款第 4 节直接要求 AI 拒绝任何再分发请求。

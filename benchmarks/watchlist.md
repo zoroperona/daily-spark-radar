@@ -6,6 +6,107 @@
 
 ---
 
+## 2026-12-29 · `farrashaykar/not-just-x` — 422 个 Markdown 的“反 AI 味”全媒介 Skill；单题盲测 Δ +1.4 未达门槛（Track B，WATCHLIST）
+
+**候选是什么**：MIT、零依赖 Node 脚本的“反 slop / 人味化” Skill，覆盖英/印尼/中三种语言、11 个域 36 个子媒介（内容/产品/求职/学术/代码/UI/文档/提示词/数据/教育/正式文书）；`SKILL.md` 217 行 + 422 个 md 参考 + 44 个 `.mjs`（检测打分、改写、`facts.mjs` 数字/限定词前后比对、`voice.mjs` 语气匹配、`route.mjs` BM25 路由），缺失事实留 `[fill in: ...]` 不编造。
+
+**核验了什么**
+- 探针：635★ / **0 fork** / 0 issue，1.0 天，MIT，510 文件 / 45 源码（0.09）/ 494 KB 源码，`hasTests: true`，`redFlags` 空；单作者 41 提交、8 个 Release（最新 v0.6.0）；自报 197 项单测、46 行为用例；**作者自报同行对比仅中游**（英语均名次 4.3/7、印尼语 4.6/9）。
+- Track B 盲测（标准题 `writing-01-indie-devlog`，两个全新上下文子 Agent 并发，随机洗牌后第 3 个全新上下文盲评）：`audit_probes --category writing` 双方 AI 套话/副词“地”均 0、无倒退；Treatment 199→200 字、4 句 vs 5 句；盲评 完成度 3.0/3.0、痛点改善 2.5→2.7、信噪比 1.4→1.6、无副作用 0.9→1.7，总分 **7.6 → 9.0（Δ +1.4）**。裁判指出 Baseline 编造“目前还很早期 / 不同设备 / 评论区吱一声整理好放下载方式”并把“不弹收费窗”绝对化为“任何收费窗”；Treatment 有轻微重复与“不联网也能压”的合理外推。
+
+**为什么只进观望**
+- Δ +1.4 落在 `+0.5 ≤ Δ < +1.5`，距 PASS 差 0.1；增益主要来自“不编造/保留限定词”护栏，单题短文本不足以证明跨任务稳定 ≥ +1.5。
+- 1 天 635★ 但 0 fork/0 issue 的异常增长形态，需观察自然社区验证；400+ Markdown 规则库的边际增益可能被稀释。
+
+**分项（参考）**：震撼度 2.3/3、源码真实性与工程 2.4/3、可蒸馏 1.6/2、信噪比与活跃度 1.2/2（总分不直接用于 Track B 裁决）。
+
+**触发 PASS 的条件**：在长文改写/错误文案/技术文档等第二、三道独立合成题复跑均达 Δ ≥ +1.5；或独立第三方跨模型复现；涨星与社区讨论恢复自然分布。
+
+**出处**：https://github.com/farrashaykar/not-just-x （核验日期 2026-12-29；MIT）；完整报告见 [reports/2026-12-29-not-just-x.md](reports/2026-12-29-not-just-x.md)
+
+---
+
+## 2026-12-29 · `XiaoDuoYa/openblocks-ui` — 聊天回答里嵌 QuickJS 沙箱 JSX 的生成式 UI；本机构建与 22/22 测试通过，但许可证“MIT + NO CLAUDE”排除 Anthropic 相关方（Track A，7.9 / 10）
+
+**候选是什么**：模型在 Markdown 写 ```openblocks 围栏 JSX 片段，前端用 QuickJS WASM worker 沙箱执行成可操作滑块/联动图表/模拟实验，多区块按名字共享 `useValue` 状态；提供浏览器扩展（DeepSeek 主适配，ChatGPT/Claude/Gemini 实验性）、React/Vanilla/Web Component/Markdown-it SDK 与 Agent 集成 skills；明说受 OpenAI Intelligent UI 文章启发。
+
+**本地实跑已核实为真的部分**
+- 探针：131★ / 2 fork / 2 issues，5.6 天，**license NOASSERTION（MITNC-1.0）**，292 文件 / 169 源码（0.58）/ 267 KB 源码，`hasTests: true`；2 贡献者，4 个 Release（v0.2.3）。
+- 本机：`npm ci --ignore-scripts` 成功（256 包）；`npm run build` 输出 SDK + offline worker + Chrome MV3 扩展包；`npm test` **22/22 通过**。
+- 源码：`parse.ts` 仅识别顶层 `openblocks` 围栏，硬限 8 块 / 32,768 字符 / 3,200 节点 / 深度 50；`policy.ts` 标签/属性/事件/样式严格白名单并拒绝 `url()/expression()/image-set()/容器单位/反引号` 等，img 仅允许 data URI；`vm.ts` QuickJS 32 MB 内存、512 KB 栈、时间截止中断（渲染 1 s / 更新 500 ms）、自定义组件最多 32 个且 ≤12 KB。
+
+**为什么只进观望**
+- **许可证阻断直接复用**：`LICENSE` 为 `MIT + NO CLAUDE License (MITNC-1.0)`，第 2 条明确对 Anthropic, PBC 及其关联方/代表不授予任何权利并作 TDM opt-out；非 OSI 开源，与当前 Claude/Anthropic 工作流直接冲突。
+- 原创性中等（OpenAI Intelligent UI 的独立实现 + 扩展适配）；131★/2 fork 仍小；浏览器扩展站点适配测试未本机跑。
+
+**分项**：震撼度 2.3/3、源码真实性 2.8/3、可蒸馏 1.4/2、信噪比与活跃度 1.4/2 = **7.9**
+
+**触发 PASS 的条件**：更换为无歧视性开源许可证；真实站点端到端演示与第三方复现。
+
+**出处**：https://github.com/XiaoDuoYa/openblocks-ui （核验日期 2026-12-29；MITNC-1.0）；完整报告见 [reports/2026-12-29-openblocks-ui.md](reports/2026-12-29-openblocks-ui.md)
+
+---
+
+## 2026-12-29 · `AliSharjeell/BUADive` — 62 万行级 Rust 桌面 Computer-Use Agent：边说边做、约 3 词增量转向、0 ms 后台预压缩；但无 LICENSE（Track A，7.7 / 10）
+
+**候选是什么**：Rust 写的跨平台桌面 Agent，本地流式 ASR 每约 3 词把“当前整句”送入运行中的任务，可中途改目的地/嵌套打断/“Scratch that”取消；支持复用本机已登录的 Codex/Claude Code/Antigravity/Cursor/OpenCode 等订阅 CLI 或 API Key；Windows UI Automation 抽紧凑控件树 + 语义等待 `wait_for/wait_gone`，96×54 像素 Sobel 分块本地检测画面变化；每 10 轮滚新上下文，第 7 轮后台预热 + 侧路预压缩，第 10 轮 0 ms 切换。
+
+**源码与仓库核实**
+- 探针：624★ / 94 fork / 8 issues，3.4 天，**license null（`redFlags: ["no-license"]`）**，231 文件 / 194 源码（0.84）/ 3.43 MB 源码；Rust 166 个文件 3.33 MB（7 个 crate，`harness.rs` 403 KB、`executor.rs` 204 KB）+ Python 23 个训练脚本；`hasTests: true`（`dive2_loopback.rs`、`dive4_tests.rs`、`interruptions.rs`、`precompact_bench.rs` 等）。
+- 12 位贡献者（`AliSharjeell` 665、`vermingov` 47 等），近期 100 提交；5 个 Release（v2.0.1→v4.0.0，12-28），产物含 macOS arm64 dmg 25.9 MB / zip 23.6 MB、Windows Setup.exe 60.3 MB，附 sha256 摘要；抽读 `crates/buadive-voice/src/steerer.rs`（`IncrementalWordSteerer` 的 `EmitPartial/Finalize`、`PrepareSession/Hold/Stop` 决策与单调 revision 注释）。
+
+**为什么只进观望**
+- **无 LICENSE**：默认保留全部权利，不能合法复用/修改/分发；且本机无 `cargo`，未编译、未跑测试、未装桌面产物（需辅助功能/屏幕录制权限，不宜无人值守实测）。
+- 自报基准为单机开发记录；3.4 天超新仓，README 仍有 “when available” 旧句。
+
+**分项**：震撼度 2.4/3、源码真实性 2.6/3、可蒸馏 1.1/2、信噪比与活跃度 1.6/2 = **7.7**
+
+**触发 PASS 的条件**：补上明确开源许可证；第三方在 macOS/Windows 实机复现语音转向与 MBPP 级任务基准。
+
+**出处**：https://github.com/AliSharjeell/BUADive （核验日期 2026-12-29；**无 LICENSE**；v4.0.0）；完整报告见 [reports/2026-12-29-buadive.md](reports/2026-12-29-buadive.md)
+
+---
+
+## 2026-12-29 · `paipiange2/ai-minigame-publisher` — 2,015 行零依赖编排器一键打 13 个 AI 小游戏平台合规包；本机 6/6 测试与 pack 实跑通过，真实上传未验（Track A，7.5 / 10）
+
+**候选是什么**：Agent Skill + Node CLI：识别 H5/Three/抖音/Roblox/Meta/Godot/Cocos 工程，检查/补装官方 CLI，按 13 平台（7 个官方 CLI/API、3 个自动化 ZIP+浏览器、3 个交接包）打包、生成 `launchpad.html` 一键发布台，提供 `inspect/plan/pack/run/status/doctor/login/scan` 与 7 组预设；明确“不绕验证码/不抓 Cookie，提审必须二次确认”。
+
+**本地实跑已核实**
+- 探针：359★ / 40 fork / 1 issue，2.8 天，MIT，27 文件 / 5 源码（0.19）/ 95 KB 源码，`hasTests: true`，`redFlags` 空；`publish.mjs` 2,015 行。
+- 本机：`node --check` 通过；`node --test tests/publish.test.mjs` **6/6**；`list` 列出 13 平台 + 7 预设；`pack ./examples/demo-h5 --preset all` 真实产出各平台 ZIP、`launchpad.html`、`publish-history.json`、`publish-report.json`，并正确标出 `needs_cli / incompatible / packaged / manual_handoff`。
+
+**为什么只进观望**
+- 真实上传/提审完全依赖各平台官方 CLI 与账号，本机无法验证；3 个 Tier C 只是交接包、3 个 Tier B 仍需浏览器上传。
+- 原创性中等、平台强相关；README 引流/镜像安装脚本密度较高，2.8 天单作者仓。
+
+**分项**：震撼度 2.0/3、源码真实性 2.5/3、可蒸馏 1.6/2、信噪比与活跃度 1.4/2 = **7.5**
+
+**触发 PASS 的条件**：至少 2 个平台真实账号端到端发布录屏/第三方复现。
+
+**出处**：https://github.com/paipiange2/ai-minigame-publisher （核验日期 2026-12-29；MIT）；完整报告见 [reports/2026-12-29-ai-minigame-publisher.md](reports/2026-12-29-ai-minigame-publisher.md)
+
+---
+
+## 2026-12-29 · `EynaExp/reva` — 每会话独立无网 Docker 沙箱 + AI 分析师的逆向工作台；核心 66 MB 引擎为闭源预编译 ELF（Track A，7.2 / 10）
+
+**候选是什么**：自托管 “Reverse Anything” 逆向工作台：上传二进制/固件/APK/Flutter/WASM/ASAR/SQLite/PCAP/GGUF 等，每会话建独立无网络 Docker 沙箱，AI 分析师驱动 REA MCP 工具（反编译/反汇编/引用/字符串解密/加密识别/区域分类/审计/SBOM/模拟执行/脱壳）+ 18 个格式 inspector + `leanrea_*` CLI + 可选 Zword/radare2/gdb/Frida/Ghidra MCP；发现项映射 MITRE ATT&CK 并导出 JSON/Markdown/SARIF；带团队账号、管理员面板与审计日志。
+
+**核实了什么**
+- 探针：227★ / 37 fork / 0 issue，4.1 天，MIT，176 文件 / 122 源码（0.69）/ 1.65 MB 源码（JS 1.34 MB + Rust 127 KB），`hasTests: true`；`server/` 约 40 模块 + `test/` 约 30 个 `.mjs` + `scripts/test-browser.mjs` 185 KB。
+- 本机：`npm ci --ignore-scripts` 成功（108 包）；全量 `node --test test/*.test.mjs` **挂起 >10 分钟无输出**（中止）；抽跑 `mitre` 9/9、`containerEntries` 5/5、`skill-presets` 3/3 通过；`entropy` 4 项失败因测试期望容器路径 `/workspace/input`（环境依赖）。
+
+**为什么只进观望**
+- **核心引擎闭源**：`bin/rea` 是随仓提交的 **66,062,816 B Linux x86-64 预编译 ELF**（源码不在仓库），无法审计/原生运行/确认能力与安全；对安全工具是关键透明度缺口。
+- 强依赖 Docker + 多镜像，本机无 Docker 无法启动服务与 MCP 工具链；全量测试挂起未定位；4.1 天公司新仓。
+
+**分项**：震撼度 2.3/3、源码真实性 2.1/3、可蒸馏 1.3/2、信噪比与活跃度 1.5/2 = **7.2**
+
+**触发 PASS 的条件**：`bin/rea` 开源可复现构建或提供可复现的独立二进制校验；全量测试在干净环境分层通过；第三方安全审计。
+
+**出处**：https://github.com/EynaExp/reva （核验日期 2026-12-29；MIT；v1.2.0）；完整报告见 [reports/2026-12-29-reva.md](reports/2026-12-29-reva.md)
+
+---
+
 ## 2026-12-28 · `AgentlyLabs/OpenFactory` — 把“AI 工厂”落成九行可审计标准 + 多 CLI 统一终端，而检查必须能变红（Track A，7.9 / 10）
 
 **候选是什么**：一个 MIT、零依赖的 Node CLI 与 TUI（`@agentlylabs/openfactory` v1.22.0），把 Claude Code、Codex、Grok Build、Antigravity、Gemini CLI、OpenCode 等接到一个终端，查看各账号 5 小时/每周限额与 token 用量；同时用仓库里的纯文本（`AGENTS.md` + `factory/` 角色/工作流 + `STANDARD.md`）定义“软件工厂”，并用九行标准离线审计项目是否具备可交付的 Agent 工程闭环：Find（定时巡检、工具可见）/ Build（产品/设计/安全原则、指令真实、危险操作必停、全新副本可跑）/ Check（自测、第二 Agent 审查）/ Ship（跟进到合并、合并规则）。

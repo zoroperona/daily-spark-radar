@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-28T01:00:00.000Z",
-  "lastUpdatedAt": "2026-12-28T01:00:00.000Z",
+  "lastCheckedAt": "2026-12-29T01:00:00.000Z",
+  "lastUpdatedAt": "2026-12-29T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -237,7 +237,22 @@
     "EddizEge/nobody",
     "mysteropodes/nemo-for-blender",
     "codesiddhant/3d-animator-lite",
-    "ZSeven-W/op-nova"
+    "ZSeven-W/op-nova",
+    "abedelez/assemblium",
+    "fournarin/claymation",
+    "sherwinvishesh/bungee",
+    "diffusionstudio/procedural-webgpu-vegitation",
+    "XiaoDuoYa/openblocks-ui",
+    "AliSharjeell/BUADive",
+    "paipiange2/ai-minigame-publisher",
+    "EynaExp/reva",
+    "farrashaykar/not-just-x",
+    "atharvamhaske/viral-hook-launch",
+    "Motionsites-AI/cinematic-scroll",
+    "joranemla/dsh-pojia",
+    "jumatikah99/beeswarm",
+    "hakkimsherif-dotcom/jujutsu-shenanigans-script",
+    "ampstaffbarrow83/panda3d-game-engine"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -476,7 +491,22 @@
     "https://github.com/EddizEge/nobody",
     "https://github.com/mysteropodes/nemo-for-blender",
     "https://github.com/codesiddhant/3d-animator-lite",
-    "https://github.com/ZSeven-W/op-nova"
+    "https://github.com/ZSeven-W/op-nova",
+    "https://github.com/abedelez/assemblium",
+    "https://github.com/fournarin/claymation",
+    "https://github.com/sherwinvishesh/bungee",
+    "https://github.com/diffusionstudio/procedural-webgpu-vegitation",
+    "https://github.com/XiaoDuoYa/openblocks-ui",
+    "https://github.com/AliSharjeell/BUADive",
+    "https://github.com/paipiange2/ai-minigame-publisher",
+    "https://github.com/EynaExp/reva",
+    "https://github.com/farrashaykar/not-just-x",
+    "https://github.com/atharvamhaske/viral-hook-launch",
+    "https://github.com/Motionsites-AI/cinematic-scroll",
+    "https://github.com/joranemla/dsh-pojia",
+    "https://github.com/jumatikah99/beeswarm",
+    "https://github.com/hakkimsherif-dotcom/jujutsu-shenanigans-script",
+    "https://github.com/ampstaffbarrow83/panda3d-game-engine"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -590,7 +620,21 @@
     "openfactory",
     "3d-animator-lite",
     "star-farm-14",
-    "folkbench-mcp"
+    "folkbench-mcp",
+    "assemblium",
+    "claymation",
+    "bungee",
+    "ravine",
+    "openblocks-ui",
+    "buadive",
+    "ai-minigame-publisher",
+    "reva",
+    "not-just-x",
+    "viral-hook-launch",
+    "cinematic-scroll",
+    "dsh-pojia-2",
+    "game-script-lure-2",
+    "panda3d-lure"
   ],
   "entries": [
     {
@@ -1588,7 +1632,7 @@
       "trackType": "A",
       "repo": "anomalyco/bloodshot",
       "verdict": "PASS",
-      "score": 9.0,
+      "score": 9,
       "slug": "bloodshot",
       "report": "benchmarks/reports/2026-12-26-bloodshot.md"
     },
@@ -1641,7 +1685,7 @@
       "trackType": "A",
       "repo": "cluster:4-repos-star-farm-12",
       "verdict": "REJECTED",
-      "score": 1.0,
+      "score": 1,
       "slug": "star-farm-12",
       "report": "benchmarks/reports/2026-12-26-star-farm-12.md",
       "repos": [
@@ -1667,7 +1711,7 @@
       "trackType": "A",
       "repo": "PursuerKnight/minecraft-shader-pack-resource-pack",
       "verdict": "REJECTED",
-      "score": 1.0,
+      "score": 1,
       "slug": "minecraft-shader-lure",
       "report": "benchmarks/reports/2026-12-26-minecraft-shader-lure.md"
     },
@@ -1730,7 +1774,7 @@
       "trackType": "A",
       "repo": "cluster:5-repos-star-farm-13",
       "verdict": "REJECTED",
-      "score": 1.0,
+      "score": 1,
       "slug": "star-farm-13",
       "report": "benchmarks/reports/2026-12-27-star-farm-13.md",
       "repos": [
@@ -1747,7 +1791,7 @@
       "trackType": "A",
       "repo": "cluster:2-repos-roblox-script-lure",
       "verdict": "REJECTED",
-      "score": 1.0,
+      "score": 1,
       "slug": "roblox-script-lure",
       "report": "benchmarks/reports/2026-12-27-roblox-script-lure.md",
       "repos": [
@@ -1781,7 +1825,7 @@
       "trackType": "A",
       "repo": "ZSeven-W/op-nova",
       "verdict": "PASS",
-      "score": 8.0,
+      "score": 8,
       "slug": "op-nova",
       "report": "benchmarks/reports/2026-12-28-op-nova.md"
     },
@@ -1814,7 +1858,7 @@
       "trackType": "A",
       "repo": "cluster:2-repos-star-farm-14",
       "verdict": "REJECTED",
-      "score": 1.0,
+      "score": 1,
       "slug": "star-farm-14",
       "report": "benchmarks/reports/2026-12-28-star-farm-14.md",
       "repos": [
@@ -1831,6 +1875,153 @@
       "score": 3.2,
       "slug": "folkbench-mcp",
       "report": "benchmarks/reports/2026-12-28-folkbench-mcp.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "abedelez/assemblium",
+      "verdict": "PASS",
+      "score": 9.2,
+      "slug": "assemblium",
+      "report": "benchmarks/reports/2026-12-29-assemblium.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "fournarin/claymation",
+      "verdict": "PASS",
+      "score": 9.1,
+      "slug": "claymation",
+      "report": "benchmarks/reports/2026-12-29-claymation.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "sherwinvishesh/bungee",
+      "verdict": "PASS",
+      "score": 8.8,
+      "slug": "bungee",
+      "report": "benchmarks/reports/2026-12-29-bungee.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "diffusionstudio/procedural-webgpu-vegitation",
+      "verdict": "PASS",
+      "score": 8.3,
+      "slug": "ravine",
+      "report": "benchmarks/reports/2026-12-29-ravine.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "XiaoDuoYa/openblocks-ui",
+      "verdict": "WATCHLIST",
+      "score": 7.9,
+      "slug": "openblocks-ui",
+      "report": "benchmarks/reports/2026-12-29-openblocks-ui.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "AliSharjeell/BUADive",
+      "verdict": "WATCHLIST",
+      "score": 7.7,
+      "slug": "buadive",
+      "report": "benchmarks/reports/2026-12-29-buadive.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "paipiange2/ai-minigame-publisher",
+      "verdict": "WATCHLIST",
+      "score": 7.5,
+      "slug": "ai-minigame-publisher",
+      "report": "benchmarks/reports/2026-12-29-ai-minigame-publisher.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "EynaExp/reva",
+      "verdict": "WATCHLIST",
+      "score": 7.2,
+      "slug": "reva",
+      "report": "benchmarks/reports/2026-12-29-reva.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "farrashaykar/not-just-x",
+      "verdict": "WATCHLIST",
+      "delta": 1.4,
+      "baselineScore": 7.6,
+      "treatmentScore": 9,
+      "slug": "not-just-x",
+      "report": "benchmarks/reports/2026-12-29-not-just-x.md",
+      "task": "writing-01-indie-devlog"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "atharvamhaske/viral-hook-launch",
+      "verdict": "REJECTED",
+      "score": 4.4,
+      "slug": "viral-hook-launch",
+      "report": "benchmarks/reports/2026-12-29-viral-hook-launch.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "prompts-skills",
+      "trackType": "A",
+      "repo": "Motionsites-AI/cinematic-scroll",
+      "verdict": "REJECTED",
+      "score": 3.8,
+      "slug": "cinematic-scroll",
+      "report": "benchmarks/reports/2026-12-29-cinematic-scroll.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "joranemla/dsh-pojia",
+      "verdict": "REJECTED",
+      "score": 1.5,
+      "slug": "dsh-pojia-2",
+      "report": "benchmarks/reports/2026-12-29-dsh-pojia-2.md"
+    },
+    {
+      "date": "2026-12-29",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "cluster:2-repos-game-script-lure-2",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "game-script-lure-2",
+      "report": "benchmarks/reports/2026-12-29-game-script-lure-2.md",
+      "repos": [
+        "jumatikah99/beeswarm",
+        "hakkimsherif-dotcom/jujutsu-shenanigans-script"
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "ampstaffbarrow83/panda3d-game-engine",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "panda3d-lure",
+      "report": "benchmarks/reports/2026-12-29-panda3d-lure.md"
     }
   ]
 }

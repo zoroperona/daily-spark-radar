@@ -4,6 +4,79 @@
 
 ---
 
+## 2026-12-29 · `fournarin/claymation` — 纯代码 SDF 黏土 + 12 fps 停格与表面“boil”：给 three.js 和编码 Agent 的黏土动画工具包，本机 1.5 s 渲染出真正像橡皮泥的兔子
+
+**一句话震撼点**：不用模型、不用视频 AI，每个形状都是代码：SDF 软体块相互融化 + 拇指压痕/工具痕迹 + 蜡质次表面材质 + 12 帧/秒“拍二”停格与每帧轻微重捏（boil）+ 微距移轴景深与暖色台灯，把 three.js 场景捏成一眼像手捏橡皮泥的桌面定格小片。**本机 npm 实装 `claymation@1.5.0` + `three@0.162.0`，照 README 写 20 行 SDF 兔子场景，`render.mjs bunny.js --still 0.5 --size 640x360` 用 1.5 s 产出 311 KB PNG——肉眼可见蜡质高光、凹凸与融合接缝、珠眼和柔和接触阴影；内置场景 `--loopcheck` 输出 `wrap 0.28 vs typical step 1.97 = 0.1x — loop closes`。**
+
+**验真结论**（Track A，四维 **9.1 / 10** → PASS；Hacker News 2026-12-28 “Claymation with Three.js” 587 分补充线索）
+- 确定性探针：942★ / 46 fork / 15 open issues，17.7 天（2026-12-11 建仓，12-28 仍在推送），MIT，`hasTests: true`，`redFlags` 空；315 文件 / 115 源码（0.37）/ 1.23 MB 源码（JS 1.05 MB + HTML 202 KB + TS 3 KB）；12 位贡献者（`fournarin` 158 + 11 位 1–2 次）；npm `claymation@1.5.0`（unpacked 395,090 B）。
+- 本机实跑（macOS arm64 / Node 22）：`npm install claymation@1.5.0 three@0.162.0` 成功（50 包；`gl@10.0.0-rc.1` 预编译 binding 可用）；自写 `bunny.js`（SDF 椭球 + 胶囊双耳 `op.blend` 融化 + 珠子眼 + 红鼻 + `kit.hop/squash`）→ `still out/bunny.png (640x360) at 0.500 s in 1.5 s`，PNG 311,210 B，视觉核对确实有黏土蜡质高光/凹凸/柔影；内置 `clay-letters.js` `--loopcheck --seconds 2` 通过循环闭合。
+- 源码/文档抽读：`SKILL.md` 16.5 KB（黏土感四要素、brief→scene→still+六姿态 sheet→自检→重渲染流程、检查清单）；`claykit.js` 81 KB、`claydoodle.js` 70 KB、`claytext.js` 32 KB、`claystage/createStage` 浏览器/无头共用、`clayexport` GLB/OBJ；8 个内置场景；`evals/README.md` 14.5 KB 公开 10 条 prompt 评测（3 good / 5 ok / 2 weak；3–21 分钟/场景），并诚实列出 5 个缺陷：`sd.cone` 实为锥形胶囊（底鼓包）、循环整帧边界重复/丢帧、首轮空地面、发光/火焰/光束缺指引、检查清单依赖 ImageMagick；自报仓库 `npm test` 28/28。
+- 扣分点：未跑仓库级测试与浏览器 playground/MP4/GIF（本机无 ffmpeg）/GLB 导出/Agent Skill 端到端；作者已承认形状与循环边界缺陷；17.7 天仓、15 个 open issues。
+- 分项：震撼度与原创性 3.0/3、源码真实性 2.7/3、可蒸馏 1.9/2、信噪比与活跃度 1.5/2。
+
+**核心原理拆解**
+1. **黏土感 = 形状 + 材质 + 时间 + 镜头**：SDF 平滑融合让块与块“融化”成一体，低频噪声做指压痕；哑光蜡质 + 只有珠子高光；12 fps 阶梯采样 + 每帧微扰打破 CG 顺滑；移轴景深与暖灯让模型显得手掌大小。
+2. **场景即纯 ES 模块**：`meta + build({THREE, kit, scene, camera, aspect, headless})`，无下载模型/贴图；同一文件在浏览器 `mountStage` 与无头 `render.mjs` 共用同一舞台核心。
+3. **可验证工序**：still + 六姿态 contact sheet → `--crop` 放大看接缝/眼睛 → `--loopcheck` 比较首尾帧与常规步进差 → `--stats` 查三角面/耗时预算。
+4. **导出即资产**：`--glb/--obj` 带相机与停格关键帧进 Blender；`--clear` 透明背景直接做网页 hero；npm SDK 可嵌入任意前端。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（本机已验证）**：
+  ```bash
+  npm install claymation@1.5.0 three@0.162.0
+  # 场景目录放 {"type":"module"} 的 package.json，照 README 写 scene.js
+  npx claymation scene.js --still 0.5 --size 640x360   # 1.5 s 出 PNG
+  npx claymation scene.js --loopcheck --seconds 2       # 循环闭合检测
+  npx claymation scene.js --mp4 --seconds 4 --fps 12    # 需 ffmpeg
+  ```
+- **嵌网页**：`import { mountStage } from 'claymation/mount'`，`mountStage({ scene, canvas })` 挂载实时黏土场景（约 210 KB 含 three.js）；`clear: true` 去纸背景。
+- **给 Agent**：`npx skills add fournarin/claymation`，把 “brief → scene → still+sheet → 自检 → 重渲染” 写进生成式 3D 任务的验收闭环（先看再改，不盲出片）。
+- **可迁移技巧**：SDF 融合 + 噪声压痕做“手作感”；停格动画用整数帧阶梯时间 + 稳定微扰；用「首尾帧差 vs 常规帧差」做循环闭合自动判定。
+
+**已核实出处**
+- https://github.com/fournarin/claymation （核验日期 2026-12-29；MIT；npm `claymation@1.5.0`）
+- 在线 playground：https://fournarin.github.io/claymation/
+- 完整报告：[benchmarks/reports/2026-12-29-claymation.md](../benchmarks/reports/2026-12-29-claymation.md)
+
+---
+
+## 2026-12-29 · `diffusionstudio/procedural-webgpu-vegitation`（Ravine）— 浏览器里实时飞入的程序化雨林瀑布：60 个 Rust + 41 个 WGSL，GPU 有限体积浅水方程 + 数千万面植被
+
+**一句话震撼点**：Rust→WASM 在浏览器端程序化生成石灰岩悬崖、河床与整片雨林（岩体网格 1,097 万顶点、4 个叶片批次严格压在 WebGPU 256 MiB 缓冲保证内），GPU 用 **6.25 cm 网格有限体积浅水方程（dt=1/240、静水压力修正）**驱动越过崖口的水幕，另有 3D 流动模拟带动跌水潭气泡；可飞向崖口、跟水雾下坠、潜入潭底看气泡。**本机核对 `public/preview.webp` 1920×1080：雨林峡谷、苔藓岩壁、蕨类、细瀑入碧潭、前景沙滩落叶，完成度极高；`src/tests.rs` 21 个 `#[test]` 含自由射流抛物线落点、根系表面探测、泡沫沿河道、跨帧率稳定性与 naga 校验全部 WGSL。本机无 Rust 工具链未构建/实跑，在线 Demo 返回 403。**
+
+**验真结论**（Track A，四维 **8.3 / 10** → PASS）
+- 确定性探针：126★ / 9 fork / 0 issue，1.3 天，116 文件 / **104 源码（0.90）** / 1.25 MB 源码，MIT，`redFlags: ["weak-or-missing-description"]`（description 空）；Rust 60 个文件 833 KB + WGSL 41 个 431 KB + JS/HTML；2 张 10 MB golden PNG；单作者 `k9p5` 10 提交（12-26T15:45Z→12-27T17:52Z），无 Release。
+- 源码抽读：`Cargo.toml` 运行时仅 `glam 0.30.10 + bytemuck 1.25`，wasm32 加 `wgpu 30.0.2 / wasm-bindgen =0.2.129 / web-sys`，dev 加 `naga 30.0.2`；`src/lib.rs` 生成流水线按 8%→71% 进度回调（Carving cliffs / Fracturing rock / Tracing streams / Growing canopy / Planting banks / Understory / Shaping riverbed / Growing forest / Shading），含 `spalls::fracture`、`seepage::drain`、`flora::Grove`、`deposits::Alluvium/occlude`；`src/water.rs` 水面预分配 386 万顶点 / 772 万索引、崖口急流加密到约 4 mm；`shaders/hydraulics.wgsl` 实现 bed/surface 纹理、`FlowMemory{ticks[2][112], spill[32]}`、`face()` 压力修正与 Rusanov 界面通量；`scene.wgsl` 85 KB、`compose.wgsl` 48 KB、`water.wgsl` 26 KB、`plunge.wgsl` 26 KB。
+- 扣分点：本机无 `rustc/cargo/wasm-bindgen`，未构建、未跑 `cargo test`、未在浏览器实开 WebGPU；README 指向的在线 Demo（`ravine.diffusion-0070.chatgpt.site`）本机返回 Cloudflare 403；仓库 description 为空、README 仅 1 KB、1 位作者 1.3 天、无 Release。
+- 分项：震撼度与原创性 2.8/3、源码真实性 2.7/3、可蒸馏 2.0/2、信噪比与活跃度 0.8/2。
+
+**核心原理拆解**
+1. **浅水方程当水的骨架**：GPU 存储纹理维护 6.25 cm 网格水面高程与速度，有限体积界面通量 + 静水压力修正保证静水平衡；泡沫/夹带作为附加标量随流平流，潭水与白色急流都从守恒量导出。
+2. **地质→岩石细化→植被按支撑面生长**：先生成悬崖/河谷大网格，再细分/断裂/渗流；`Support` 查询最近表面与法线，根系/苔藓/蕨类/沙砾/沉积物按真实表面分布而非手摆。
+3. **按 GPU 内存预算切批**：数千万顶点按 4 个叶片批次 + 独立水面组织，严格低于 WebGPU 保证的 256 MiB 单缓冲，CPU 生成分阶段回调进度。
+4. **几何断言测试**：自由射流落点、泡沫/夹带遮罩跟随河道、撞树/游泳边界、跨帧率稳定、naga WGSL 解析都可纯数值回归，不依赖渲染器。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（需 Rust + wasm-bindgen + 硬件 WebGPU 的 Chrome）**：
+  ```sh
+  rustup target add wasm32-unknown-unknown
+  cargo install wasm-bindgen-cli --version 0.2.129 --locked
+  npm start       # 构建并起 127.0.0.1:5173，或打开 target/Ravine.html
+  npm test        # cargo test --release（含 validate_wgsl）
+  ```
+  （本机无 Rust 未实测，命令取自仓库 README 与 package.json。）
+- **可抄技巧 1 · GPU 浅水有限体积**：`hydraulics.wgsl` 的 `fetch → conserved → flux → face` 可直接移植到任意 WebGPU 水面/液体场景；静水压力修正项是防水平面抖动关键。
+- **可抄技巧 2 · 程序化场景分批预算 + 进度回调**：拆多个独立 mesh 批次并预留容量，严格小于 256 MiB；按阶段回报百分比驱动菜单/加载动画。
+- **可抄技巧 3 · 物理不变量单测**：把轨迹落点、表面探测、跨帧率稳定做成纯数值 `#[test]`，WGSL 在测试期用 naga 解析，渲染代码之外也能在 CI 防回归。
+
+**已核实出处**
+- https://github.com/diffusionstudio/procedural-webgpu-vegitation （核验日期 2026-12-29；MIT）
+- 关键文件：`src/lib.rs`、`src/tests.rs`、`src/water.rs`、`shaders/hydraulics.wgsl`、`shaders/scene.wgsl`、`Cargo.toml`
+- 完整报告：[benchmarks/reports/2026-12-29-ravine.md](../benchmarks/reports/2026-12-29-ravine.md)
+
+---
+
 ## 2026-12-28 · `EddizEge/nobody` — 零图片、零模型、零运行时库：单个 3.3 MB HTML 用 WebGPU 实时画出一个可以捏脸、泼水、从 8 岁拖到 90 岁的人
 
 **一句话震撼点**：没有一张图片、没有 3D 扫描、没有音频文件、页面无任何运行时库——只有 TypeScript + WebGPU + Web Audio，Vite 构建成**单个 3.3 MB HTML**：31 个波长的 Kubelka-Munk 皮肤光学、GPU 上的软组织物理、逐根计算毛发、角膜折射、水/雪/风场与 8/24/58/90 岁融合全部由 112 个 WGSL 着色器实时算出。**本机类型检查与构建通过、单文件 3,354,618 B（gzip 2.49 MB）、行数复算 17,477/392 文件完全一致；隐藏窗口 WebGPU 实开已渲染出头部轮廓/眼部高光/进度条 22%。**
