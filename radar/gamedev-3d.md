@@ -4,6 +4,79 @@
 
 ---
 
+## 2026-12-30 · `KanghyuckMoon/slashfx` — 7 个材质数字生成整套剑挥砍特效：纯代码 ~12 图层软件渲染器，直接导出 Unity/Godot 透明序列帧
+
+**一句话震撼点**：没有“火/水/闪电”开关——只写 `solidity / fluidity / energy / weight / sharpness / glow / turbulence` 7 个 0–1 特征和几组颜色，`Look::derive()` 就把它们连续映射成约 12 个图层（体表/碎片/线条/闪电/火焰/爪状水花/烟/火星/命中星环/地面光池…），4,594 行 Rust 软件渲染器**不用贴图、不进 Blender** 画出整段斩击并导出透明 flipbook；**本机直接用作者公开的 wasm 构建（1,216,376 B，零 import）在 Node 里渲染 `fire+spin`：320×180 预览 106–221 ms，肉眼可见环形火焰斩、火星与烟、地面光池与受光角色；16 帧 256×128 flipbook 8.8 s 生成，填充像素曲线 2→24,896→0（末帧为空），`info()` 自带 fps 13.839、物理尺寸 8.586×4.293 m、角色站位、命中帧 0.142 s。**
+
+**验真结论**（Track A，四维 **8.5 / 10** → PASS）
+- 确定性探针：141★ / 18 fork / 0 issue，5.8 天，MIT，`hasTests: true`，`redFlags` 空；56 文件 / 26 源码（0.46）/ 314,568 B（Rust 261 KB + JS 38 KB + C# 2.7 KB + GDScript 1.7 KB + Shader 3 KB）；单作者 `KanghyuckMoon` 3 次提交（12-24），无 Release。
+- 源码：`src/` 18 个 `.rs` 共 4,594 行（`layers/` 10 个文件 2,755 行）；`tests/slash.rs` 87 行覆盖确定性、非法配置拒绝、trait→图层映射（fire→burn / lightning→bolts / water→claws）、5 条路径自检、边界透明/末帧为空/关键帧像素量、加色光 vs 遮挡玻璃合成；CI 跑 `clippy -D warnings` + `cargo test --release` + wasm 构建。
+- 本机实跑：下载 `moonswork.stream/slash-lab/slashfx.wasm`（HTTP 200）并在 Node 实例化；预览 PNG 50–77 KB 视觉核对完成度高；`frame(256,128,4,4)` 取景 `k=1.7576, x=172.8573, y=193.6430`；`info()` JSON 含 `columns/rows/frames/fps/cell/metres/player/hit/hit_seconds/alpha: premultiplied`。
+- 扣分点：无 Rust 工具链（rustup 下载超时）未从源码重建；单作者 3 提交后 5.7 天无更新、无预编译 CLI。
+- 分项：震撼度与原创性 2.5/3、源码真实性与工程 2.8/3、可蒸馏 1.7/2、信噪比与活跃度 1.5/2。
+
+**核心原理拆解**
+1. **连续特征 → 图层权重**：`Look::derive()` 用规则把 7 个材质特征映射到 30+ 个派生量（`[layers]` 可逐项覆写）；“会发光且上浮的物质”自然烧起来、“重而流动的物质”碎成水花——新元素是改参数而不是加分支。
+2. **双背景差分求预乘透明**：每帧先画黑底再画深灰底，两次之差得出背景透出量，玻璃、烟、纯加色光用同一规则得到正确 alpha。
+3. **路径即数据**：`paths/*.toml` 是刀锋位置采样，可直接来自角色动画里的剑轨迹；相机随 burn/bolts/claws 自动拉远。
+4. **可断言的视觉自检**：覆盖率、边界透明、末帧为空、关键帧像素数、加色/遮挡阈值都写进 `Report.faults`，CI 能直接抓退化。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**：
+  ```bash
+  # 有 Rust 1.87+：
+  git clone https://github.com/KanghyuckMoon/slashfx && cd slashfx
+  cargo install --path . && slashfx flipbook --element fire --path spin --out my_slash
+  # 无 Rust：直接开 https://moonswork.stream/slash-lab/ 拖滑块导出 zip
+  ```
+- **可抄的导出契约**：`flipbook.png` + `flipbook.json`（`columns/rows/frames/fps/cell/metres/player/hit/hit_seconds/alpha`），引擎侧不用猜格子/缩放/命中帧；Godot 关 `Process > Fix Alpha Border`、Unity 关 `Alpha Is Transparency` + NPO2 None + Max Size 调大 + 预乘 `One, OneMinusSrcAlpha`。
+- **可抄的材质 DSL**：用少量连续特征 + 规则推导图层权重，替代为每种特效写死开关；配合 `serde(deny_unknown_fields)` + 自检报告，让 AI 生成的配置文件可被机器验收。
+- **最小工程参考**：`web/wasm/src/lib.rs` 用 `room(n)`/`out()` 极简 C-ABI 把 Rust 渲染器暴露给浏览器，无 wasm-bindgen；适合“本地 CLI + 浏览器 playground 共用核心”的小工具。
+
+**已核实出处**
+- https://github.com/KanghyuckMoon/slashfx （核验日期 2026-12-30；MIT）
+- 在线 playground：https://moonswork.stream/slash-lab/
+- 关键文件：`src/element.rs`、`src/render.rs`、`src/layers/*.rs`、`tests/slash.rs`、`web/wasm/src/lib.rs`、`engines/{godot,unity}/`
+- 完整报告：[benchmarks/reports/2026-12-30-slashfx.md](../benchmarks/reports/2026-12-30-slashfx.md)
+
+---
+
+## 2026-12-30 · `gokayfem/flux-topology-optimization` — 45 行 Metal kernel + 52 行 ObjC++ 桥把实时拓扑优化搬上 Apple Silicon：本机 10 个算例全过，1.7–2.7 s 一设计
+
+**一句话震撼点**：给定板件轮廓、载荷和体积预算，SIMP 密度法 + 最优准则 OC 更新在 **45 行 Metal compute kernel** 里实时跑（刚度 x³、单元应变能、过滤灵敏度、simdgroup 归约二分体积乘子），CPU 只用 Accelerate 稀疏 Cholesky 解平衡方程，WebGL 2 把密度场重建成金属表面并叠加应力/位移云图，导出 STEP。**本机（Apple M5 Pro）编译 `core.mm` 后直接跑通 `tests.py`（载荷翻倍柔度比 4.0000、解析 vs 差分灵敏度相对误差 4.8e-6、8 种非法设计全拒）与 `test_stable.py`（10/10 阻尼算例 Settled，残差 2.3e-13–3.5e-12，柔度与 `stable.json` 一致）；单独计时 Wing rib 2.74 s / Drive spider 1.78 s / Spreader beam 1.69 s。**
+
+**验真结论**（Track A，四维 **8.6 / 10** → PASS）
+- 确定性探针：87★ / 4 fork / 0 issue，2.2 天，MIT，`hasTests: false`（根目录有 `tests.py`/`test_stable.py` 验证脚本），`redFlags` 空；117 文件 / 16 源码（0.14）/ 94 KB；单作者 `gokayfem`。
+- 源码体量：`opt.metal` 45 行、`core.mm` 52 行、`solver.py` 107 行、`design.py` 60 行、`server.py` 101 行、`app.js` 391 行、`studio.glsl` 172 行、`profile2d.py` 34 行、`cad.py` 92 行（核心合计 1,569 行）；10 个算例含 STEP + JSON 报告 + 密度网格 + 三模式（sync/live/fields）与材料对比验证文件。
+- 本机实跑：`clang++ … core.mm -framework Accelerate -framework Metal -o core.dylib` 成功（54,680 B arm64）；`tests.py` 输出 `doubled_C_ratio 3.9999992 / rotated_density_MAE 0.2635 / higher_budget_C 77.31 / analytic -7.371359 vs finite_difference -7.371394 / rejected 8`；`test_stable.py` 10/10 通过（6.6 s）。
+- 扣分点：README 固定 Python 3.12 + numpy 2.5.5/scipy 1.18.1/cadquery 2.8.0，本机用 Python 3.9 arm64 + numpy 2.0.2 + scipy 1.13.1 跑通求解与验证，`cadquery` 未装故未跑 STEP 导入/校验/3D 复算；零密度初始化时会刷非致命 RuntimeWarning；单作者、仅 macOS Apple Silicon。
+- 分项：震撼度与原创性 2.5/3、源码真实性与工程 2.8/3、可蒸馏 1.7/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **GPU 内循环 + CPU 稀疏求解分工**：`opt.metal` 四个 kernel 完成 `E=E_min+(1−E_min)x³`、`uᵀKe·u`、过滤半径灵敏度、OC 更新（28 次二分 + `exp2` 乘子，线程组 `simd_sum` 归约体积）；`core.mm` 把 Metal 编译与 Accelerate `SparseFactor/SparseSolve` 封成 C ABI。
+2. **阻尼稳定步保体积**：`x ← x + relax·(x_prop − x)`，relax 从 18% 起每步 +0.35 pp 到 60%；停止判据仍看未阻尼提议变化，防止小步假收敛；测试断言单步最大变化 <0.03、体积分数精确、柔度差 <1e-4。
+3. **三重验证**：每次求解检查平衡残差 `‖Ku−f‖/‖f‖<1e-5`；灵敏度解析 vs 中心差分；`reference=True` 走独立完整装配 + SuperLU 第二实现。
+4. **可视化与工程闭环**：密度场经 WebGL 重建等值面并叠加应力/位移，`profile2d` 生成外轮廓，`cad.py` 用 cadquery 导出/校验 STEP。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（本机已验证）**：
+  ```bash
+  git clone https://github.com/gokayfem/flux-topology-optimization.git && cd flux-topology-optimization
+  python3.12 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+  .venv/bin/python tests.py && .venv/bin/python test_stable.py
+  ./Fields.command
+  ```
+- **可抄的 GPU 全局约束写法**：`update` kernel 用 `simd_sum` + 线程组共享做二分全局标量约束（体积/预算），适合任何“局部更新 + 全局守恒”的 GPU 迭代。
+- **Metal + Accelerate 最小桥**：`core.mm` 52 行演示 `newLibraryWithSource` 运行时编译 + 稀疏 Cholesky C ABI，可直接被 Python ctypes/Swift 调用。
+- **验证脚本四件套**：残差硬门 + 解析/差分对照 + 独立第二实现 + 非法输入拒绝，写进 `tests.py` 是数值/物理/优化项目最便宜的防自欺保险。
+
+**已核实出处**
+- https://github.com/gokayfem/flux-topology-optimization （核验日期 2026-12-30；MIT）
+- 关键文件：`opt.metal`、`core.mm`、`solver.py`、`design.py`、`tests.py`、`test_stable.py`、`GUIDE.md`、`stable.json`
+- 完整报告：[benchmarks/reports/2026-12-30-flux-topology.md](../benchmarks/reports/2026-12-30-flux-topology.md)
+
+---
+
 ## 2026-12-29 · `fournarin/claymation` — 纯代码 SDF 黏土 + 12 fps 停格与表面“boil”：给 three.js 和编码 Agent 的黏土动画工具包，本机 1.5 s 渲染出真正像橡皮泥的兔子
 
 **一句话震撼点**：不用模型、不用视频 AI，每个形状都是代码：SDF 软体块相互融化 + 拇指压痕/工具痕迹 + 蜡质次表面材质 + 12 帧/秒“拍二”停格与每帧轻微重捏（boil）+ 微距移轴景深与暖色台灯，把 three.js 场景捏成一眼像手捏橡皮泥的桌面定格小片。**本机 npm 实装 `claymation@1.5.0` + `three@0.162.0`，照 README 写 20 行 SDF 兔子场景，`render.mjs bunny.js --still 0.5 --size 640x360` 用 1.5 s 产出 311 KB PNG——肉眼可见蜡质高光、凹凸与融合接缝、珠眼和柔和接触阴影；内置场景 `--loopcheck` 输出 `wrap 0.28 vs typical step 1.97 = 0.1x — loop closes`。**

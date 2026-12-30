@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-29T01:00:00.000Z",
-  "lastUpdatedAt": "2026-12-29T01:00:00.000Z",
+  "lastCheckedAt": "2026-12-30T01:41:12.750Z",
+  "lastUpdatedAt": "2026-12-30T01:41:12.750Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -252,7 +252,27 @@
     "joranemla/dsh-pojia",
     "jumatikah99/beeswarm",
     "hakkimsherif-dotcom/jujutsu-shenanigans-script",
-    "ampstaffbarrow83/panda3d-game-engine"
+    "ampstaffbarrow83/panda3d-game-engine",
+    "andrew-babo/gflow4ai",
+    "every-app/openhawk",
+    "R44VC0RP/bleed",
+    "HHAKOBIAN/claudus",
+    "nocmtriosmith-h1/hoat-hinh-2.5d-blender",
+    "Cookiebubba/Overclock.js",
+    "SenmuuuuW/dsh-Grind",
+    "fuzionix/muse-os",
+    "f/face-3d-skill",
+    "gokayfem/flux-topology-optimization",
+    "Vib0/lux-tty",
+    "ShortServer1985/godot-engine-mono-3-5",
+    "MXINGXXX/aftereffects-tutorial-skills",
+    "praveenlu1993/defold-pro-latest",
+    "KanghyuckMoon/slashfx",
+    "WorksTech9659/scummvm-2-10",
+    "Hellomyfriend19/BubuOS",
+    "JacksonDam/32Silicon",
+    "simeronAI/marlin",
+    "kpdyer/dualcoll"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -506,7 +526,27 @@
     "https://github.com/joranemla/dsh-pojia",
     "https://github.com/jumatikah99/beeswarm",
     "https://github.com/hakkimsherif-dotcom/jujutsu-shenanigans-script",
-    "https://github.com/ampstaffbarrow83/panda3d-game-engine"
+    "https://github.com/ampstaffbarrow83/panda3d-game-engine",
+    "https://github.com/andrew-babo/gflow4ai",
+    "https://github.com/every-app/openhawk",
+    "https://github.com/R44VC0RP/bleed",
+    "https://github.com/HHAKOBIAN/claudus",
+    "https://github.com/nocmtriosmith-h1/hoat-hinh-2.5d-blender",
+    "https://github.com/Cookiebubba/Overclock.js",
+    "https://github.com/SenmuuuuW/dsh-Grind",
+    "https://github.com/fuzionix/muse-os",
+    "https://github.com/f/face-3d-skill",
+    "https://github.com/gokayfem/flux-topology-optimization",
+    "https://github.com/Vib0/lux-tty",
+    "https://github.com/ShortServer1985/godot-engine-mono-3-5",
+    "https://github.com/MXINGXXX/aftereffects-tutorial-skills",
+    "https://github.com/praveenlu1993/defold-pro-latest",
+    "https://github.com/KanghyuckMoon/slashfx",
+    "https://github.com/WorksTech9659/scummvm-2-10",
+    "https://github.com/Hellomyfriend19/BubuOS",
+    "https://github.com/JacksonDam/32Silicon",
+    "https://github.com/simeronAI/marlin",
+    "https://github.com/kpdyer/dualcoll"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -634,7 +674,25 @@
     "cinematic-scroll",
     "dsh-pojia-2",
     "game-script-lure-2",
-    "panda3d-lure"
+    "panda3d-lure",
+    "32silicon",
+    "bleed",
+    "flux-topology",
+    "slashfx",
+    "dsh-grind",
+    "face-3d-skill",
+    "dualcoll",
+    "marlin",
+    "lux-tty",
+    "gflow4ai",
+    "claudus",
+    "aftereffects-tutorial-skills",
+    "hoat-hinh-2-5d",
+    "openhawk",
+    "overclock-js",
+    "bubos",
+    "muse-os",
+    "engine-clone-lure-3"
   ],
   "entries": [
     {
@@ -2022,6 +2080,191 @@
       "score": 1,
       "slug": "panda3d-lure",
       "report": "benchmarks/reports/2026-12-29-panda3d-lure.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "JacksonDam/32Silicon",
+      "verdict": "PASS",
+      "score": 9.3,
+      "slug": "32silicon",
+      "report": "benchmarks/reports/2026-12-30-32silicon.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "R44VC0RP/bleed",
+      "verdict": "PASS",
+      "score": 8.7,
+      "slug": "bleed",
+      "report": "benchmarks/reports/2026-12-30-bleed.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "gokayfem/flux-topology-optimization",
+      "verdict": "PASS",
+      "score": 8.6,
+      "slug": "flux-topology",
+      "report": "benchmarks/reports/2026-12-30-flux-topology.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "KanghyuckMoon/slashfx",
+      "verdict": "PASS",
+      "score": 8.5,
+      "slug": "slashfx",
+      "report": "benchmarks/reports/2026-12-30-slashfx.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "SenmuuuuW/dsh-Grind",
+      "verdict": "PASS",
+      "score": 8.3,
+      "slug": "dsh-grind",
+      "report": "benchmarks/reports/2026-12-30-dsh-grind.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "f/face-3d-skill",
+      "verdict": "WATCHLIST",
+      "score": 7.8,
+      "slug": "face-3d-skill",
+      "report": "benchmarks/reports/2026-12-30-face-3d-skill.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "kpdyer/dualcoll",
+      "verdict": "WATCHLIST",
+      "score": 7.7,
+      "slug": "dualcoll",
+      "report": "benchmarks/reports/2026-12-30-dualcool.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "simeronAI/marlin",
+      "verdict": "WATCHLIST",
+      "score": 7.6,
+      "slug": "marlin",
+      "report": "benchmarks/reports/2026-12-30-marlin.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "Vib0/lux-tty",
+      "verdict": "WATCHLIST",
+      "score": 7,
+      "slug": "lux-tty",
+      "report": "benchmarks/reports/2026-12-30-lux-tty.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "andrew-babo/gflow4ai",
+      "verdict": "WATCHLIST",
+      "score": 6.8,
+      "slug": "gflow4ai",
+      "report": "benchmarks/reports/2026-12-30-gflow4ai.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "HHAKOBIAN/claudus",
+      "verdict": "WATCHLIST",
+      "score": 6.8,
+      "slug": "claudus",
+      "report": "benchmarks/reports/2026-12-30-claudus.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "prompts-skills",
+      "trackType": "A",
+      "repo": "MXINGXXX/aftereffects-tutorial-skills",
+      "verdict": "WATCHLIST",
+      "score": 6.8,
+      "slug": "aftereffects-tutorial-skills",
+      "report": "benchmarks/reports/2026-12-30-aftereffects-tutorial-skills.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "nocmtriosmith-h1/hoat-hinh-2.5d-blender",
+      "verdict": "REJECTED",
+      "score": 6.1,
+      "slug": "hoat-hinh-2-5d",
+      "report": "benchmarks/reports/2026-12-30-hoat-hinh-2-5d.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "every-app/openhawk",
+      "verdict": "REJECTED",
+      "score": 5.8,
+      "slug": "openhawk",
+      "report": "benchmarks/reports/2026-12-30-openhawk.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Cookiebubba/Overclock.js",
+      "verdict": "REJECTED",
+      "score": 4.8,
+      "slug": "overclock-js",
+      "report": "benchmarks/reports/2026-12-30-overclock-js.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "Hellomyfriend19/BubuOS",
+      "verdict": "REJECTED",
+      "score": 3.6,
+      "slug": "bubos",
+      "report": "benchmarks/reports/2026-12-30-bubos.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "fuzionix/muse-os",
+      "verdict": "REJECTED",
+      "score": 2.5,
+      "slug": "muse-os",
+      "report": "benchmarks/reports/2026-12-30-muse-os.md"
+    },
+    {
+      "date": "2026-12-30",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "cluster:3-repos-engine-clone-lure",
+      "repos": [
+        "ShortServer1985/godot-engine-mono-3-5",
+        "praveenlu1993/defold-pro-latest",
+        "WorksTech9659/scummvm-2-10"
+      ],
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "engine-clone-lure-3",
+      "report": "benchmarks/reports/2026-12-30-engine-clone-lure-3.md"
     }
   ]
 }

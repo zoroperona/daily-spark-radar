@@ -4,6 +4,42 @@
 
 ---
 
+## 2026-12-30 · `SenmuuuuW/dsh-Grind` — 能被打断的白板导师：圈住板书就能问，下课反过来让学生讲一遍并逐句批改
+
+**一句话震撼点**：DeepSeek Harness 的学习插件，把“教”做成可交互的白板状态而非聊天：导师先出题摸底、排课，再边写边画地讲（带配音）；学生**在白板上圈住没懂的地方或选中一句板书**就能问；下课前点「我来讲一遍」进入费曼模式——板书收起只留图和数，学生复述，导师当自己没学过、逐句标对错并把错误圈回图上；还支持拖入往年卷子 PDF/照片按考点自动聚类排课、导入课本 PDF/Word/PPT 并划线。**本机 `pnpm install`（5.4 s）+ `pnpm build`（17.1 s）通过，全量 vitest 350 个文件 / 4,364 项测试：4,359 通过、5 项并行超时（单跑超时文件 9/9 通过，388 ms）。**
+
+**验真结论**（Track A，四维 **8.3 / 10** → PASS）
+- 确定性探针：399★ / 20 fork / 9 issues，4.9 天，代码 MIT（插画 CC BY-NC-SA 4.0，`NOTICE` 写明），`hasTests: true`，`redFlags` 空；3,027 文件 / 2,595 源码（0.86）/ 11.9 MB 源码（TS 11.3 MB + JS 584 KB）；6 位贡献者（`SenmuuuuW` 645、`LCYLYM` 7 等）。
+- 源码：`src/` 1,048 个 `.ts/.tsx` 共 115,288 行（`host/{lecture,course,tutor,textbooks,book,obsidian}`、`model/`、`client/`）；`tests/` 108 个测试文件；`skills/*.md` 5 份共 736 行（`teach` 253、`plan-course` 203、`teach-idea` 141、`lesson-kinds` 102、`teach-repair` 37）。
+- 本机实跑：`pnpm build` 产出 `lib/share.js` 4.98 MB、`lib/client.js` 8.59 MB，输出 `Offline lesson: 426 experiments, 3569 regions`；`vitest run` 123 s：350 文件 347 过 / 3 败，4,364 项 4,359 过 / 5 败，均为 5 s 超时；`tests/obsidian/http.test.ts` 放宽超时单跑 9/9 通过（388 ms）。
+- 扣分点：依赖 DSH ≥0.3.0-rc.2 宿主，本机无 DSH 未跑插件 UI/端到端；插画非商用；5 项测试在全量并行下超时。
+- 分项：震撼度与原创性 2.4/3、源码真实性与工程 2.8/3、可蒸馏 1.6/2、信噪比与活跃度 1.5/2。
+
+**核心原理拆解**
+1. **先诊断后规划**：`plan-course.md` 让导师先出几道题摸底再排课，路线可被用户自然语言修改（“把这两摞合成一摞”），不写死课表。
+2. **走学生的路，不走书的路**：`teach.md` 用 9 步从学生眼前的事引出概念（有件事想办到 → 拿手上有的试 → 卡住 → 只添解开结的那一样 → 说清为什么行 → 才说它叫什么 → 弄坏一次 → 换个情形再用 → 留一个新的卡住点），并明确“不哄、不夸、把学生当能干的大人、例子从学生说过的话里找”。
+3. **费曼式反向教学**：板书收起只留图和数，学生语音/打字复述，模型假装没学过，在句子上标对错、圈回图上并指出遗漏——把“是否真懂”从选择题变成可批改的自由复述。
+4. **白板是结构化状态**：圈选提问、选中板书句提问、笔记存盘都围绕白板数据；卷子被切成题再按考点聚类，次数是“数出来的”，不押题。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（本机已验证构建与测试）**：
+  ```bash
+  git clone https://github.com/SenmuuuuW/dsh-Grind.git && cd dsh-Grind
+  pnpm install && pnpm build
+  pnpm exec vitest run --testTimeout=30000
+  # 在 DeepSeek Harness「插件」页填 dsh-grind 安装并启用（需 DSH >= 0.3.0-rc.2）
+  ```
+- **可搬的讲解型 Skill 约束**：不哄不夸、把学生当能干的大人、例子取自学生的话、先讲“为什么要算”、专业名词最后出现、结尾把开头的事办完且不念总结——适合任何 AI 导师/技术解释/新手引导 Agent。
+- **“反过来讲给我听”评测法**：把知识锚点（图/公式/数值）保留为可引用对象，让学生复述后逐句批改并圈回原图，能暴露选择题测不出的理解空洞。
+- **圈选/点选画布元素作为提问上下文**，比文字描述“上面那个公式”精确，值得用于图表/画布/文档类 AI 工具。
+
+**已核实出处**
+- https://github.com/SenmuuuuW/dsh-Grind （核验日期 2026-12-30；代码 MIT，插画 CC BY-NC-SA 4.0）
+- 关键文件：`skills/{teach,teach-idea,teach-repair,plan-course,lesson-kinds}.md`、`src/host/`、`src/client/`、`tests/`、`docs/development.md`、`NOTICE`
+- 完整报告：[benchmarks/reports/2026-12-30-dsh-grind.md](../benchmarks/reports/2026-12-30-dsh-grind.md)
+
+---
+
 ## 2026-12-29 · `sherwinvishesh/bungee` — 可以“倒带”的桌面 Agent：每步动作先写可撤销 journal、文件改动进 vault、回读验证才能 snap back
 
 **一句话震撼点**：桌面 Agent 的关键不只是会点，而是**可回滚、可审计、可拒绝**：每次改状态前先把“改前值 + 逆转指令”写入磁盘 `journal.jsonl`、被覆盖文件进 vault；Snap back 逆放并逐步回读验证，首个失败即停并报告剩余步骤，用户在之后手动改过的东西不动，不可逆动作（发送/支付/发布/永久删除）执行时即标记并需审批。安全规则（never / always ask / 18 语风险标签）写死在代码层，模型只能提高谨慎；控制通道（CLI/MCP/coding agent）物理上没有 approve 能力。**本机实跑测试套件：111 个文件 110 通过，2,534 项通过 / 1 项失败（环境差异：本机已登录 codex）/ 9 跳过，15.25 s 跑完。**

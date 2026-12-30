@@ -6,6 +6,69 @@
 
 ---
 
+## 2026-12-30 · 伪游戏引擎/模拟器安装器诱导簇「第 15 簇」（3 仓）— 冒充 Godot/Defold/ScummVM + 虚构访谈 README + github.io 安装器导流（Track A，REJECTED 1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** `ShortServer1985/godot-engine-mono-3-5`（80★ / **0 fork**）、`praveenlu1993/defold-pro-latest`（78★ / 0 fork）、`WorksTech9659/scummvm-2-10`（73★ / 0 fork），均 3 天、NOASSERTION、12–14 文件、5–7 KB Rust、无测试；2026-12-27 00:49–00:59 UTC 10 分钟内批量建仓。
+
+- 同模板指纹：`Click-dark/light.svg` 各 **268,654 B**、`cover.png` 712–754 KB、`docs/index.html` 34.7–34.9 KB；诱饵 Rust 模块 `config/errors/installer/logger/paths/registry/version.rs` 各 687–1,401 B，无 `main`、无 Cargo.toml、无构建入口。
+- README 为伪造的“用户访谈/热观点/收尾提问”长文 + “▶️ Grab the Installer” 按钮指向 `*.github.io`；与 2026-12-29 淘汰的 `ampstaffbarrow83/panda3d-game-engine` 同模板。
+- 未访问 Pages、未下载或执行任何安装器。请只从官方渠道获取 Godot / Defold / ScummVM。
+
+**出处**（仅作证据留档）：https://github.com/ShortServer1985/godot-engine-mono-3-5 、https://github.com/praveenlu1993/defold-pro-latest 、https://github.com/WorksTech9659/scummvm-2-10 （核验日期 2026-12-30）；报告 [reports/2026-12-30-engine-clone-lure-3.md](reports/2026-12-30-engine-clone-lure-3.md)
+
+---
+
+## 2026-12-30 · `Hellomyfriend19/BubuOS` — 宣称开源 C++/Direct3D 11 玻璃桌面壳，仓库只有 1 个 HLSL + 网页 demo + 未签名 exe，构建文件全不存在（Track A，REJECTED 3.6 / 10）
+
+**结论：REJECTED，3.6 / 10。** 102★ / 10 fork / **18 open issues**，4.4 天，MIT，20 文件 / 3 源码（0.15）/ 27 KB（HLSL 25 KB + Python 2 KB），无测试；单作者 24 提交；Release 1.8.0/1.6.6。
+
+- 仓库全部代码：`shader/glass.hlsl`（25,960 B）、`docs/glass.js`（43,084 B 网页演示）、`examples/web.html`、`tools/build_web.py`；另附 `docs/BubuOS-Setup.exe`（7,444,096 B 预编译安装器）与 4.48 MB 视频。
+- README “Build it yourself” 要求 `build.bat`、`BUILD.txt`、`gen_res.py`、`installer/BubuOS.iss`、`fonts/art/cursors/sounds` 目录——默认分支（唯一分支 `main`）中**全部不存在**，C++ 源码缺失。
+- 未下载/未执行 exe，未访问 Pages。
+
+**出处**：https://github.com/Hellomyfriend19/BubuOS （核验日期 2026-12-30；MIT）；报告 [reports/2026-12-30-bubos.md](reports/2026-12-30-bubos.md)
+
+---
+
+## 2026-12-30 · `every-app/openhawk` — 495★ 的 PostHog 替代品，8 MB TS + 850 测试文件真实，但单次提交/单贡献者/平台导流，原创性低（Track A，REJECTED 5.8 / 10）
+
+**结论：REJECTED，5.8 / 10。** 495★ / 24 fork / 5 issue，1.3 天，MIT，1,660 文件 / 1,599 源码（0.96）/ 8.0 MB（TS 7.87 MB），`hasTests: true`（850 个测试文件），v0.1.0；**单贡献者 `sshkeda` 单次提交 `OpenHawk`**。
+
+- 定位为 PostHog 替代（改 2 行切换、事件存低成本存储而非永远在线的数据库），数据放用户 Cloudflare，必须经 `everyapp` 平台安装；README 主体是价格对比表与平台导流。
+- 未本机运行；按原创性低 + 单提交 + 商业平台获客属性淘汰。
+
+**出处**：https://github.com/every-app/openhawk （核验日期 2026-12-30；MIT）；报告 [reports/2026-12-30-openhawk.md](reports/2026-12-30-openhawk.md)
+
+---
+
+## 2026-12-30 · `Cookiebubba/Overclock.js` — 随仓提交 node_modules 的 Three.js/WebGPU 引擎，2 次提交、无测试，“Rust WASM 核心”仅 82 KB（Track A，REJECTED 4.8 / 10）
+
+**结论：REJECTED，4.8 / 10。** 114★ / 11 fork / 2 issue，1.3 天，MIT，1,002 文件 / 959 源码（0.96）/ 8.07 MB（JS 7.99 MB + Rust 82 KB），`hasTests: false`，2 贡献者 2 次提交。
+
+- `node_modules` 随仓提交（78 个条目，`engine/node_modules` 5.9 MB + 根 `node_modules` 2.0 MB），README 要求“保留两个 node_modules、跳过 npm install”；`engine/src` 10.37 MB、`MODULES.md` 324 KB、`API.md` 222 KB；Rust 仅 9 个文件 82 KB，与“Rust WASM core game engine”宣称不符；描述“significant groundwork for your agents”为模糊营销表述。未本机运行。
+
+**出处**：https://github.com/Cookiebubba/Overclock.js （核验日期 2026-12-30；MIT）；报告 [reports/2026-12-30-overclock-js.md](reports/2026-12-30-overclock-js.md)
+
+---
+
+## 2026-12-30 · `nocmtriosmith-h1/hoat-hinh-2.5d-blender` — 转载自 Facebook 群组的无许可证 2.5D Blender 动画脚本集，非仓库作者原创（Track A，REJECTED 6.1 / 10）
+
+**结论：REJECTED，6.1 / 10。** 208★ / **136 fork** / 1 issue，1.4 天，**无 LICENSE**，23 文件 / 16 源码（0.70）/ 128 KB Python，无测试；2 贡献者。
+
+- 脚本真实（`build_scene.py` 32.5 KB、`compose.py` 39.3 KB、`make_chars.py` 7.1 KB、`fish_tts.py` 4.6 KB 等），但 README 明确说明为转发 Facebook 群组社区脚本（原作者另有其人），原脚本本身不带许可证；硬编码 Windows 字体路径；属个人剧集脚本而非通用框架。未本机运行（无 Blender 5.x）。
+
+**出处**：https://github.com/nocmtriosmith-h1/hoat-hinh-2.5d-blender （核验日期 2026-12-30；无 LICENSE）；报告 [reports/2026-12-30-hoat-hinh-2-5d.md](reports/2026-12-30-hoat-hinh-2-5d.md)
+
+---
+
+## 2026-12-30 · `fuzionix/muse-os` — 185★ 却只有 4 个 Markdown（README/SPEC/BUILD/LICENSE），0 源码的规格仓（Track A，REJECTED 2.5 / 10）
+
+**结论：REJECTED，2.5 / 10。** 185★ / 21 fork / 0 issue，2.8 天，MIT，**4 文件 / 0 源码 / 0 KB**，`redFlags: ["no-source-code-files-possible-ppt-repo", "very-low-code-ratio-possible-list-or-hype", "tiny-codebase-under-1kb"]`；仓库仅 README 8 KB、SPEC 38 KB、BUILD 38 KB、LICENSE 1 KB，无任何实现代码。
+
+**出处**：https://github.com/fuzionix/muse-os （核验日期 2026-12-30；MIT）；报告 [reports/2026-12-30-muse-os.md](reports/2026-12-30-muse-os.md)
+
+---
+
 ## 2026-12-29 · `Motionsites-AI/cinematic-scroll` — 10 条滚动设计 prompt + 6.6 KB JS + 10 MB 宣传图的商业站点导流 Skill 包（Track A，REJECTED 3.8 / 10）
 
 **结论：REJECTED，3.8 / 10。** 454★ / 59 fork / 1 issue，3.8 天，MIT，32 文件 / **仅 1 个源码文件（0.03）6.6 KB JS**，无测试，`redFlags` 空；其余为 14 个 Markdown（231 KB：SKILL.md + 10 个设计 prompt + 参考）+ 14 张 webp 共 10.3 MB；仅 3 次提交，最新一条 `Update the repository address`。

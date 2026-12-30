@@ -2,10 +2,28 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：126 组（**71 PASS** / **22 WATCHLIST** / **33 REJECTED**）
+- **总计实测**：144 组（**76 PASS** / **29 WATCHLIST** / **39 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-30 | hacks-tools | A | `JacksonDam/32Silicon` | **PASS** | 9.3 / 10 | 不用 Rosetta 在 Apple Silicon 跑 32 位 Mac 程序：50 万行 C/ObjC、18,900 个 10.6 系统函数桥、OpenGL→Metal；本机 x87 85,736 例 0 失败、SSE 138 万例 0 差异（HN 97 分） | [报告](reports/2026-12-30-32silicon.md) |
+| 2026-12-30 | hacks-tools | A | `R44VC0RP/bleed` | **PASS** | 8.7 / 10 | 单作者用 Blood 写 29.5 万行浏览器设计工具（3.4 MiB WASM、319 Agent RPC、只对 AI 生效的 lint）；本机 Release 校验一致，0.43 s CPU 渲出 2582×874 设计稿 | [报告](reports/2026-12-30-bleed.md) |
+| 2026-12-30 | gamedev-3d | A | `gokayfem/flux-topology-optimization` | **PASS** | 8.6 / 10 | 45 行 Metal kernel + 52 行 ObjC++ 桥实时拓扑优化 + WebGL 应力/位移；本机 tests.py 与 test_stable.py 10/10 通过，1.7–2.7 s/设计 | [报告](reports/2026-12-30-flux-topology.md) |
+| 2026-12-30 | gamedev-3d | A | `KanghyuckMoon/slashfx` | **PASS** | 8.5 / 10 | 7 个材质特征 → 12 图层纯代码剑斩特效 + Unity/Godot flipbook；本机 Node 跑公开 wasm 渲出火焰斩 PNG 与 16 帧序列帧 | [报告](reports/2026-12-30-slashfx.md) |
+| 2026-12-30 | agents-coding | A | `SenmuuuuW/dsh-Grind` | **PASS** | 8.3 / 10 | 可圈选提问的白板导师 + 费曼复述批改 + 卷子考点聚类；本机构建通过，vitest 4,359/4,364 通过（5 项并行超时经单跑排除） | [报告](reports/2026-12-30-dsh-grind.md) |
+| 2026-12-30 | gamedev-3d | A | `f/face-3d-skill` | WATCHLIST | 7.8 / 10 | 手机视频 → 可动写实 3D 头（离线网页 + Blender），SKILL 21 KB + 40 Python 脚本 + 3 evals；需本人视频/16 GB 内存，未端到端验证 | [报告](reports/2026-12-30-face-3d-skill.md) |
+| 2026-12-30 | hacks-tools | A | `kpdyer/dualcoll` | WATCHLIST | 7.7 / 10 | 首个 MD5+SHA-1 / MD5+SHA-0 同步碰撞；本机复核两份 PDF 62 字节不同却 MD5 与 SHA-1 相同；研究证据仓、无测试（HN 138 分） | [报告](reports/2026-12-30-dualcool.md) |
+| 2026-12-30 | agents-coding | A | `simeronAI/marlin` | WATCHLIST | 7.6 / 10 | 零参数循环 KV 记忆，2.6 GB Marlin-4B 宣称压过更大模型（HN 439 分）；论文 + 原始评测 JSON，但基准未本地复现 | [报告](reports/2026-12-30-marlin.md) |
+| 2026-12-30 | hacks-tools | A | `Vib0/lux-tty` | WATCHLIST | 7.0 / 10 | libghostty 上的 Rust SSH/SFTP/RDP/VNC/X11 管理器，2.7 MB Rust + 测试 + 多平台 Release；原创性中等、未本机实跑 | [报告](reports/2026-12-30-lux-tty.md) |
+| 2026-12-30 | agents-coding | A | `andrew-babo/gflow4ai` | WATCHLIST | 6.8 / 10 | MCP/REST 队列驱动自己的 Google Flow 账号；1 天 2,069★ 单作者，Windows-only、未签名安装器、ToS 风险 | [报告](reports/2026-12-30-gflow4ai.md) |
+| 2026-12-30 | agents-coding | A | `HHAKOBIAN/claudus` | WATCHLIST | 6.8 / 10 | Claude Code 跨平台桌面 GUI（子 Agent 树/进度条/上下文总览），公司签名发行 + 47 提交；品类拥挤、未本机实跑 | [报告](reports/2026-12-30-claudus.md) |
+| 2026-12-30 | prompts-skills | A | `MXINGXXX/aftereffects-tutorial-skills` | WATCHLIST | 6.8 / 10 | 151 份授权 AE 教程 Skill + 79 JSX + 147 GLB；依赖闭源 AE/付费插件与非商用许可，无法端到端或盲测 | [报告](reports/2026-12-30-aftereffects-tutorial-skills.md) |
+| 2026-12-30 | gamedev-3d | A | `nocmtriosmith-h1/hoat-hinh-2.5d-blender` | REJECTED | 6.1 / 10 | 转载 Facebook 群组的 2.5D Blender 脚本集（128 KB Python），无 LICENSE、非作者原创 | [报告](reports/2026-12-30-hoat-hinh-2-5d.md) |
+| 2026-12-30 | hacks-tools | A | `every-app/openhawk` | REJECTED | 5.8 / 10 | 495★ PostHog 替代品，8 MB TS + 850 测试文件真实，但单提交/单贡献者、EveryApp 平台导流、原创性低 | [报告](reports/2026-12-30-openhawk.md) |
+| 2026-12-30 | gamedev-3d | A | `Cookiebubba/Overclock.js` | REJECTED | 4.8 / 10 | 随仓提交 node_modules、2 提交无测试、Rust 宣称仅 82 KB 的 Three.js/WebGPU 引擎 | [报告](reports/2026-12-30-overclock-js.md) |
+| 2026-12-30 | hacks-tools | A | `Hellomyfriend19/BubuOS` | REJECTED | 3.6 / 10 | 宣称开源 C++/D3D11 玻璃桌面壳，仓库仅 1 个 HLSL + 网页 demo + 未签名 exe，README 所述构建文件全部缺失 | [报告](reports/2026-12-30-bubos.md) |
+| 2026-12-30 | hacks-tools | A | `fuzionix/muse-os` | REJECTED | 2.5 / 10 | 185★ 仅 4 个 Markdown（README/SPEC/BUILD/LICENSE），0 源码 0 KB | [报告](reports/2026-12-30-muse-os.md) |
+| 2026-12-30 | gamedev-3d | A | 伪游戏引擎/模拟器安装器诱导簇「第 15 簇」（3 仓） | REJECTED | 1.0 / 10 | 冒充 Godot/Defold/ScummVM：同款 268,654 B SVG、虚构访谈 README、github.io 安装器按钮、687–1,401 B 诱饵 Rust 文件 | [报告](reports/2026-12-30-engine-clone-lure-3.md) |
 | 2026-12-29 | hacks-tools | A | `abedelez/assemblium` | **PASS** | 9.2 / 10 | 27 万行纯 NASM 汇编的完整浏览器：896.9 KB 静态 ELF、零 libc，TLS1.3/HTTP3/CSS Grid/JS+WASM+WGSL JIT/MCP；本机 macOS 发行版 SHA-256 一致，Rosetta 下实跑截图/实时 HTTPS/a11y/SOM/json（macOS 无头每次 15–16 s 待修） | [报告](reports/2026-12-29-assemblium.md) |
 | 2026-12-29 | gamedev-3d | A | `fournarin/claymation` | **PASS** | 9.1 / 10 | 纯代码 SDF 黏土 + 12 fps 停格/boil + 微距镜头，给 three.js 与编码 Agent；本机 npm 1.5.0 实装 1.5 s 渲出黏土兔 PNG，loopcheck 0.1× 闭合；942★/12 贡献者，公开 10 题含失败评测 | [报告](reports/2026-12-29-claymation.md) |
 | 2026-12-29 | agents-coding | A | `sherwinvishesh/bungee` | **PASS** | 8.8 / 10 | 可倒带的桌面 Agent：动作前落盘 journal + 文件 vault、snap back 逐步回读、18 语风险闸门在代码层、控制通道无 approve；本机 vitest 111 文件 2,534 项通过（1 项环境差异失败） | [报告](reports/2026-12-29-bungee.md) |

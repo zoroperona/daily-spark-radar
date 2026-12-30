@@ -6,6 +6,104 @@
 
 ---
 
+## 2026-12-30 · `f/face-3d-skill` — 手机视频 → 可动写实 3D 头（离线网页 + Blender），但未端到端验证、单作者 2 提交（Track A，7.8 / 10）
+
+**候选是什么**：给 Claude Code 的 Skill：要几段本人脸部手机视频，检查后在本机重建有本人脸型/皮肤/眼睛/头发/表情的 3D 头，输出离线 three.js 网页（转动、情绪、滑块）与可选 `.blend`（表情 shape key）；`SKILL.md` 21 KB 定义 `LOOK/WARN/GUESS/STOP+ASK` 协议、同意与隐私护栏（只做本人或同意者、拒绝公众人物、不得上传/转发）。
+
+**核验了什么**：141★ / 7 fork / 0 issue，2.2 天，MIT，115 文件 / 64 源码（0.56）/ 1.07 MB（Python 882 KB + JS 165 KB + Swift 7 KB），无传统测试但 `evals/` 有 3 个用例（first-contact / one-bad-clip / chin-and-hair）；`scripts/` 约 40 个 Python 文件（`skin.py` 70 KB、`head.py` 49 KB、`cameras.py` 46 KB、`ingest.py` 43 KB、`compare.py` 43 KB 等）+ `references/` 12 篇 + 浏览器端 three.js 模块；单作者 2 提交，v1.0.0 Release（skill zip + 2:20 制作短片）。
+
+**为什么只进观望**：需要本人视频、16 GB 内存、ffmpeg/Chrome/Blender 5.3、约 280 MB 模型下载与 20–60 分钟构建（作者仅测过 Apple Silicon Mac），本机无法端到端验证“像不像/动不动”；2.2 天单作者仓待第三方复现。**触发 PASS 条件**：公开端到端录屏（含失败样例）或 `selftest` 合成样例自动跑通 gate。
+
+**分项**：震撼度 2.7/3、源码真实性与工程 2.3/3、可蒸馏 1.5/2、信噪比与活跃度 1.3/2 = **7.8**
+
+**出处**：https://github.com/f/face-3d-skill （核验日期 2026-12-30；MIT）；报告 [reports/2026-12-30-face-3d-skill.md](reports/2026-12-30-face-3d-skill.md)
+
+---
+
+## 2026-12-30 · `kpdyer/dualcoll` — 首个 MD5+SHA-1 与 MD5+SHA-0 同步碰撞，本机哈希复核属实，但属研究证据仓（Track A，7.7 / 10）
+
+**候选是什么**：论文 + 工具仓库：把 SHAttered PDF 扩展成 MD5 也碰撞（16 核 <20 s，PDF 仍有效）、从零生成 MD5+SHA-0 碰撞 PDF（<2 分钟）与 1,024 路多碰撞。
+
+**核验了什么**：38★ / 0 fork / 0 issue，1 天，MIT，256 文件 / 214 源码（0.84）/ 910 KB（C++ 744 KB + Python 99 KB + TeX 65 KB），无自动化测试，单次提交；本机取回 `shattered-md5-{1,2}.pdf`（各 425,989 B，有效 PDF 1.3）：两者 MD5 均为 `c6317e42…`、SHA-1 均为 `35ca5d2c…`，`cmp -l` 有 62 字节不同，SHA-256 不同——碰撞属实。
+
+**为什么只进观望**：密码学研究/证据类仓库，可复用面窄、无测试套件、1 天 0 fork；仅用于遗留系统审计与哈希迁移评估，不应用于攻击。**触发 PASS 条件**：补一键验证所有 examples 的自动化脚本并形成可复用检测工具。
+
+**分项**：震撼度 2.6/3、源码真实性与工程 2.3/3、可蒸馏 1.1/2、信噪比与活跃度 1.7/2 = **7.7**
+
+**出处**：https://github.com/kpdyer/dualcoll （核验日期 2026-12-30；MIT）；报告 [reports/2026-12-30-dualcool.md](reports/2026-12-30-dualcool.md)
+
+---
+
+## 2026-12-30 · `simeronAI/marlin` — 零参数循环 KV 记忆：2.6 GB 的 Marlin-4B 宣称压过更大模型，基准未本地复现（Track A，7.6 / 10）
+
+**候选是什么**：论文 arXiv:2612.39723 的官方 PyTorch 库 + 评测套件 + 开放权重（Marlin-4B / 9B / 4B-Dory），`marlin-kv` 零新增参数循环 KV 记忆；宣称 Marlin-4B 6 考试均分 66.0%、M4 Max 114.9 tok/s，`eval_results/` 附原始 JSON，Hugging Face 有模型。
+
+**核验了什么**：218★ / 8 fork / 0 issue，5.5 天，README 标 Apache-2.0（探针 `NOASSERTION`，部分权重 OpenMDW-1.1），50 文件 / 13 源码（0.26）/ 298 KB Python，`hasTests: true`；核心库 `marlin/prefix_kv.py` 14 KB + `projection.py` 5 KB，`experiments/` 9 脚本约 300 KB，`tests/test_marlin_ops.py` 10 KB，`eval_results/` 17 个 JSON；HN 439 分。
+
+**为什么只进观望**：核心卖点是模型基准与速度，需下载权重实际跑评测才能证实；本机未复现，5.5 天新研究仓无第三方验证。**触发 PASS 条件**：第三方复现考试分数或 115 tok/s 延迟，或合入 transformers/llama.cpp 可加载实现。
+
+**分项**：震撼度 2.6/3、源码真实性与工程 2.0/3、可蒸馏 1.5/2、信噪比与活跃度 1.5/2 = **7.6**
+
+**出处**：https://github.com/simeronAI/marlin （核验日期 2026-12-30）；报告 [reports/2026-12-30-marlin.md](reports/2026-12-30-marlin.md)
+
+---
+
+## 2026-12-30 · `Vib0/lux-tty` — 基于 libghostty 的 Rust SSH/SFTP/RDP/VNC/X11 终端管理器，工程扎实但原创性中等（Track A，7.0 / 10）
+
+**候选是什么**：MobaXterm 开源替代：libghostty 终端引擎、文件栏跟随 `cd` 并支持 sudo 切 root、自动发现 Proxmox/Docker/Podman 与 tmux/screen/herdr 会话、多主机广播、内置 SFTP/RDP/VNC/X11、导入 MobaXterm/PuTTY/mRemoteNG；MIT、无付费/无账号/无遥测。
+
+**核验了什么**：132★ / 11 fork / 1 issue，4.5 天，MIT，418 文件 / 236 源码（0.56）/ 2.8 MB（Rust 2.71 MB），`hasTests: true`；2 贡献者（30 + 2 次），v0.1.3/v0.1.2 各 16–17 个跨平台资产；未本机下载实跑。
+
+**为什么只进观望**：属成熟品类改良，未本机验证终端/渲染/文件跟随；132★ 规模尚小。**触发 PASS 条件**：可复现的本地构建/测试与数百主机性能实测、第三方使用反馈。
+
+**分项**：震撼度 1.4/3、源码真实性与工程 2.6/3、可蒸馏 1.2/2、信噪比与活跃度 1.8/2 = **7.0**
+
+**出处**：https://github.com/Vib0/lux-tty （核验日期 2026-12-30；MIT）；报告 [reports/2026-12-30-lux-tty.md](reports/2026-12-30-lux-tty.md)
+
+---
+
+## 2026-12-30 · `andrew-babo/gflow4ai` — 用本地 MCP/REST 队列驱动自己的 Google Flow 账号，1 天 2,069★ 但 Windows-only + ToS 风险（Track A，6.8 / 10）
+
+**候选是什么**：Windows 应用：把提示词变成持久队列任务，空闲 profile 用真实 Chrome 在用户自己的 Google Flow 里生图/生视频并下载到本地库；14 个 MCP 工具 + REST，README 明确警告 Google 可能限制自动化账号。
+
+**核验了什么**：2,069★ / 41 fork / 0 issue，1 天，MIT，676 文件 / 311 源码（0.46）/ 2.89 MB TS，`hasTests: true`（77 个测试相关文件），CI；单作者 6 次提交，无 GitHub Release（官网未签名安装器）；本机无 Windows 未运行。
+
+**为什么只进观望**：真实工程但核心是浏览器自动化驱动第三方服务，ToS/封号风险高、未签名安装器、1 天 2,069★/单作者增长形态异常。**触发 PASS 条件**：独立端到端录屏与第三方运行报告、合规接口或签名安装包。
+
+**分项**：震撼度 1.6/3、源码真实性与工程 2.5/3、可蒸馏 1.3/2、信噪比与活跃度 1.4/2 = **6.8**
+
+**出处**：https://github.com/andrew-babo/gflow4ai （核验日期 2026-12-30；MIT）；报告 [reports/2026-12-30-gflow4ai.md](reports/2026-12-30-gflow4ai.md)
+
+---
+
+## 2026-12-30 · `HHAKOBIAN/claudus` — Claude Code 的跨平台桌面 GUI（子 Agent 树/进度条/上下文总览），扎实但品类拥挤（Track A，6.8 / 10）
+
+**候选是什么**：macOS/Windows/Linux 桌面编辑器：实时跟随步骤与子 Agent、每个任务进度条（“3 of 7 branches”）、查看改动、模型/effort/Ultracode 切换、上下文占用与限额、`/context all` 总览、按项目类型识别并 Run/Stop 构建测试脚本；复用本机 Claude Code，安装包由公司签名。
+
+**核验了什么**：309★ / 4 fork / 0 issue，1.5 天，MIT，291 文件 / 187 源码（0.64）/ 1.28 MB（TS 541 KB + Vue 301 KB + JS 252 KB + Python 183 KB），`hasTests: true`；单作者 47 次提交；v0.1.13/v0.1.12 各 17 个资产（dmg/exe/deb/AppImage）；未本机安装实跑。
+
+**为什么只进观望**：体验设计细致但属已有品类改良，非范式突破，未本地验证。**触发 PASS 条件**：第三方跨平台稳定性报告，或出现独有多 Agent 编排/回放审计能力。
+
+**分项**：震撼度 1.3/3、源码真实性与工程 2.5/3、可蒸馏 1.3/2、信噪比与活跃度 1.7/2 = **6.8**
+
+**出处**：https://github.com/HHAKOBIAN/claudus （核验日期 2026-12-30；MIT）；报告 [reports/2026-12-30-claudus.md](reports/2026-12-30-claudus.md)
+
+---
+
+## 2026-12-30 · `MXINGXXX/aftereffects-tutorial-skills` — 151 份授权 AE 教程 Skill + 79 个 JSX + 147 个 GLB，但依赖闭源 AE 与非商用许可（Track A，6.8 / 10；雷达原归 gamedev-3d）
+
+**候选是什么**：经原作者授权，把 B 站 AE 胡老师 151 份教程整理成 Agent 可读的 SKILL（1,219 张配图、147 个 GLB、79 个 `build.jsx`，其中 36 份仅用 AE 自带功能），49 份三维教程提供 Element 3D / Blender GLB 双路线；抽读 `ae-cartoon-windmill-spin/SKILL.md` 含具体控件名、参数（Bend −333°、倒角 8.21 等）与首/34/74 帧验收。
+
+**核验了什么**：147★ / 15 fork / 0 issue，5.7 天，CC BY-NC-SA 4.0，1,615 文件 / 79 源码（0.05）/ 417 KB，无测试；单作者 10 提交；v0.7.1/v0.7.0。因依赖闭源 After Effects + 付费插件（E3D/Particular），未跑 Track B 盲测。
+
+**为什么只进观望**：无法在本机端到端验证成片，且非商用许可。**触发 PASS 条件**：出现不依赖付费插件的纯 AE 自带功能子集，并能按 Skill 复现参考帧的自动验证。
+
+**分项**：震撼度 2.0/3、源码真实性与工程 1.7/3、可蒸馏 1.6/2、信噪比与活跃度 1.5/2 = **6.8**
+
+**出处**：https://github.com/MXINGXXX/aftereffects-tutorial-skills （核验日期 2026-12-30；CC BY-NC-SA 4.0）；报告 [reports/2026-12-30-aftereffects-tutorial-skills.md](reports/2026-12-30-aftereffects-tutorial-skills.md)
+
+---
+
 ## 2026-12-29 · `farrashaykar/not-just-x` — 422 个 Markdown 的“反 AI 味”全媒介 Skill；单题盲测 Δ +1.4 未达门槛（Track B，WATCHLIST）
 
 **候选是什么**：MIT、零依赖 Node 脚本的“反 slop / 人味化” Skill，覆盖英/印尼/中三种语言、11 个域 36 个子媒介（内容/产品/求职/学术/代码/UI/文档/提示词/数据/教育/正式文书）；`SKILL.md` 217 行 + 422 个 md 参考 + 44 个 `.mjs`（检测打分、改写、`facts.mjs` 数字/限定词前后比对、`voice.mjs` 语气匹配、`route.mjs` BM25 路由），缺失事实留 `[fill in: ...]` 不编造。

@@ -4,6 +4,82 @@
 
 ---
 
+## 2026-12-30 · `JacksonDam/32Silicon` — 不用 Rosetta 在 Apple Silicon 上跑 32 位 Mac 程序：50 万行 C/ObjC 重建 18,900 个 10.6 系统函数 + 自研 OpenGL→Metal
+
+**一句话震撼点**：不是单游戏适配——自己写 i386→arm64 运行时翻译器（含 x87/MMX/SSE）+ 解释器兜底，按 clean-room 规则重写约 **18,900 个** Mac OS X 10.6 系统函数桥，自研 **OpenGL→Metal**（`src/mgl/` 3.5 万行），让 32 位 Intel Mac 应用/游戏（含 Steam 库 16 款实测游戏）在今日 Apple Silicon 上原生运行、不依赖 Rosetta/Wine、不改程序。**本机（Apple Silicon / macOS 26.5.2）环境自检全过；直接编译运行 CPU 后端单元测试：x87 回放 85,736 例 0 失败（847 例 1 ulp 内、3,951 例已知 Rosetta 偏差）；SSE 对录制参考 324 编码 / 1,383,184 例 0 差异，rcp/rsqrt 12,589,062 输入 0 不匹配。**
+
+**验真结论**（Track A，四维 **9.3 / 10** → PASS；Hacker News 近 72 小时 97 分补充线索）
+- 确定性探针：301★ / 10 fork / 40 open issues，4 天，MIT，`hasTests: true`，`redFlags` 空；3,710 文件 / 1,696 源码（0.46）/ 22.9 MB 源码（C 16.67 MB + Objective-C 5.46 MB + Python 537 KB + Swift 190 KB + C++ 159 KB + 汇编 9.7 KB）。
+- 源码清点：`.c` 351,902 行 + `.m` 153,525 行 + `.h` 59,529 行；`src/mgl/` 35,332 行；`tests/guest/` 2,260 个测试相关文件；6 位贡献者（`JacksonDam` 304、`kelvSYC` 20、`scottso` 14 等），核验当天仍在提交；`docs/architecture.md` 详述 4 GB guest 偏移窗口、16 字节句柄代理、65,536 个桥 stub、compat32 网关与解释器双后端；`docs/clean-room.md` 写明不反汇编 Apple 代码。
+- 本机实跑：`./install.sh --check` 全 `ok`；`make -C tests/unit build/x87_test_arm64` + 回放 `x87.rec.xz` → `85736 cases, 0 failures`；`make -f tests/unit/sse.mk build/tests/sse_test_arm64` + `--check-digest` → `324 encodings, 1383184 cases, 0 encodings differ`、`12589062 inputs, 0 mismatches`。
+- 扣分点：未跑完整 `./install.sh`（需拉 vendor 依赖并编译约 5 分钟、~1 GB）；未跑真实 32 位游戏；40 个 open issues。
+- 分项：震撼度与原创性 3.0/3、源码真实性与工程 2.9/3、可蒸馏 1.6/2、信噪比与活跃度 1.8/2。
+
+**核心原理拆解**
+1. **翻译 + 解释双后端**：热路径把 i386 基本块 JIT 成 arm64（含 x87/MMX/SSE），未覆盖指令由解释器执行；两者都用 Rosetta 录制的 900,000 条随机指令序列 + x87/SSE 回放做差分验证。
+2. **4 GB guest 偏移窗口**：arm64 强制 4 GB `__PAGEZERO`，guest 地址 `a` 映射到 host `gmem_base + a`；桥接代码一律经 `g2h()/gp()/h2g()` 转换，绝不把 guest 地址当指针。
+3. **系统函数桥 + 句柄代理**：18,900 个 10.6 符号多数转调现代 macOS，其余（QuickTime/QuickDraw/Carbon/Sound Manager 等）按公开文档重写；CF/ObjC 对象在 guest 侧是 16 字节代理句柄；桥接 stub 集中在 `0xff000000` 起的 16 字节槽位。
+4. **OpenGL 由 Metal 重画**：`src/mgl/` 实现固定管线与 GLSL 兼容层，老游戏不改渲染代码即可上 Metal；游戏特定修复隔离在 `src/fixes/`。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（本机已验证单元测试）**：
+  ```bash
+  git clone https://github.com/JacksonDam/32Silicon.git && cd 32Silicon
+  ./install.sh --check
+  make -C tests/unit build/x87_test_arm64 && xz -dc tests/reference/x87.rec.xz | tests/unit/build/x87_test_arm64 --replay -
+  make -f tests/unit/sse.mk build/tests/sse_test_arm64 && build/tests/sse_test_arm64 --check-digest tests/reference/sse.digest
+  ```
+- **可迁移的地址空间设计**：宿主禁止低地址映射时，统一“guest→偏移窗口”并在边界强制转换宏；保护位簿记与真实 `mprotect` 解耦。
+- **差分测试法**：为指令集/解码器录一份已知正确实现的黄金输出，每次改 JIT 回放对账并区分“已知偏差”与“新回归”——任何模拟器/转译器/兼容层都该先建这份数据。
+- **句柄代理模式**：guest 只见定长代理（16 B），host 表映射真实对象并统一管理生命周期，可复用于任何跨 ABI 桥接。
+- **clean-room 纪律**：把“只从公开文档与运行行为学习”写成文档，并让测试程序在真实旧系统录期望输出，兼顾合规与可验证。
+
+**已核实出处**
+- https://github.com/JacksonDam/32Silicon （核验日期 2026-12-30；MIT）
+- 关键文件：`docs/architecture.md`、`docs/clean-room.md`、`src/interp/`、`src/mgl/`、`tests/run_tests.py`、`tests/unit/{x87_test.c,sse_test.c}`、`Makefile`、`install.sh`
+- 完整报告：[benchmarks/reports/2026-12-30-32silicon.md](../benchmarks/reports/2026-12-30-32silicon.md)
+
+---
+
+## 2026-12-30 · `R44VC0RP/bleed` — 单作者用自研语言 Blood 写出 29.5 万行浏览器设计工具：3.4 MiB 编辑器 + 319 个 Agent RPC + 只对 AI 生效的设计 lint
+
+**一句话震撼点**：布局、修图（52 个非破坏调整、GPU 抠图、3D LUT）、14 种实时 GPU shader、代码导出（CSS/HTML/Tailwind/React/SwiftUI）全在同一个浏览器画布里，**199 个 `.blood` 文件 294,753 行（21 个 workspace 包）编译成 3.4 MiB WASM**；人和 Agent 改同一个 CRDT 文件：319 个 RPC 命令、83 个文档 MCP 工具、约 157 条**只对 Agent 节点生效**的设计规则、整轮撤销、15 分钟–24 小时受控会话。**本机下载官方 v0.1.0-alpha.5 macOS 包：SHA-256 与 SHA256SUMS 一致；CLI `bleed new --sample showcase` 生成 465 节点 3 页文档，`agent.commands` 实返 319 条命令，CPU 渲染器 0.43 s 输出 2582×874、431 KB 的完整设计稿 PNG（桌面端 + 三张手机界面，视觉核对通过）。**
+
+**验真结论**（Track A，四维 **8.7 / 10** → PASS；雷达原归 `gamedev-3d`）
+- 确定性探针：222★ / 14 fork / 1 issue，1 天，MIT，`redFlags` 空；371 文件 / 56 常规源码（0.15，主体为 `.blood`）；单作者 `R44VC0RP` 42 次提交；5 小时内连发 `v0.1.0-alpha.1`→`alpha.5`（mac/win/linux + SHA256SUMS）。
+- 源码清点：`.blood` 199 文件 / 294,753 行（`pkg/` 199,508 + `apps/` 95,213）；`pkg/agent/rpc.blood` 519 KB 含 `MAX_JSON_DEPTH 64 / MAX_BATCH_CMDS 500 / MAX_RENDER_EDGE 4096 / MAX_PIXEL_DIM 8192 / MAX_TREE_NODES 4000`；`pkg/lint/agent_rules.blood`（`Off/Warn/Strict`、按体裁放宽、`format_prompt_guide`）；`skills/bleed-design/SKILL.md` 426 行；`Dockerfile` 固定 Blood 0.0.25 与 BiRefNet_lite SHA-256；`web/host/` JS 胶水支持 WebGPU/WebGL2 回退。
+- 本机实跑：`Bleed-macos-arm64.zip` 29,886,754 B，`shasum -a 256` = `21aee3e1…` 与 Release 一致；`bleed --version` 0.1.0；`new` → 16,686 B `.bleed`；`inspect` 465 节点 / 3 页；`exec doc.info` `ok:true rev:3`；`exec agent.commands '{}'` → 319；`render --renderer cpu` → `rendered 2582x874 -> look.png (431096 bytes)` 0.43 s；`lint` 462 节点报 2 errors / 75 warnings / 6 infos；线上 `bleed.build/app` HTTP 200（97,976 B）。
+- 扣分点：极早期 alpha（1 天）、单作者、外部 PR 关闭、自定义 Blood 工具链未本机从源码构建；示例文件自身 lint 仍有 2 errors。
+- 分项：震撼度与原创性 2.7/3、源码真实性与工程 2.8/3、可蒸馏 1.7/2、信噪比与活跃度 1.5/2。
+
+**核心原理拆解**
+1. **一门语言写全套**：文档/几何/布局/栅格/渲染/字体/PSD-FIG 编解码/CRDT/Agent RPC/lint 同在 21 包 workspace；同一份 `pkg/agent/rpc.blood` 同时驱动浏览器 WASM 编辑器与无头 CLI/MCP，保证手动与无头行为一致。
+2. **Agent 护栏做进工具层**：`pkg/lint` 只检查 `is_agent` 节点（人类编辑永远干净），`Off/Warn/Strict` 可警告/阻止/回滚；`agent.turn_begin/end` 把一轮多步编辑合成一次撤销；会话按 read/comment/edit 最小授权并限时。
+3. **可验证渲染回路**：`render.png/render.rect` 支持 3–4× 放大与逐层编号/包围盒（SOM），刷新 lint 缓存并清 `unreviewed-turn`——Agent 必须看过渲染才算完成。
+4. **本地优先与加密分享**：文件存浏览器/本地文件夹/`.bleed`；`#s=` 快照、`#drop=` 阅后即焚加密副本、`#room=` ≤64 人端到端加密房间，密钥只在 URL fragment，中继不拿密钥。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（本机已验证）**：
+  ```bash
+  shasum -a 256 -c SHA256SUMS.txt
+  unzip Bleed-macos-arm64.zip && cd Bleed.app/Contents/Helpers
+  ./bleed new poster.bleed --sample showcase
+  ./bleed --file poster.bleed exec agent.commands '{}'
+  ./bleed --file poster.bleed render --renderer cpu -o look.png
+  ```
+  或在 MCP 客户端接入 `https://bleed.build/mcp`（编辑器 Agents → Connect agent 取 `bdp_...` 码后 `project_connect`）。
+- **可搬的 Agent 设计工作流**：`skills/bleed-design/SKILL.md` 的“先写底→顶 7 层计划 → 只找真照片/真字体 → `fonts.vibe/fonts.like_paid` 选字体 → 逐层建 → 每次渲染自查 → turn 包成一次撤销”可直接改成任何设计 Agent 的提示词骨架。
+- **“只对 Agent 生效”的 lint**：给 AI 生成节点打标，只对 AI 节点跑风格/间距/对比度规则，Strict 失败即回滚——AI 协作编辑器低成本保质量的关键设计。
+- **撤销粒度 = Agent 轮次**，以及**密钥放 URL fragment 的端到端分享**，都是可直接照搬的产品级模式。
+
+**已核实出处**
+- https://github.com/R44VC0RP/bleed （核验日期 2026-12-30；MIT）
+- 在线编辑器：https://bleed.build/app ；Agent 文档：https://bleed.build/llms.txt
+- 关键文件：`workspace.blood`、`pkg/agent/rpc.blood`、`pkg/lint/agent_rules.blood`、`skills/bleed-design/SKILL.md`、`Dockerfile`、`web/host/*.js`
+- 完整报告：[benchmarks/reports/2026-12-30-bleed.md](../benchmarks/reports/2026-12-30-bleed.md)
+
+---
+
 ## 2026-12-29 · `abedelez/assemblium` — 27 万行纯 NASM 汇编写成的完整浏览器：896.9 KB 静态二进制、零 libc，跑通 TLS 1.3/HTTP3、CSS Grid、JS/WASM/WGSL JIT 与 MCP
 
 **一句话震撼点**：不是玩具——75 个 `.asm` / **270,628 行纯 x86-64 NASM**（0 libc / 0 C / 0 外部库）实现 HTML5 + CSS4 级联/Grid/Flex、ES2022 JS 引擎、WASM+WASI、三重 W^X JIT（JS / WASM / WebGPU WGSL→AVX2）、后量子混合 TLS 1.3 + HTTP/3 + Brotli、H.264 Main + AAC-LC + MSE、PDF、MV3 扩展、CDP/Playwright 与 10 工具 MCP。**本机下载 Release v0.10.1 macOS x86-64 包：SHA-256 校验一致、单文件 1,007,840 B 仅链系统框架；在 Rosetta 2 下实跑 `--version`、本地合成页 CSS Grid 截图（1280×800）、实时 HTTPS `example.com` 截图 + markdown、`--a11y` 可访问性树（button/link/textbox 含坐标）、`--screenshot-som` 与 `--json --select` 全部成功。**
