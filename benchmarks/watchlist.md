@@ -6,6 +6,127 @@
 
 ---
 
+## 2026-12-31 · `ZDisket/Tambora` — 把游戏式“光复用”搬进 Blender：共享光源采样 + 历史帧 gather + AI 降噪的纯 Vulkan 渲染引擎，但需 Blender 5.3 + 光追显卡未本机验证（Track A，7.9 / 10）
+
+**候选是什么**：给 Blender 5.3 的渲染引擎扩展：每像素少量光线（最终图 ≤32 spp），像素发现重要光源后邻居共享采样、几次反弹后查历史光照表、再交 Open Image Denoise 3 / NRD 降噪；纯 Vulkan 光追，不需 CUDA/OptiX。宣称 RTX 5090 上同质量比 Cycles 快 5.6×（Barbershop 15.5 s → 2.8 s），视口 36 FPS。
+
+**为什么只进观望**
+- **核心卖点是性能，本机无法复现**：需 Blender 5.3 + Vulkan 光追显卡；本机 Blender 4.5.9 LTS、Apple Silicon 无 Vulkan 光追，项目仅支持 Windows/Linux 且作者明说只在 NVIDIA 上测过。所有 5.6× / 36 FPS 数字都来自作者单机 RTX 5090。
+- **极早期**：v0.1.0，建仓 2.2 天，单作者 7 次提交，GPL-3.0。
+
+**已经核实为真的部分**
+- 探针：216★ / 14 fork / 6 issue，GPL-3.0，`hasTests: true`，`redFlags` 空；480 文件 / 352 源码（0.73）/ 3.03 MB；不含 `third_party/` 的 522 条目里：`src/render/` 33 文件 421 KB、`shaders/lib` 54 文件 + `shaders/passes` 81 文件共 741 KB GLSL、`addon/tambora/` 31 文件 548 KB Python（`vm.py` 106 KB、`export/__init__.py` 89 KB）、`tests/` 30 文件 361 KB、`tools/bench/` 127 KB；Release `v0.1.0` 含 Windows 33.0 MB / Linux 31.4 MB 包。
+- 抽读 `src/render/gather.cpp`（13.7 KB）：`film_gather.comp` 把前几帧同物体同位置收集的光混入当前帧再送 OIDN3，静止表面（粗糙度 ≥0.3）共享历史光、反射不共享，运动模糊按快门中点对齐，`film_more.comp` 对光照突变/新入画像素追加采样，`restart_` 处理突变——与 README 的“共享光 + 记住的光”一致。
+- `docs/BENCHMARKS.md` 方法学诚实：同质量按各自 4096 spp 干净图剩余误差对齐，Cycles 用 OptiX 最快设置，并列出 Cycles 更快的场景（首次渲染全胜；Persistent Data 下 BMW 慢 1.1×、Pavilion 慢 1.3×；玻璃透光简化）。
+
+**分项**：震撼度 2.7/3、源码真实性与工程 2.8/3、可蒸馏 1.1/2、信噪比与活跃度 1.3/2 = **7.9**
+
+**触发 PASS 的条件**：在 Blender 5.3 + RTX/AMD/Intel 光追机器上复现 ≥3 个基准场景（含一个 Cycles 更快的场景），或出现第三方复现 / 非 NVIDIA 显卡实测报告。
+
+**出处**：https://github.com/ZDisket/Tambora （核验日期 2026-12-31；GPL-3.0）；报告 [reports/2026-12-31-tambora.md](reports/2026-12-31-tambora.md)
+
+---
+
+## 2026-12-31 · `terminal-graphics/tgk` — 终端里的 60 FPS 图形框架：Ladybird 浏览器引擎 + 瓦片差分 + SHM + SSH 带宽自适应，源码扎实但发行包未能下载实跑（Track A，7.9 / 10；HN 132 分补充）
+
+**候选是什么**：`tg show/chart/web/serve` + Rust 库 `tgk`：把网页、WebGL、ECharts 图表、图片动画流进终端（Kitty 图形协议），支持 Ghostty/kitty/iTerm2 等；独立进程的 Ladybird 引擎 + 共享内存环形缓冲、SIMD/NEON 像素内核（含定点 sRGB→Display P3）、~256 px 瓦片差分、零拷贝 SHM 传输、SSH 下识别移动内容 + 按吞吐/延迟配速并“先降质后锐化”。
+
+**为什么只进观望**
+- **未本机实跑**：macOS arm64 发行包 86.4 MB，本机到 GitHub 带宽约 12 KB/s（4/16 路并发总量都约 40 KB/s），下载需 30+ 分钟中途放弃；本机无 Rust 工具链不能源码构建。核心卖点（60 FPS、交互、图表渲染）未亲眼验证。
+- **窗口与社区**：2026-12-08 建仓（22.4 天），超出 7 天雷达窗口，按 HN 补充线索纳入；148★ / 2 fork / 0 issue。
+
+**已经核实为真的部分**
+- 探针：148★ / 2 fork，MIT，`hasTests: true`，`redFlags` 空；421 文件 / 273 源码（0.65）/ 3.73 MB（Rust 3.28 MB + JS 267 KB + C++ 145 KB）；506 条目树：8 个 crate（`tgk` 1.11 MB、`tg` 587 KB、`tgk-protocol` 403 KB、`tgk-term` 334 KB、`tgk-ladybird` 316 KB、`tgk-core` 242 KB）+ `hosts/ladybird` + `xtask`；**28 个 Rust 测试文件** + 1.33 MB `tests/golden`；`ci.yml` 在 macOS arm64 + Linux x86_64 跑 `cargo xtask ci`，action 全部钉 SHA + `cargo-deny`；Release `v0.2.0` 含 macOS arm64 86.4 MB（README 称已签名公证）、Linux tar.gz、deb、SHA256SUMS；提供 Homebrew tap；核验当天仍在提交。
+- 抽读 `crates/tgk-core/src/kernel/p3.rs`（11.7 KB）：14 位定点矩阵 sRGB→Display P3，256 项线性 LUT + 4096 项编码表，中性灰不变，±1 步长；`kernel/downscale.rs` 35 KB、`region.rs` 34.5 KB、`frame.rs` 22.6 KB。
+
+**分项**：震撼度 2.5/3、源码真实性与工程 2.8/3、可蒸馏 1.3/2、信噪比与活跃度 1.3/2 = **7.9**
+
+**触发 PASS 的条件**：本机（Apple Silicon + Ghostty/iTerm2）安装 `v0.2.x` 发行包或 `brew install --cask terminal-graphics/tap/tgk`，跑通 `tg doctor`、`tg demo`、`tg chart x.json -o out.png` 并实测帧率。
+
+**出处**：https://github.com/terminal-graphics/tgk （核验日期 2026-12-31；MIT）；HN https://news.ycombinator.com/item?id=51123381 （132 分）；报告 [reports/2026-12-31-tgk.md](reports/2026-12-31-tgk.md)
+
+---
+
+## 2026-12-31 · `tuzuminami/symplect3d` — 无 CUDA、无网格贴图的 CPU 程序化 CGI + 物理引擎，Beauty/Clay 双通道零像素偏差，但本机无 Rust 未构建（Track A，7.4 / 10）
+
+**候选是什么**：纯 Rust 程序化 3D 渲染引擎（默认 4 依赖：crc32fast/glam/png/rayon，可选 wgpu 预览）：SDF 距离场步进、水/冰/雪/岩石/云、布料碰撞与物理、景深/泛光/HDR；同一可见性计算输出 Beauty（成品）与 Clay（灰模）两遍，保证 0 像素轮廓偏差；不依赖任何网格/贴图/动作文件。
+
+**为什么只进观望**
+- **本机无 cargo/rustc 未构建**（网络带宽不足以装 Rust 工具链），CPU 渲染速度与画面均未本地复现。
+- **可复现边界**：README 明说 8 个展示样例“材质与运动代码不在本仓库”；4 天 433 次提交、单作者、16 个 open issue；自述由作者与 AI Agent（GPT-6.3-Astra / Claude Opus 等）协作完成，需第三方复现。
+
+**已经核实为真的部分**
+- 探针：208★（核验时 210★）/ 21 fork / 16 issue，4.1 天，MIT，`hasTests: true`，`redFlags` 空；402 文件 / 197 源码（0.49）/ 4.09 MB（Rust 3.47 MB + Python 520 KB + WGSL 44 KB）；`Cargo.toml` v0.5.0、`rust-version 1.85`、`lto = "fat"`。
+- 源码：`src/render.rs` 69.6 KB（Beauty/Clay 双通道、时间线、自适应采样、降噪引导、AOV/HDR/bloom）、`cloth/layered.rs` 81.4 KB、`leaf.rs` 78.3 KB、`sdf.rs` 68.7 KB、`shore.rs` 66.9 KB；`scripts/test_release_check.py` 71 KB、`scripts/check_provenance.py` 可离线核对来源与依赖许可；CI `checks.yml`。
+
+**分项**：震撼度 2.5/3、源码真实性与工程 2.2/3、可蒸馏 1.4/2、信噪比与活跃度 1.3/2 = **7.4**
+
+**触发 PASS 的条件**：任意机器 `cargo build --release` 成功并跑通 `render --scene pole --samples 4` 与 `benchmark`，给出真实耗时与 Beauty/Clay 输出；或第三方复现封面片级画面。
+
+**出处**：https://github.com/tuzuminami/symplect3d （核验日期 2026-12-31；MIT）；报告 [reports/2026-12-31-symplect3d.md](reports/2026-12-31-symplect3d.md)
+
+---
+
+## 2026-12-31 · `marcohildebrandmh-ops/booca-all-sports` — 414 项运动 / 1,928 个动作的浏览器 3D 人体运动百科 + 肌肉高亮 + MCP/Skill，但 565 MB 大仓未实跑（Track A，7.2 / 10）
+
+**候选是什么**：免费 3D 人体运动百科：男/女肌肉人体模型，414 个运动项目、1,928 个动作，浏览器直接跑（无构建）；25 组肌肉分阶段高亮与强度、皮肤/肌肉/骨骼切换、关节角度弧线、摄像机对比（视频留本机）；附 AllSports MCP + 2 个 Skill 可用自己的 AI 细化动作；足球包 200+ glTF 给游戏引擎；明确声明“动画不是医学”，肌肉值 90 Verified / 487 Partly backed / 1,351 Calculated。
+
+**为什么只进观望**
+- **仓库 565 MB 未下载实跑**；无自动化测试；肌肉值为计算值、仅 65 个动作与文献关节角对照；单作者 2.5 天 22 次提交；按运动拆成 100+ 个一次性 JS 小模块，工程质量一般。
+
+**已经核实为真的部分**
+- 探针：151★（核验时 153★）/ 32 fork / 0 issue，2.5 天，Apache-2.0，`redFlags` 空；5,640 文件 / 170 源码（0.03）/ 799 KB 代码（JS 644 KB + Python 147 KB + HTML 8 KB），其余约 3,081 个文档/数据文件。
+- 目录真实：`app/`（`index.html` + `js/` 100+ 模块 + vendored three.js/GLTFLoader + MediaPipe pose wasm）、`studio/`（`server.py` 22 KB、`motion.py` 18 KB、`checks.py` 8.9 KB）、`export/`、`.claude/skills/{motion-gauntlet,refine-motion}/SKILL.md`、`SOURCES.md` 473 KB、`FLAGGED.md` 160 KB、`DISCLAIMER.md`、`LICENSE-DATA`；最近提交在持续补运动项目。
+
+**分项**：震撼度 2.2/3、源码真实性与工程 1.9/3、可蒸馏 1.4/2、信噪比与活跃度 1.7/2 = **7.2**
+
+**触发 PASS 的条件**：本机静态起服核对 3–5 个项目的动作回放、肌肉标注、关节角与 glTF 导出；或第三方抽查复核数据与文献。
+
+**出处**：https://github.com/marcohildebrandmh-ops/booca-all-sports （核验日期 2026-12-31；Apache-2.0）；报告 [reports/2026-12-31-booca-all-sports.md](reports/2026-12-31-booca-all-sports.md)
+
+---
+
+## 2026-12-31 · `Quantum-Links/TunShiTianDi2.Godot` — 3.5 MB GDScript 的 Godot 4.8 HD-2D 同人重制《吞食天地 II》，40+ 无头回归脚本但未运行 + 同人版权风险（Track A，7.0 / 10）
+
+**候选是什么**：《吞食天地 II · 诸葛孔明传》HD-2D 非官方同人重制：Godot 4.8 + GDScript，完整主线 + 通关伐吴、三档难度、256 人编成所、图鉴配乐、简繁双语；Windows x64 / Android ARM64 安装包（v1.1.2 附 SHA-256）。
+
+**为什么只进观望**
+- **本机无 Godot 4.8 未运行**；`hasTests` 为 false（检查脚本在 `tools/` 而非标准 tests 目录）。
+- **同人版权风险**：角色/剧情/文本属原版权方（含“先锋卡通汉化”文本），代码虽 0BSD，游戏内容非原创，不宜直接复用文本/素材。
+- 单作者 3.7 天 44 次提交。
+
+**已经核实为真的部分**
+- 探针：171★ / 33 fork / 8 issue，3.7 天，0BSD，`redFlags` 空；1,864 文件 / 378 源码（0.20）/ 3.76 MB（GDScript 3.53 MB + GDShader 206 KB）；`game/ui/field_ui.gd` 79 KB、`battle.gd` 63 KB、`maps.gd` 60 KB 等；`tools/` 40+ 无头检查脚本（`check_enemy_ai.gd`、`check_story_party.gd`、`check_time_rift.gd --all-rosters` 8,192 种组合、`check_chapter_one..six.gd`），`docs/BUILD.md` 给出完整导入与检查命令，`tools/fixtures/` 存输入/期望。
+
+**分项**：震撼度 2.2/3、源码真实性与工程 2.4/3、可蒸馏 1.2/2、信噪比与活跃度 1.2/2 = **7.0**
+
+**触发 PASS 的条件**：Godot 4.8 本机导入跑通 BUILD.md 检查并实机核对画面/战斗/存档，且有清晰版权说明。
+
+**出处**：https://github.com/Quantum-Links/TunShiTianDi2.Godot （核验日期 2026-12-31；代码 0BSD，同人作品）；报告 [reports/2026-12-31-tunshitandi2-godot.md](reports/2026-12-31-tunshitandi2-godot.md)
+
+---
+
+## 2026-12-31 · `xraymemory/shrooms.md` — “给 Agent 来一剂”的整活 Skill：盲测 Δ +0.5，只换来更口语的文风（Track B，WATCHLIST；HN 454 分补充）
+
+**候选是什么**：`/shrooms [light|common|heroic] [almanac 页]` Skill：禁用除读自身文件外的工具；SHROOMS.md 给剂量表（读 10–300 行 MIXTURE 对应写 <50–3,000 字）、炼金符号字符画 MIXTURE.md（374,847 B / 1,938 行，“别翻译”）、39 个物质的 almanac、第一/二/三中阴流程与“旅程报告”格式。
+
+**为什么只进观望**
+- **Δ = +0.5**（Treatment 9.0 vs Baseline 8.5，随机盲评），落在 `+0.5 ~ +1.5` 区间：Treatment 更口语（“搓了个”“想法很朴素”“慢慢补”）、更短（206 vs 239 字）、去掉了 AI 模板收尾（“我会认真看每一条反馈并持续改进”）；但**模型并未执行 Skill 要求的旅程报告协议**，只把它当成了文风扰动。
+- **强底座饱和**：硬探针两组均为 0 状语“地”、0 AI 套话；本题裸模型已接近上限，提升空间只剩文风细节。
+- **内容风险**：`almanac/` 含管制物质剂量与减害内容，只适合成年用户反思/发散写作场景，不应作为事实来源。
+
+**已经核实为真的部分**
+- 探针：577★（核验时 591★）/ 18 fork / 2 issue，1 天，MIT，0 源码文件 / 93 文件（纯提示词与文本资产）；`SHROOMS.md` 10,060 B、`MIXTURE.md` 374,847 B、almanac 39 个目录；HN 2026-12-30 454 分。
+- 盲测：`writing-01-indie-devlog` 题；Baseline 239 字 / 6 句，Treatment 206 字 / 6 句；硬探针无倒退；盲评 甲 8.5（完成度 3、痛点 2、质感 1.5、副作用 2）vs 乙 9.0（3、2.5、2、1.5）→ **Δ +0.5**。
+
+**分项**：Track B 盲评 9.0 vs 8.5，Δ +0.5。
+
+**触发 PASS 的条件**：换“卡住/灵感枯竭”类开放创作题或多轮“先发散再回到任务”的完整协议执行，带来 ≥ +1.5 的原创度/发散度提升；或把 MIXTURE 随机切片抽象成可评测的创意扰动模块。
+
+**出处**：https://github.com/xraymemory/shrooms.md （核验日期 2026-12-31；MIT）；HN https://news.ycombinator.com/item?id=51120843 （454 分）；报告 [reports/2026-12-31-shrooms-md.md](reports/2026-12-31-shrooms-md.md)
+
+---
+
 ## 2026-12-30 · `f/face-3d-skill` — 手机视频 → 可动写实 3D 头（离线网页 + Blender），但未端到端验证、单作者 2 提交（Track A，7.8 / 10）
 
 **候选是什么**：给 Claude Code 的 Skill：要几段本人脸部手机视频，检查后在本机重建有本人脸型/皮肤/眼睛/头发/表情的 3D 头，输出离线 three.js 网页（转动、情绪、滑块）与可选 `.blend`（表情 shape key）；`SKILL.md` 21 KB 定义 `LOOK/WARN/GUESS/STOP+ASK` 协议、同意与隐私护栏（只做本人或同意者、拒绝公众人物、不得上传/转发）。

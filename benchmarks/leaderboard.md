@@ -2,10 +2,21 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：144 组（**76 PASS** / **29 WATCHLIST** / **39 REJECTED**）
+- **总计实测**：155 组（**78 PASS** / **35 WATCHLIST** / **42 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2026-12-31 | hacks-tools | A | `colombo-77/Trapman` | **PASS** | 9.1 / 10 | 给 AI 攻击 Agent 的无限蜜网迷宫：零依赖 5,360 行 Node，48,384 台主机全靠密钥推导；本机 178/178 测试通过，脚本访客沿线索爬到 level 2，猜名 404、确定性一致 | [报告](reports/2026-12-31-trapman.md) |
+| 2026-12-31 | gamedev-3d | A | `DeadInternetStudios/wet-pixels` | **PASS** | 8.8 / 10 | 像素画变 3D 舞台智能对象：199 Python 文件 3.66 万行 + 8.2k 行 Godot 4.8 实时光照/天气 shader，零生成模型；本机 doctor/import/proof/export/plan/stage/GIF 实跑，680 项可运行测试全过，Release SHA-256 一致 | [报告](reports/2026-12-31-wet-pixels.md) |
+| 2026-12-31 | gamedev-3d | A | `ZDisket/Tambora` | WATCHLIST | 7.9 / 10 | Blender 光复用渲染引擎（共享光源采样 + 历史帧 gather + OIDN3/NRD，纯 Vulkan）宣称比 Cycles 快 5.6×；源码 731 KB C++ + 135 GLSL 真实，但需 Blender 5.3 + 光追显卡未本机验证 | [报告](reports/2026-12-31-tambora.md) |
+| 2026-12-31 | hacks-tools | A | `terminal-graphics/tgk` | WATCHLIST | 7.9 / 10 | 终端 60 FPS 图形框架：独立进程 Ladybird + 瓦片差分 + SHM + SSH 带宽自适应，3.28 MB Rust / 8 crate / 28 测试文件；86 MB 发行包受带宽限制未下载实跑（HN 132 分） | [报告](reports/2026-12-31-tgk.md) |
+| 2026-12-31 | gamedev-3d | A | `tuzuminami/symplect3d` | WATCHLIST | 7.4 / 10 | 无 CUDA/无网格贴图的 CPU 程序化 CGI + 物理引擎，Beauty/Clay 双通道零像素偏差；3.47 MB Rust，本机无 cargo 未构建，展示样例材质代码不在仓内 | [报告](reports/2026-12-31-symplect3d.md) |
+| 2026-12-31 | gamedev-3d | A | `marcohildebrandmh-ops/booca-all-sports` | WATCHLIST | 7.2 / 10 | 414 项运动 / 1,928 动作的浏览器 3D 人体运动百科 + 肌肉高亮 + 关节角 + MCP/Skill；565 MB 大仓未实跑、无测试、肌肉值多为计算值 | [报告](reports/2026-12-31-booca-all-sports.md) |
+| 2026-12-31 | gamedev-3d | A | `Quantum-Links/TunShiTianDi2.Godot` | WATCHLIST | 7.0 / 10 | 3.5 MB GDScript + 206 KB shader 的 Godot 4.8 HD-2D 同人重制 + 40 余无头回归脚本；无 Godot 未运行，且为同人作品有版权风险 | [报告](reports/2026-12-31-tunshitandi2-godot.md) |
+| 2026-12-31 | prompts-skills | B | `xraymemory/shrooms.md` | WATCHLIST | Δ +0.5 | “给 Agent 来一剂”整活 Skill（MIXTURE 字符画 + almanac）；盲测 9.0 vs 8.5（Δ +0.5），只换来更口语文风、未执行旅程报告协议（HN 454 分） | [报告](reports/2026-12-31-shrooms-md.md) |
+| 2026-12-31 | hacks-tools | A | `garden-36/cyberpulse-cli` | REJECTED | 1.5 / 10 | 1.4 KB 假进度条 CLI + 模板化门面 + MSI/install.ps1 诱导；Release 资产与 claw-shield 字节数相同 | [报告](reports/2026-12-31-cyberpulse-cli.md) |
+| 2026-12-31 | hacks-tools | A | `elsyegvirre/claw-shield` | REJECTED | 1.0 / 10 | 宣称 Rust 零信任 Agent 防火墙，仓库仅 README + LICENSE（0 源码 0 KB）+ MSI/PS1 安装诱导 | [报告](reports/2026-12-31-claw-shield.md) |
+| 2026-12-31 | gamedev-3d + hacks-tools | A | 伪商业软件安装器诱导簇「第 16 簇」（8 仓） | REJECTED | 1.0 / 10 | 冒充 Unity/Alfred/Modo/ReShade 等 8 个商业软件：同款 268,654 B SVG、虚构访谈 README、github.io 导流、5–7 KB 诱饵 Rust、同步 `Update install command` | [报告](reports/2026-12-31-installer-lure-16.md) |
 | 2026-12-30 | hacks-tools | A | `JacksonDam/32Silicon` | **PASS** | 9.3 / 10 | 不用 Rosetta 在 Apple Silicon 跑 32 位 Mac 程序：50 万行 C/ObjC、18,900 个 10.6 系统函数桥、OpenGL→Metal；本机 x87 85,736 例 0 失败、SSE 138 万例 0 差异（HN 97 分） | [报告](reports/2026-12-30-32silicon.md) |
 | 2026-12-30 | hacks-tools | A | `R44VC0RP/bleed` | **PASS** | 8.7 / 10 | 单作者用 Blood 写 29.5 万行浏览器设计工具（3.4 MiB WASM、319 Agent RPC、只对 AI 生效的 lint）；本机 Release 校验一致，0.43 s CPU 渲出 2582×874 设计稿 | [报告](reports/2026-12-30-bleed.md) |
 | 2026-12-30 | gamedev-3d | A | `gokayfem/flux-topology-optimization` | **PASS** | 8.6 / 10 | 45 行 Metal kernel + 52 行 ObjC++ 桥实时拓扑优化 + WebGL 应力/位移；本机 tests.py 与 test_stable.py 10/10 通过，1.7–2.7 s/设计 | [报告](reports/2026-12-30-flux-topology.md) |

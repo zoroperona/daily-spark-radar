@@ -6,6 +6,34 @@
 
 ---
 
+## 2026-12-31 · 伪商业软件安装器诱导簇「第 16 簇」（8 仓）— 冒充 Unity / Alfred / Modo / ReShade 等 + 虚构访谈 README + github.io 导流（Track A，REJECTED 1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 8 仓均 2026-12-27 00:26–00:56 UTC 建仓、4.1 天、NOASSERTION、**0 fork / 0 issue**、12–14 文件、5–7 个诱饵 Rust 文件共 5.3–7.3 KB、无测试、无 Cargo.toml / main / 构建入口：`Michellemehta2005/unity-personal-2026`（136★）、`Parkerjudith1991/clonebox-windows-2`（163★）、`Patchonline/alfred-5-powerpack`（163★）、`deniselopez1994/goanywhere-mft-pro`（161★）、`Sxie7240/foundry-modo-18-standalone`（156★）、`Sun-byte-south/quickmacros-pro`（151★）、`hill-kernel/reshade-for-cyberpunk2077`（141★）、`appreddata33/drawio-pro-plugins`（137★）。
+
+- 同模板指纹（抽 4 仓核对）：`assets/Click-dark.svg` 与 `Click-light.svg` 各 **268,654 B**、`cover.png` 753,553–767,406 B、`docs/index.html` 34,593–34,876 B、`CHANGELOG.md` 216–223 B、`LICENSE` 724 B；README 为虚构访谈（`The user / Opening question / On the workflow / Hot takes / Closing question`）+ 按钮指向 `*.github.io/<repo>/`。
+- 同步投放：8 仓提交时间完全同刻（12-28T12:08–12:10Z、12-29T12:27–12:30Z、12-29T12:47–12:51Z、12-29T22:12–22:14Z、12-31T00:22–00:24Z），信息清一色 `Update install command`。
+- 与 2026-12-30「第 15 簇」及 `panda3d-game-engine` 同模板延续。未访问 Pages、未下载或执行任何安装器。请只从官方渠道获取 Unity / Alfred / Modo / ReShade 等软件。
+
+**出处**（仅作证据留档）：https://github.com/Michellemehta2005/unity-personal-2026 、https://github.com/Parkerjudith1991/clonebox-windows-2 、https://github.com/Patchonline/alfred-5-powerpack 、https://github.com/deniselopez1994/goanywhere-mft-pro 、https://github.com/Sxie7240/foundry-modo-18-standalone 、https://github.com/Sun-byte-south/quickmacros-pro 、https://github.com/hill-kernel/reshade-for-cyberpunk2077 、https://github.com/appreddata33/drawio-pro-plugins （核验日期 2026-12-31）；报告 [reports/2026-12-31-installer-lure-16.md](reports/2026-12-31-installer-lure-16.md)
+
+---
+
+## 2026-12-31 · `garden-36/cyberpulse-cli` — 1.4 KB 打印假状态的“赛博 CLI” + 模板化仓库门面 + MSI/install.ps1 安装诱导（Track A，REJECTED 1.5 / 10）
+
+**结论：REJECTED，1.5 / 10。** 150★ / 0 fork / 0 issue，1 天，MIT，12 文件 / 2 源码（0.17）/ **1,459 B Python**；`src/main.py` 仅约 30 行：`scan` 用 `time.sleep(0.05)` 跑 15 次假进度条打印 “All systems operational”，`pulse` 直接打印 “Signal stable (12 ms)”——没有任何诊断/自动化逻辑，与 “AI & system automation” 宣称不符。README 用 `shields.io` 占位徽章 + `irm https://github.com | iex` + MSI 安装包；Release v1.0.0 资产 `CyberPulse-Setup.msi`（138,240 B）与 `install.ps1`（47,305 B）与前一天 `elsyegvirre/claw-shield` **字节数完全相同**，同一投放模板。未下载、未执行。
+
+**出处**（仅作证据留档）：https://github.com/garden-36/cyberpulse-cli （核验日期 2026-12-31）；报告 [reports/2026-12-31-cyberpulse-cli.md](reports/2026-12-31-cyberpulse-cli.md)
+
+---
+
+## 2026-12-31 · `elsyegvirre/claw-shield` — 宣称 Rust 零信任 Agent 防火墙，仓库只有 README + LICENSE（0 源码）+ MSI/PS1 安装诱导（Track A，REJECTED 1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 162★ / 0 fork / 0 issue，1.7 天，MIT，**2 文件 / 0 源码 / 0 KB**，`redFlags: no-source-code-files-possible-ppt-repo + very-low-code-ratio-possible-list-or-hype + tiny-codebase-under-1kb`；README 自述 “Written in Rust… <2ms overhead” 但仓内无任何 Rust 代码；Demo 段留着模板文字 “*(Insert a 5–7 second GIF here…)*”；Release v1.0.0 为 `AgentGuard-Setup-x64.msi`（138,240 B）+ `install.ps1`（47,305 B），与 `garden-36/cyberpulse-cli` 同尺寸。未下载、未执行。
+
+**出处**（仅作证据留档）：https://github.com/elsyegvirre/claw-shield （核验日期 2026-12-31）；报告 [reports/2026-12-31-claw-shield.md](reports/2026-12-31-claw-shield.md)
+
+---
+
 ## 2026-12-30 · 伪游戏引擎/模拟器安装器诱导簇「第 15 簇」（3 仓）— 冒充 Godot/Defold/ScummVM + 虚构访谈 README + github.io 安装器导流（Track A，REJECTED 1.0 / 10）
 
 **结论：REJECTED，1.0 / 10。** `ShortServer1985/godot-engine-mono-3-5`（80★ / **0 fork**）、`praveenlu1993/defold-pro-latest`（78★ / 0 fork）、`WorksTech9659/scummvm-2-10`（73★ / 0 fork），均 3 天、NOASSERTION、12–14 文件、5–7 KB Rust、无测试；2026-12-27 00:49–00:59 UTC 10 分钟内批量建仓。

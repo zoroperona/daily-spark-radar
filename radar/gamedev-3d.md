@@ -4,6 +4,47 @@
 
 ---
 
+## 2026-12-31 · `DeadInternetStudios/wet-pixels` — 像素画变 3D 舞台上的智能对象：199 个 Python 文件 3.66 万行 + Godot 4.8 实时光照/雨雪/风动，零生成模型
+
+**一句话震撼点**：像素画不再是一张死图——`/pixel` Skill 把像素画解析成分层 `Drawing`（枢轴、逐帧时长、脚底接触、手持插槽），同一批像素既能导出任意引擎的 sprite sheet + `actor.json` 帧数据，又能在 Godot 4.8 里当 3D 舞台上的智能对象接受**实时 3D 光照、阴影、反弹光、倒影、雨雪与布料风动**；全程不用任何图像/视频生成模型，只做像素级编辑、绑定与程序化光照。**本机（Python 3.10 + Pillow 12.3）`doctor` 报 Core ready，`import → proof → export` 导出 17×16 幽灵的 proof.png 与 actor.json，`plan --cycle` 生成 24 s 昼夜雨雪风计划并 `stage --no-godot` 渲染出 layout.png 与 36 帧 GIF；全量 689 项测试中可运行的 680 项全过（9 项仅因跳过 31 MB `launch/` 媒体目录）；官方 Release `pixel.zip` 1,113,529 B 的 SHA-256 与 SHA256SUMS 一致。**
+
+**验真结论**（Track A，四维 **8.8 / 10** → PASS；雷达同时命中 `agents-coding`）
+- 确定性探针：2,359★（核验时 2,374★）/ 198–199 fork / 0 issue，1 天，MIT，`hasTests: true`，`redFlags` 空；349 文件条目 / 237 源码（0.72）/ 1.9 MB 源码（Python 1.50 MB + GDScript 252 KB + GDShader 77 KB + JS 40 KB）；仓库 33.4 MB（`launch/` 宣传媒体占 31 MB）。
+- 源码清点：**199 个 `.py` / 36,581 行**（`cli.py` 939、`fixes.py` 809、`stage.py` 669、`stage_paint.py` 457、`stage_motion.py` 452、`explain.py` 437、`install.py` 424、`pack_index.py` 409、`stage_field.py` 369、`godot.py` 363…）；Godot addon **8,192 行** `.gd/.gdshader`（`stage.gd` 1,315 行、`stage.gdshader` 125 行含 `interaction_map` 水位/雪堆梯度与 tonemap 逆运算）；`tests/` 99 个 `test_*.py`；`tools/` 17 个 `verify_*` 与 9 个 Godot 探针；`VERIFY.md` 17 KB 给出可复现重建 + `cmp` 字节一致的流程；仅依赖 `Pillow>=10`。
+- 本机实跑：`doctor` → `Wet Pixels 0.2.0 | Core ready | Bundled runtime complete`；`import ghost.png` → `17 x 16 1 cels 100 ms`；`proof --scale 3` → 2,118 B PNG（彩色 + 剪影双视图，视觉核对通过）；`export --no-godot` → `sheets/ghost.png` + `actor.json`（pivot `[8,16]`、`source` 为源图 SHA-256）；`plan --cycle` → 24,000 ms 循环（`cloth` 角色、`stone` 地面、雨/雪/风/湿度 keys）；`stage --no-godot` → layout.png / paint.png / 1,200 ms 36 帧 GIF；`unittest discover` → **689 tests, 56.3 s**，1 failure + 8 errors 全部是缺 `launch/` 媒体导致。
+- 扣分点：建仓 1 天、2 次提交、单组织；Godot 4.8 实时光照路径本机无 Godot 未端到端验证；README 宣传媒体偏重。
+- 分项：震撼度与原创性 2.8/3、源码真实性与工程 2.8/3、可蒸馏 1.7/2、信噪比与活跃度 1.5/2。
+
+**核心原理拆解**
+1. **像素即智能对象**：`import` 把 PNG/ZIP/Aseprite/OpenRaster 解析成分层 `Drawing`（保留 pivot、每帧 ms、`contacts` 脚底接触、`sockets` 手持插槽）；`plan` 写成相对路径 + 源图哈希的 JSON 舞台计划（材质、地面、背景、24 s 昼夜 `keys: hour/rain/snow/wind/wet/cover/mist`），可复现、可进版本库。
+2. **双路径输出**：`--no-godot` 纯 Python+Pillow 做 unlit 合成、sprite sheet 与 `actor.json`；`stage -o room` 编译成 Godot 4.8 工程，由 `stage.gdshader` 按颜料/表面属性贴图在 GPU 上重算法线、阴影、反弹光、倒影、天气，`interaction_map` 存水位/雪堆高度并用中心差分求坡度。
+3. **把“修复”沉淀成库**：`fixes.py` 把滑步、轮廓抖动、视差断裂、雨穿屋顶、脚底基线被拖尾骗过等常见像素动画错误做成检测 + 修正命令；`proof/components/steady/style` 逐项验收。
+4. **Agent 审美硬约束**：SKILL.md 要求先看项目现有美术再动手、每次改完把渲染图带回上下文对比、只在玩家会注意的地方花力气、把重复修复沉淀成项目级工具。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（本机已验证）**：
+  ```bash
+  python3.10 -m venv .venv && . .venv/bin/activate && pip install Pillow
+  export PYTHONPATH="$PWD/skills/pixel/scripts"
+  python -B -m wet_pixels doctor
+  python -B -m wet_pixels import skills/pixel/scripts/wet_pixels/screen/ghost.png --clip ghost -o build/ghost
+  python -B -m wet_pixels proof build/ghost --scale 3 -o build/proof.png
+  python -B -m wet_pixels export build/ghost --no-godot -o build/sheets
+  python -B -m wet_pixels plan skills/pixel/scripts/wet_pixels/screen/ghost.png --cycle -o build/room.json
+  python -B -m wet_pixels stage build/room.json --no-godot -o build/layout.png
+  ```
+  安装 Skill：把 Release 的 `pixel.zip` 解压进 `.claude/skills/` 或 `.agents/skills/`，然后 `/pixel 把幽灵以 3× 显示并导出 sprite sheet`。
+- **帧数据契约照搬**：`actor.json` 的 `{clips:{name:{frames:[{rect,ms,at_ms,contacts,sockets}],pivot,loop,sheets}}, source:<sha256>}` 是干净、引擎无关的 2D 动画描述，任何导出器可用。
+- **用“脚底接触”治滑步**：`contacts` 只在支撑期标脚、`footsteps` 与地面速度对齐，比调帧时长更治本。
+- **可复现美术探针**：`verify_*.py` + `proof` 的组合（对齐、杂散像素、循环边界、首末帧）可直接套到任何 2D 资产流水线。
+
+**已核实出处**
+- https://github.com/DeadInternetStudios/wet-pixels （核验日期 2026-12-31；MIT）
+- 关键文件：`skills/pixel/SKILL.md`、`skills/pixel/scripts/wet_pixels/{cli.py,stage.py,fixes.py,stage_paint.py,stage_motion.py}`、`skills/pixel/scripts/wet_pixels/addons/wet_pixels/{stage.gd,stage.gdshader}`、`tests/`、`tools/verify_*.py`、`VERIFY.md`
+- 完整报告：[benchmarks/reports/2026-12-31-wet-pixels.md](../benchmarks/reports/2026-12-31-wet-pixels.md)
+
+---
+
 ## 2026-12-30 · `KanghyuckMoon/slashfx` — 7 个材质数字生成整套剑挥砍特效：纯代码 ~12 图层软件渲染器，直接导出 Unity/Godot 透明序列帧
 
 **一句话震撼点**：没有“火/水/闪电”开关——只写 `solidity / fluidity / energy / weight / sharpness / glow / turbulence` 7 个 0–1 特征和几组颜色，`Look::derive()` 就把它们连续映射成约 12 个图层（体表/碎片/线条/闪电/火焰/爪状水花/烟/火星/命中星环/地面光池…），4,594 行 Rust 软件渲染器**不用贴图、不进 Blender** 画出整段斩击并导出透明 flipbook；**本机直接用作者公开的 wasm 构建（1,216,376 B，零 import）在 Node 里渲染 `fire+spin`：320×180 预览 106–221 ms，肉眼可见环形火焰斩、火星与烟、地面光池与受光角色；16 帧 256×128 flipbook 8.8 s 生成，填充像素曲线 2→24,896→0（末帧为空），`info()` 自带 fps 13.839、物理尺寸 8.586×4.293 m、角色站位、命中帧 0.142 s。**

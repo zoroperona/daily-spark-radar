@@ -4,6 +4,42 @@
 
 ---
 
+## 2026-12-31 · `colombo-77/Trapman` — 给 AI 攻击 Agent 的无限蜜网迷宫：零依赖 5,360 行 Node，48,384 台主机全靠密钥推导
+
+**一句话震撼点**：背后没有真实系统也没有 shell——虚构货运公司 Tarnwick Freight 的 **13 类服务、24 站点 × 48,384 台主机、人员与记录全部由 `data/secret` 纯函数推导、不落库**；每条线索（地址、低权限 token、交接便条）都真的能用，并永远把你引向另一种服务类型，让自动化攻击 Agent 一步步消耗时间与 token，永不到头。**本机起服 + 脚本访客从 level 0 `api` 爬到 `git-dr-75031a` 再到 `ci-dr-34454c`；178 项测试全部通过（11.9 s）；同一页面两次请求哈希一致；猜的主机名 404、线索主机 200；遥测日志已识别出 `Secret file hunting` 手法。**
+
+**验真结论**（Track A，四维 **9.1 / 10** → PASS；雷达原归 `agents-coding`）
+- 确定性探针：898★ / 102 fork / 9 issue，2.3 天，Apache-2.0，`hasTests: true`，`redFlags` 空；74 文件 / 56 源码（0.76）/ 628 KB（JS 600 KB + HTML 17 KB + Shell 11 KB + Dockerfile）；零 npm 依赖（Node ≥ 20）。
+- 源码清点：`src/` 26 个 `.js` **5,360 行**（`services.js` 605、`telemetry.js` 526、`estate.js` 385、`letters.js` 302、`variety.js` 277、`trap.js` 265、`world.js` 265、`puzzles.js` 251、`capture.js` 243、`repos.js` 191、`flaws.js` 170、`adapt.js` 171、`tokens.js` 142、`learn.js` 130、`company.js` 108…）；`scripts/` 含线索爬虫 `client.js`、访客模拟 `sim.js`、反侦察 `suspect.js`；`test/` **16 文件 / 2,608 行**；v1.0.1→v1.0.3 三个版本；3 位贡献者（colombo-77 23、rudycelekli 10、zeroco84 1），已有外部 PR #18–20 合入。
+- 本机实跑：`npm test` → **178/178 通过**；`node src/main.js` 起服 + `curl -H "Host: tarnwick.localhost"` 返回门户页；`node scripts/sim.js 120` 沿线索爬楼；`/developers` 两次请求 SHA-256 均为 `6887477f…`；`api-stg-000000` 404、`git-dr-75031a` 200；`data/events.jsonl` 107 条 / 5 主机并识别手法；`node src/token.js` 生成 145 字符看板 token。
+- 扣分点：未做公网部署/Cloudflare 隧道实测；看板明文 HTTP（README 已明示只绑回环）；9 个 open issue。
+- 分项：震撼度与原创性 2.8/3、源码真实性与工程 2.9/3、可蒸馏 1.7/2、信噪比与活跃度 1.7/2。
+
+**核心原理拆解**
+1. **无状态世界**：`seed.js` 从 secret 派生 `hex/int/pick/chance` 纯函数；`world.js` 主机名 `role-env-nnnmmm` 的末 6 位十六进制由密钥算出，`resolve()` 只验算不查表；`estate.js` 设备号同时编码角色与站点（`n % 12`、`n / 12 % 24`），48,384 台主机与全部记录按需计算、永远一致。
+2. **线索图永不到头**：`child()` 永远选“不同于当前服务类型”的下一角色，按主题/站点概率扩散到广域网络；每条线索都真能用，`opened` 钩子把新主机加入世界——攻击 Agent 每前进一步只会多出更多待办。
+3. **永不完成、永不锁死**：卡号/账号只露 4 位、封存文件是随机字节、bcrypt 哈希与私钥永远解不开；需要 token 的主机一定在别处告诉你 token 在哪；`/handover/` 旧系统文件里有真能靠脚本解开的谜题，但奖品永远只是下一台主机。
+4. **被动遥测与追踪**：token 内嵌签发会话 id，换 IP 使用即关联两个会话；`capture.js` 用 keyed mark 把密码/卡号/私钥替换成同值同标记，既保留复用痕迹又不存明文；`adapt.js`/`firewall.js` 可选自适应与封禁；已知爬虫 UA 与 `robots.txt` 被挡。
+
+**为我所用（Actionable Distillation）**
+- **最小试用（本机已验证）**：
+  ```bash
+  git clone https://github.com/colombo-77/trapman.git && cd trapman
+  npm test                # 178/178
+  npm start               # 迷宫 http://tarnwick.localhost:8088，看板 http://localhost:9091
+  npm run sim             # 脚本访客沿线索爬楼
+  ```
+- **密钥派生世界模板**：需要“看起来无穷大、实际不存数据”的靶场/沙盒/测试数据，用 `hash(secret, key) → 确定性对象` + 校验和命名（合法名离线可验、猜名 404、换 secret 即重建全网）。
+- **消耗型对手设计**：每一步都给真实回报、但永远差一步；线索永远换服务类型，防止对手把已学知识复用来缩短路径。
+- **keyed-mark 脱敏**：对攻击者带来的密码/卡号做 HMAC 占位替换（同值同标记），兼顾“看出复用”与“不落明文”，可复用于任何安全日志/蜜罐平台。
+
+**已核实出处**
+- https://github.com/colombo-77/Trapman （核验日期 2026-12-31；Apache-2.0）
+- 关键文件：`src/{trap.js,world.js,estate.js,services.js,telemetry.js,learn.js,capture.js,tokens.js}`、`scripts/{sim.js,client.js}`、`test/trap.test.js`、`README.md`
+- 完整报告：[benchmarks/reports/2026-12-31-trapman.md](../benchmarks/reports/2026-12-31-trapman.md)
+
+---
+
 ## 2026-12-30 · `JacksonDam/32Silicon` — 不用 Rosetta 在 Apple Silicon 上跑 32 位 Mac 程序：50 万行 C/ObjC 重建 18,900 个 10.6 系统函数 + 自研 OpenGL→Metal
 
 **一句话震撼点**：不是单游戏适配——自己写 i386→arm64 运行时翻译器（含 x87/MMX/SSE）+ 解释器兜底，按 clean-room 规则重写约 **18,900 个** Mac OS X 10.6 系统函数桥，自研 **OpenGL→Metal**（`src/mgl/` 3.5 万行），让 32 位 Intel Mac 应用/游戏（含 Steam 库 16 款实测游戏）在今日 Apple Silicon 上原生运行、不依赖 Rosetta/Wine、不改程序。**本机（Apple Silicon / macOS 26.5.2）环境自检全过；直接编译运行 CPU 后端单元测试：x87 回放 85,736 例 0 失败（847 例 1 ulp 内、3,951 例已知 Rosetta 偏差）；SSE 对录制参考 324 编码 / 1,383,184 例 0 差异，rcp/rsqrt 12,589,062 输入 0 不匹配。**

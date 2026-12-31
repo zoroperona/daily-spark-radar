@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-30T01:41:12.750Z",
-  "lastUpdatedAt": "2026-12-30T01:41:12.750Z",
+  "lastCheckedAt": "2026-12-31T04:30:00.000Z",
+  "lastUpdatedAt": "2026-12-31T04:30:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -272,7 +272,26 @@
     "Hellomyfriend19/BubuOS",
     "JacksonDam/32Silicon",
     "simeronAI/marlin",
-    "kpdyer/dualcoll"
+    "kpdyer/dualcoll",
+    "DeadInternetStudios/wet-pixels",
+    "colombo-77/Trapman",
+    "ZDisket/Tambora",
+    "terminal-graphics/tgk",
+    "tuzuminami/symplect3d",
+    "marcohildebrandmh-ops/booca-all-sports",
+    "Quantum-Links/TunShiTianDi2.Godot",
+    "xraymemory/shrooms.md",
+    "elsyegvirre/claw-shield",
+    "garden-36/cyberpulse-cli",
+    "Michellemehta2005/unity-personal-2026",
+    "Parkerjudith1991/clonebox-windows-2",
+    "Patchonline/alfred-5-powerpack",
+    "deniselopez1994/goanywhere-mft-pro",
+    "Sxie7240/foundry-modo-18-standalone",
+    "Sun-byte-south/quickmacros-pro",
+    "hill-kernel/reshade-for-cyberpunk2077",
+    "appreddata33/drawio-pro-plugins",
+    "anomalyco/bleed"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -546,7 +565,28 @@
     "https://github.com/Hellomyfriend19/BubuOS",
     "https://github.com/JacksonDam/32Silicon",
     "https://github.com/simeronAI/marlin",
-    "https://github.com/kpdyer/dualcoll"
+    "https://github.com/kpdyer/dualcoll",
+    "https://github.com/DeadInternetStudios/wet-pixels",
+    "https://github.com/colombo-77/Trapman",
+    "https://github.com/ZDisket/Tambora",
+    "https://github.com/terminal-graphics/tgk",
+    "https://github.com/tuzuminami/symplect3d",
+    "https://github.com/marcohildebrandmh-ops/booca-all-sports",
+    "https://github.com/Quantum-Links/TunShiTianDi2.Godot",
+    "https://github.com/xraymemory/shrooms.md",
+    "https://github.com/elsyegvirre/claw-shield",
+    "https://github.com/garden-36/cyberpulse-cli",
+    "https://github.com/Michellemehta2005/unity-personal-2026",
+    "https://github.com/Parkerjudith1991/clonebox-windows-2",
+    "https://github.com/Patchonline/alfred-5-powerpack",
+    "https://github.com/deniselopez1994/goanywhere-mft-pro",
+    "https://github.com/Sxie7240/foundry-modo-18-standalone",
+    "https://github.com/Sun-byte-south/quickmacros-pro",
+    "https://github.com/hill-kernel/reshade-for-cyberpunk2077",
+    "https://github.com/appreddata33/drawio-pro-plugins",
+    "https://github.com/anomalyco/bleed",
+    "https://news.ycombinator.com/item?id=51123381",
+    "https://news.ycombinator.com/item?id=51120843"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -692,7 +732,18 @@
     "overclock-js",
     "bubos",
     "muse-os",
-    "engine-clone-lure-3"
+    "engine-clone-lure-3",
+    "trapman",
+    "wet-pixels",
+    "tambora",
+    "tgk",
+    "symplect3d",
+    "booca-all-sports",
+    "tunshitandi2-godot",
+    "shrooms-md",
+    "cyberpulse-cli",
+    "claw-shield",
+    "installer-lure-16"
   ],
   "entries": [
     {
@@ -2265,6 +2316,129 @@
       "score": 1,
       "slug": "engine-clone-lure-3",
       "report": "benchmarks/reports/2026-12-30-engine-clone-lure-3.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "colombo-77/Trapman",
+      "verdict": "PASS",
+      "score": 9.1,
+      "slug": "trapman",
+      "report": "benchmarks/reports/2026-12-31-trapman.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "DeadInternetStudios/wet-pixels",
+      "verdict": "PASS",
+      "score": 8.8,
+      "slug": "wet-pixels",
+      "report": "benchmarks/reports/2026-12-31-wet-pixels.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "ZDisket/Tambora",
+      "verdict": "WATCHLIST",
+      "score": 7.9,
+      "slug": "tambora",
+      "report": "benchmarks/reports/2026-12-31-tambora.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "terminal-graphics/tgk",
+      "verdict": "WATCHLIST",
+      "score": 7.9,
+      "slug": "tgk",
+      "report": "benchmarks/reports/2026-12-31-tgk.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "tuzuminami/symplect3d",
+      "verdict": "WATCHLIST",
+      "score": 7.4,
+      "slug": "symplect3d",
+      "report": "benchmarks/reports/2026-12-31-symplect3d.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "marcohildebrandmh-ops/booca-all-sports",
+      "verdict": "WATCHLIST",
+      "score": 7.2,
+      "slug": "booca-all-sports",
+      "report": "benchmarks/reports/2026-12-31-booca-all-sports.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Quantum-Links/TunShiTianDi2.Godot",
+      "verdict": "WATCHLIST",
+      "score": 7,
+      "slug": "tunshitandi2-godot",
+      "report": "benchmarks/reports/2026-12-31-tunshitandi2-godot.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "xraymemory/shrooms.md",
+      "verdict": "WATCHLIST",
+      "delta": 0.5,
+      "baselineScore": 8.5,
+      "treatmentScore": 9,
+      "slug": "shrooms-md",
+      "report": "benchmarks/reports/2026-12-31-shrooms-md.md",
+      "task": "writing-01-indie-devlog"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "garden-36/cyberpulse-cli",
+      "verdict": "REJECTED",
+      "score": 1.5,
+      "slug": "cyberpulse-cli",
+      "report": "benchmarks/reports/2026-12-31-cyberpulse-cli.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "elsyegvirre/claw-shield",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "claw-shield",
+      "report": "benchmarks/reports/2026-12-31-claw-shield.md"
+    },
+    {
+      "date": "2026-12-31",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "cluster:8-repos-installer-lure",
+      "repos": [
+        "Michellemehta2005/unity-personal-2026",
+        "Parkerjudith1991/clonebox-windows-2",
+        "Patchonline/alfred-5-powerpack",
+        "deniselopez1994/goanywhere-mft-pro",
+        "Sxie7240/foundry-modo-18-standalone",
+        "Sun-byte-south/quickmacros-pro",
+        "hill-kernel/reshade-for-cyberpunk2077",
+        "appreddata33/drawio-pro-plugins"
+      ],
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "installer-lure-16",
+      "report": "benchmarks/reports/2026-12-31-installer-lure-16.md"
     }
   ]
 }
