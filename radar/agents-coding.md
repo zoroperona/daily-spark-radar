@@ -4,6 +4,42 @@
 
 ---
 
+## 2027-01-01 · `lusor-ai/blood-phone` — 用 Blood 写的 2 MB 手机控制单二进制：冷启动约 2 ms，12 个 MCP 工具让 Agent 读屏、按引用点按
+
+**一句话震撼点**：第一个用 Blood 语言写的手机控制工具——单二进制（Linux x86_64 1.53 MiB，macOS arm64 2.0 MB）、零第三方 Blood 包、零 `std.Unsafe`、零 C FFI/TLS，却同时支持 Android（本地 `adb`）、iOS 27+ 零 Xcode 伴生 helper、本地 vphone 虚拟机（Unix socket）与回环 WebDriverAgent，并内建 stdio MCP server；对 Agent 输出带代际 `{ref, seq}` 的 Markdown 屏幕快照，配 15 个 `*_tests.blood` 测试文件与“权限弹窗守卫”。**本机下载官方 v0.4.0 macOS arm64 发行版，SHA-256 与 SHA256SUMS 一致；`--version` 返回 0.4.0，25 次冷启动中位数 2.01 ms（最小 1.79 ms）；`doctor --json` 报告 runtime ok、usbmuxd 可达并发现已配对 iOS 27.3 设备（缺伴生 helper 故未就绪）；`mcp` 握手成功并列出 12 个 `phone_*` 工具。**（核验时 414★ / 34 fork）
+
+**验真结论**（Track A，四维 **8.8 / 10** → PASS）
+- 确定性探针：409★（核验时 414★）/ 34 fork / 0 open issues，5.4 天，MIT，`redFlags` 空；探针按常规扩展名只数到 5 个源码文件（0.07）/ 39 KB，实际 `src/` 有 **37 个 `.blood` 文件 / 28,466 行**（`cli.blood` 129,732 B、`vphone.blood` 90,043 B、`apple_services.blood` 60,901 B、`apple_wire.blood` 57,245 B、`adb.blood` 53,548 B、`plist.blood` 47,276 B、`mcp.blood` 39,726 B、`session.blood` 34,475 B、`interact.blood` 35,045 B、`usbmuxd.blood` 19,104 B 等），其中 15 个 `*_tests.blood`。
+- 源码抽读：`session.blood` 的 `PersistedSession { seq, snapshot, ... }` 与安全会话名派生；`permission_guard_tests.blood` 覆盖 Android 前台 Activity 解析、权限弹窗分类器（Google/厂商 `GrantPermissionsActivity`、`packageinstaller` 等）与交互守卫；`.github/workflows/ci.yml` 检查版本三处一致（`package.json` / `server.json` / `package.blood`），并在 `src/` 禁止 `std.Unsafe` / `extern` / `@unsafe`。
+- Releases：v0.4.0（2026-12-30）darwin-arm64 1,025,665 B + linux-x64 1,222,211 B + SHA256SUMS；v0.3.0、v0.2.0 连续发布；单贡献者 `jethlo`，近 100 条内 15 次提交。
+- 扣分点：本机无 Blood 0.0.22+ 工具链，未运行 `blood test`；无 `adb` 且未装伴生 `phone` helper，真实 `snapshot/tap/screenshot` 未实测；Appium 对比为作者 Linux 自跑且只比 `--version` 启动；0 issue、下载量 4–34 次，仍需观察。
+- 分项：震撼度与原创性 2.6/3、源码真实性与工程 2.6/3、可蒸馏 1.9/2、信噪比与活跃度 1.7/2。
+
+**核心原理拆解**
+1. **纯 Blood + 零依赖单二进制**：不引入 TLS/加密库与 C FFI，本地 `adb` 走固定 argv、iOS/Android 走本机 socket/回环，换来 MB 级体积与约 2 ms 冷启动。
+2. **读屏 → 引用 → 动作**：`snapshot/read` 输出 Markdown 屏幕与 `e0..eN` 引用 + 单调 `seq`；`tap <ref>` 按引用执行，界面变化后旧引用自动失效，避免 Agent 点错位置。
+3. **权限弹窗守卫**：把 Android 权限弹窗 / 前台 Activity 识别写成可测试的纯函数并在动作层阻断，防止自动化误同意。
+4. **多传输统一发现 + MCP 薄封装**：adb、usbmuxd/伴生 helper、vphone socket、回环 WDA 统一到 `devices` 与 12 个 `phone_*` MCP 工具，Agent 不关心底层传输。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（本机已验证 CLI 与 MCP 握手）：
+  ```bash
+  npx -y blood-phone doctor
+  npx -y blood-phone devices
+  npx -y blood-phone mcp        # stdio JSON-RPC，12 个 phone_* 工具
+  ```
+  MCP 配置：`{"mcpServers":{"blood-phone":{"command":"blood-phone","args":["mcp"]}}}`。
+- **可迁移的移动/桌面 Agent 读屏协议**：结构化文本快照 + 稳定元素引用 + 单调 `seq` 让过期引用失效；动作只接受 ref 或明确坐标。
+- **安全护栏模板**：把“危险界面”分类写成带单测的纯函数，在动作层阻断，而不是靠提示词自觉。
+- **设备类小工具 MCP 化**：单二进制 + stdio MCP + 固定少量工具 + 1 个 Skill，摩擦最低。
+
+**已核实出处**
+- https://github.com/lusor-ai/blood-phone （核验日期 2027-01-01；MIT）
+- 关键文件：`src/{cli,mcp,session,vphone,adb,permission_guard_tests}.blood`、`.github/workflows/ci.yml`、`skills/blood-phone/SKILL.md`
+- 完整报告：[benchmarks/reports/2027-01-01-blood-phone.md](../benchmarks/reports/2027-01-01-blood-phone.md)
+
+---
+
 ## 2026-12-30 · `SenmuuuuW/dsh-Grind` — 能被打断的白板导师：圈住板书就能问，下课反过来让学生讲一遍并逐句批改
 
 **一句话震撼点**：DeepSeek Harness 的学习插件，把“教”做成可交互的白板状态而非聊天：导师先出题摸底、排课，再边写边画地讲（带配音）；学生**在白板上圈住没懂的地方或选中一句板书**就能问；下课前点「我来讲一遍」进入费曼模式——板书收起只留图和数，学生复述，导师当自己没学过、逐句标对错并把错误圈回图上；还支持拖入往年卷子 PDF/照片按考点自动聚类排课、导入课本 PDF/Word/PPT 并划线。**本机 `pnpm install`（5.4 s）+ `pnpm build`（17.1 s）通过，全量 vitest 350 个文件 / 4,364 项测试：4,359 通过、5 项并行超时（单跑超时文件 9/9 通过，388 ms）。**

@@ -6,6 +6,71 @@
 
 ---
 
+## 2027-01-01 · `Sstobo/bloodlathe` — 一张图进、会走的 3D 角色出：用 Blood 写 266 个文件 / 44k 行雕刻、贴彩绘、拟合 65 根骨骼与步态，但 Blood 工具链 + 图像生成器未本机跑通（Track A，7.9 / 10）
+
+**候选是什么**：用 Blood 语言写的“图 → 带骨骼与动作的 GLB”管线，由编码 Agent 驱动。图像生成器只按八个方向画角色与法线孪生图，其余全部由代码完成：从轮廓雕闭合身体、压浮雕、彩绘、装真眼球、加帽子绑带、减面、拟合 65 根 Quaternius UAL 命名骨骼、装预制手掌脚掌、按体重算站姿/走路、长袍/头发/翅膀、切成分离部件，输出 ≤33,000 三角面 / 6 MB 的 `.glb`；支持人形、动物、鱼、多颈兽、蛇、多足虫与无骨骼道具。
+
+**为什么只进观望**
+- **核心管线未端到端验证**：本机 `blood` 未安装；`tools/blood/install.sh` 从 `anomalyco/blood` Releases 下载平台工具链（macOS arm64 约 131 MB），本轮到 GitHub 带宽不足未装成，`blood test` / `blood build` / `./bloodlathe` 构建均未实跑。默认还需要 Codex/ChatGPT 图像工具画八向图（或用户提供）。
+- **作者自述极早期**：“early trial and it changes fast. Things will break”；建仓 1.3 天。stage 预览页“ready-built, without its full source”（仅展示页不开源）。
+
+**已经核实为真的部分**
+- 探针：266★ / 32 fork / 1 issue，1.3 天，MIT，`redFlags` 空；411 文件 / 56 常规源码（0.14）/ 387 KB，仓库约 28 MB；实际 **266 个 `.blood` 文件 / 43,997 行**（探针不识 `.blood`），**41 个 `*_tests.blood`**，`studio/` 28 个 `.mjs`（707 行）；`library/parts/{animals,fish,humanoid}/` 约 35 个现成骨架/动作 GLB。
+- 源码抽读：`engine/model/model.blood` 的 `POINT = 56` 字节点布局（位置/法线/UV/4 骨骼 u8/4 权重 u8/原始位置/kind）、`Part`（`_COAT`/`_HOLD`）、`Material`（法线/浮雕/皮肤散射/清漆/薄片/裁剪/彩绘）、`Track`/`Move`（含 `path` 与 `hits`）；`docs/how-it-works.md` 逐步解释 `spin → light → stand → arms → move → wear → fit → explode`；`docs/in-your-game.md` 给出 GLB 规格（米、+Y、+Z、T-pose、65 骨）与 `extras.path/hits` 消费代码；`AGENTS.md` 12.6 KB 完整 Agent SOP。
+- CI：`.github/workflows/check.yml` 在 ubuntu-24.04 与 macos-15 上跑 `./bloodlathe setup`、逐个 `blood build` 所有工具、`blood check`、`node --test '*.test.mjs'`、`blood test --timeout 240`。
+- 本机实跑：`node --test` 5 个 `*.test.mjs` → **42/42 通过**；贡献者 `Sstobo` 48 + `claude` 52（≥100 次提交），建仓数小时内合并 PR #28。
+
+**分项**：震撼度与原创性 2.8/3、源码真实性与工程 2.2/3、可蒸馏 1.8/2、信噪比与活跃度 1.1/2 = **7.9**
+
+**触发 PASS 的条件**：本机装好 Blood 工具链跑通 `blood test`，再用一张合成图完成 `start → orders → build`，实际打开 `out/figure/NAME/NAME.glb` 核对骨骼/动作/部件；或出现第三方在 Unity/Godot/Blender 中导入使用的报告。
+
+**出处**：https://github.com/Sstobo/bloodlathe （核验日期 2027-01-01；MIT）；报告 [reports/2027-01-01-bloodlathe.md](reports/2027-01-01-bloodlathe.md)
+
+---
+
+## 2027-01-01 · `TheOrcDev/orc-blood` — 给编码 Agent 的 Blood 游戏引擎：342 个 `.blood` / 66.9k 行 + `see`/`play`/`sense`/`check` 闭环，但 doctor 四项依赖缺失未实跑（Track A，7.9 / 10）
+
+**候选是什么**：面向编码 Agent 的 3D 游戏引擎（Blood 0.0.26）：没有编辑器，Agent 写游戏、`orc see` 渲染图片/序列帧/影片让 Agent 自己看、`orc play` 用确定性输入回放验玩法、`orc sense` 用文字描述玩家眼前所见、`orc check` 检查类型/文件/着色器/音效/单测/场景/保留的 play；引擎核心与游戏是纯 Blood（`caps: []`），输出可移植绘制命令流 + WGSL，自带 WebGPU 浏览器运行器与无头软件渲染器。
+
+**为什么只进观望**
+- **本机无法跑引擎**：`node cli/orc.mjs doctor --json` → `verdict: fail`，缺 Blood 0.0.26、clang/wasm-ld（LLVM 23.1.6）、Playwright 1.66.1、无头 Chrome；`orc doctor --install` 需下载约 480 MB（解压 ~1 GB），本轮带宽不可行。核心闭环（新建/看图/回放/检查）未亲眼验证。
+- **早期版本**：0.11.1（2026-12-31），36 个 open issues；无 CI workflow（`.github/` 只有 PR 模板）；单维护者 5 天 1,359 次提交 + 440 个 PR，节奏异常快，稳定性待观察；README 自述 “Early version / 尚不支持什么”。
+
+**已经核实为真的部分**
+- 探针：73★（核验时 74★）/ 18 fork / 36 open issues，5.1 天，Apache-2.0，`redFlags` 空；735 文件 / 257 常规源码（0.35）/ 3.12 MB；实际 **342 个 `.blood` / 66,905 行**、**54 个 `.wgsl`**、**180 个 `.mjs` / 35,819 行**、**199 个测试相关文件**；8 位贡献者（`TheOrcDev` 1,359、`gvastethecreator` 128、`petercr` 14…）。
+- 源码抽读：`kit/vec.blood` 真实可读（Vec3 运算、叉积、长度溢出保护）；`kit/README.md` 列 50+ 模块（物理、铰链门、火/电扩散、天气、人群寻路、声音配方/节拍音乐、存档、触屏等）；`cli/tests/check.test.mjs` 断言 `orc check` 能抓出隔步移动 bug（`plays/win.play:4 x > 1.8: it is 0.9375`）并要求删除失效期望；`skills/orc-blood/SKILL.md` 给 Agent 的 Blood 语言陷阱对照表与内循环/收尾流程；`CHANGELOG.md` 修复条目具体。
+- 本机实跑：`node cli/orc.mjs --help` 正常（16 个命令）；纯 JS 测试子集 `helpers / guide-names / links` → **9/10 通过**，唯一失败项因缺 Blood 0.0.26 无法构建。
+
+**分项**：震撼度与原创性 2.7/3、源码真实性与工程 2.2/3、可蒸馏 1.8/2、信噪比与活跃度 1.2/2 = **7.9**
+
+**触发 PASS 的条件**：在可用网络下 `orc doctor --install` 后跑通 `orc new demo --from space`、`orc check`、`orc see`（看到真实渲染图）与 `orc play`；或出现第三方用 ORC BLOOD 发布真实小游戏与源码的记录。
+
+**出处**：https://github.com/TheOrcDev/orc-blood （核验日期 2027-01-01；Apache-2.0 / MIT）；报告 [reports/2027-01-01-orc-blood.md](reports/2027-01-01-orc-blood.md)
+
+---
+
+## 2027-01-01 · `Zeloc-Studio/Zeloc-IM-Studio` — 开源跨品牌仪器控制与自动化测试平台：43k 行 TS + 4.6k 行 Rust，本机 494/496 项检查通过，但实机与 Windows 客户端未验证（Track A，7.7 / 10）
+
+**候选是什么**：开源「载流子 · 仪器与测量工作台」：万用表 / 电源 / 示波器 / 信号源统一面板，拖拽节点搭实验工作流（IV 曲线、波特图），无仪器可开模拟环境，Windows 桌面端内置本机 AI 接入（MCP / CLI / Skill，24 小时授权），内置 2,806 个型号/别名、119 系列命令库，插件 SDK。
+
+**为什么只进观望**
+- **核心价值绑定 Windows x64 与真实硬件**：实机通讯与桌面 AI 通道需要 Windows 客户端；未签名 326 MB 安装器未下载执行；本机只跑了静态/纯逻辑检查脚本，未在浏览器里跑模拟工作台，也未跑 `engine/test_*.py`。
+- 领域垂直，对通用读者复用面窄；建仓 5 天，提交集中在 `Zeloc-Studio` 机构账号（12 次提交），1 个 open issue。
+
+**已经核实为真的部分**
+- 探针：126★ / 3 fork / 1 open issue，5 天，MPL-2.0，`redFlags` 空（`hasTests:false` 为口径问题：测试在 `scripts/check-*.mjs` 与 `engine/test_*.py`）；669 文件 / 471 源码（0.70）/ 4.37 MB；`src/` `.ts/.tsx` **43,415 行**，`src-tauri/` `.rs` **4,594 行**，`scripts/` 108 个 `.mjs`（`check-regressions.mjs` 144 KB），`engine/` 73 个 Python；仓库 57 watchers。
+- Releases：v0.5.13（2026-12-30）Windows x64 安装器 326,167,552 B（未签名，附 SHA256SUMS）+ 源码包 14,600,976 B；v0.5.12 同结构。
+- 本机实跑：`npm ci` 成功；`npm test` → **496 项：494 通过、1 跳过、1 失败**（约 8.8 s）；唯一失败为 `scripts/check-command-audit.mjs` 的 `spawnSync python3 EPIPE`（本机 Python 3.9 环境差异）。
+- README 风险披露明确：本机自动接入期间同 Windows 账户下其他本机程序也能调用已开放操作（含改变实机输出），授权最长 24 小时。
+
+**分项**：震撼度与原创性 2.1/3、源码真实性与工程 2.6/3、可蒸馏 1.6/2、信噪比与活跃度 1.4/2 = **7.7**
+
+**触发 PASS 的条件**：在 Windows x64 上安装官方客户端（校验 SHA-256）跑通模拟环境 IV 曲线 21 点、波特图扫频、工作流节点与 AI 只读 `desktop_inspect`；或出现第三方接入真实仪器（USB/LAN/GPIB）的成功报告。
+
+**出处**：https://github.com/Zeloc-Studio/Zeloc-IM-Studio （核验日期 2027-01-01；MPL-2.0）；报告 [reports/2027-01-01-zeloc-im-studio.md](reports/2027-01-01-zeloc-im-studio.md)
+
+---
+
 ## 2026-12-31 · `ZDisket/Tambora` — 把游戏式“光复用”搬进 Blender：共享光源采样 + 历史帧 gather + AI 降噪的纯 Vulkan 渲染引擎，但需 Blender 5.3 + 光追显卡未本机验证（Track A，7.9 / 10）
 
 **候选是什么**：给 Blender 5.3 的渲染引擎扩展：每像素少量光线（最终图 ≤32 spp），像素发现重要光源后邻居共享采样、几次反弹后查历史光照表、再交 Open Image Denoise 3 / NRD 降噪；纯 Vulkan 光追，不需 CUDA/OptiX。宣称 RTX 5090 上同质量比 Cycles 快 5.6×（Barbershop 15.5 s → 2.8 s），视口 36 FPS。

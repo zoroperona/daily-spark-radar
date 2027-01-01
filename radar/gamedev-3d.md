@@ -4,6 +4,83 @@
 
 ---
 
+## 2027-01-01 · `voyager-so/three-waterworks` — Three.js r188 的实时 WebGPU 水体库：23k 行 TypeScript、173 个测试文件，本机 620 项单测全过
+
+**一句话震撼点**：把“整片海”做成可组合的 Three.js 库——长波谱涌浪 + 短波纹 + 碎浪白沫、拍岸卷浪/冲流/湿沙/潮汐、河流洪水顺流泡沫、浮筒或闭合船体的浮力与尾迹、水下折射与光柱、粒子水体与瀑布，28 个可在线游玩的场景与面向 Agent 的 `three-waterworks` Skill；同一套高度函数与斜率方差既驱动物理采样也驱动 GGX 高光。**本机拉取源码并 `npm ci`：`npm test` 3 片并发共 620 项测试全部通过（约 22 s，fail 0 / skipped 0），`npm run check`（tsc --noEmit）退出码 0；`src/` 23,159 行 TS，`tests/` 173 个 `.test.ts`，npm `three-waterworks@0.4.1` 已发布。**
+
+**验真结论**（Track A，四维 **8.7 / 10** → PASS）
+- 确定性探针：139★（核验时 140★）/ 20 fork / 0 open issues，3.7 天，Apache-2.0（附 `LICENSE-MIT` + `LICENSE-APACHE`），`hasTests: true`，`redFlags` 空；769 文件 / 570 源码（0.74）/ 1.79 MB（TS 1.73 MB）；7 个 `package.json`；仓库树 803 条目（`src/` 159、`tests/` 178、`demo/` 285、`docs/` 21 篇、`skills/`）。
+- 源码抽读：`src/spectral/bluewater.ts` 用 `three/tsl` 的 `wgslFn` 实现 `oceanSlope` / `oceanNormal` / `oceanLight`——相机跟随 64×64 细网格 + 外围五次方拉伸到地平线，阵风能量进入滤波叶，背风面遮蔽毛细波，掠射角斜率方差转第二矩匹配 GGX 长尾，背面法线重定向而非硬 clamp；`tests/breaker.test.ts` 对卷浪剖面做 ±26 格点 × 64 时刻的周期性/值域/极值时刻断言 + `NaN`/`Infinity` 抛错 + `dispose()` 场景清零；`docs/PROFILE.md` 给出 28 场景在 M5 Max 无头 Chrome 1080p High 下的 p50/p95 表。
+- 扣分点：本机未跑浏览器 WebGPU 实渲（帧时间与画面仅参考作者 `PROFILE.md`）；仓库 3.7 天、6 次提交全为 `Release … vX`、作者为匿名聚合身份 `Voyager contributors`（contributors API 为空）、1 watcher、0 issue，缺长期维护与外部贡献记录。
+- 分项：震撼度与原创性 2.7/3、源码真实性与工程 2.7/3、可蒸馏 1.9/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **外观档与质量档解耦**：`oceanPreset('tropical','medium')` / `bluewaterPreset('atlantic','medium')` 把美术风格与计算负载拆成两组选项，低端硬件降档不换观感。
+2. **长波谱 + 局部短波 + 斜率方差**：长波给海面大形，相机跟随局部网格补短波与阵风；把短波/阵风/掠射角带来的斜率方差并入 GGX 粗糙度，远处高光不闪碎。
+3. **统一坐标与全套水体状态**：海洋、海岸（卷浪/潮汐/湿沙）、河流、粒子水（PIC/FLIP）、浮力（浮筒/闭合船体/尾迹/船体掩码）、水下折射都按米制、+Y 向上、平均海平面 Y=0 组合。
+4. **给 Agent 的验证流程**：Skill 要求先跑通一帧、再验运动与 `dispose()`；173 个无渲染单测锁住几何/时间/生命周期契约，改参数有快速回归网。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**：
+  ```bash
+  npm install three@0.188 three-waterworks
+  ```
+  ```ts
+  import { startOcean } from 'three-waterworks/start'
+  const water = await startOcean({ look: 'sunset', quality: 'medium' })
+  document.body.append(water.renderer.domElement)
+  // 每帧 water.update(dt)；销毁时 await water.dispose()
+  ```
+- **可直接抄的水体工程要点**：相机跟随细网格 + 外围非线性拉伸到地平线；用斜率方差而非单一法线宽度驱动 GGX；掠射/背面法线做重定向；外观档与负载档分离。
+- **测试可抄**：把波形剖面写成纯函数，用“周期首尾一致 + 值域 + 极值时刻 + NaN/Inf 抛错 + dispose 清零”做确定性断言。
+- **场景选择**：`createOcean`（解析海岸海洋 + 同步采样）、`createBluewater`（谱海 + 相机跟随网格）、`createCoast`（拍岸/卷浪/ tides）、`createRiverField` + `createRiverSurface`、`createFloat`（浮力/尾迹）。
+
+**已核实出处**
+- https://github.com/voyager-so/three-waterworks （核验日期 2027-01-01；Apache-2.0 / MIT）
+- npm：https://www.npmjs.com/package/three-waterworks
+- 关键文件：`src/spectral/bluewater.ts`、`tests/breaker.test.ts`、`tests/unit.mjs`、`docs/PROFILE.md`、`skills/three-waterworks/SKILL.md`
+- 完整报告：[benchmarks/reports/2027-01-01-three-waterworks.md](../benchmarks/reports/2027-01-01-three-waterworks.md)
+
+---
+
+## 2027-01-01 · `toyxyz/Anime-Character-AI-Guide` — 给 AI Agent 的动漫角色建模指南 + Face Lab 拟合器：14 点关键点解出 282 个脸部参数，重放逐字节一致
+
+**一句话震撼点**：一份 129 KB 的动漫风 3D 角色建模流程 + 根 `AGENTS.md`（先拟合脸部、必须询问用户选 Classic 还是 Curve-based 体型方法、再细化轮廓加服装头发）+ 一个离线单文件浏览器查看器与 16,432 行 Node 拟合工具：从 14 个屏幕关键点或六条眼睑曲线求解 282 个脸部控件，两阶段（low → final）拟合体型，导出 `Fit.glb` / `Fit.obj` / `Fit.json` 与预览图。**本机在 `Face_Lab/` 实跑：`Engine/agent.cjs Engine/GuidedExample.json` 生成 7.27 MB `Fit.glb`、3.44 MB `Fit.obj`、`Fit.json`、279 KB `Preview.png` 与报告；用 `Edit.json` 重放后三份产物逐字节一致；`Wrap/check.cjs` 退出码 0（各例 folds 全空）；`Engine/check_morph.cjs` 退出码 0，18 个案例共 619,104 项检查，最小值 1.83e-7。**
+
+**验真结论**（Track A，四维 **8.6 / 10** → PASS；雷达原归 `agents-coding`）
+- 确定性探针：578★ / 50 fork / 0 open issues，1.7 天，代码 MIT + 指南/资产 CC BY 4.0，`redFlags` 空；370 文件 / 52 常规源码（0.14）/ 10.98 MB（HTML 10.34 MB + JS 631 KB + Python 3.6 KB）；仓库约 171 MB（112 PNG / 72 JSON / 35 GLB / 33 CSV / 31 `.cjs` / 28 MD / 20 `.js` 等）；`Guide.md` 129,188 B；`Face_Lab/` 374 条目。
+- 源码体量：`Face_Lab/` 下 `.cjs`/`.js` 共 16,432 行（`Engine/model.js` 3,156、`Wrap/wrap.js` 1,771、`Wrap/body.js` 1,648、`Wrap/standing.js` 923、`Engine/agent.cjs` 723、`Wrap/{silhouette,curves,rig,standingUI,classic}.js`、`Engine/{export,paint}.js`、`Wrap/checkStanding.cjs`、`Engine/check_lashes.cjs`…）；`Engine/README.md` 说明 `face-lab/v1` / `face-landmarks/v1`、14 关键点、六曲线、282 参数（68 基础 + 214 追加）、`rms_px` / `clamped` 报告。
+- 本机实跑：`node Wrap/fit.cjs --body-ranges` 输出 24 个 Classic 体型字段范围；`agent.cjs` 拟合 + 重放逐字节一致；`Wrap/check.cjs` 与 `Engine/check_morph.cjs` 退出码 0（数字见上）。
+- 扣分点：未在 Blender 等 DCC 中把完整“参考图 → 角色 → 服装/头发 → 渲染”走完，也未肉眼评审拟合审美；171 MB 仓库偏重；单作者 5 次提交、1.7 天、0 issue；文档全英文。
+- 分项：震撼度与原创性 2.6/3、源码真实性与工程 2.7/3、可蒸馏 1.9/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **把“捏脸”做成确定性求解器**：14 个关键点 / 六条眼睑曲线 → 残差最小化 → 282 参数；同一 `Edit.json` 重放输出逐字节一致，可审查、可回滚、可回归。
+2. **脸先身后、两档精度**：先脸部拟合与重放校验；体型分 Classic（24 个比例字段）与 Curve-based（站立正面轮廓 + 可选侧面深度）；`low` 笼架先目检，再 `final` 细分并回拟合脸。
+3. **Agent 硬流程写进 AGENTS.md**：读哪些文件、何时必须问用户（体型方案、头发方案、是否隐藏皮肤）、产物只写 `work/`、交付前跑哪些检查脚本。
+4. **文档与资产即训练场**：129 KB 指南 + 大量对比/验证图 + 示例 JSON + 单文件离线查看器，让 Agent 与用户在浏览器里逐步对照。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（本机已验证）：
+  ```bash
+  cd Face_Lab
+  node Engine/agent.cjs Engine/GuidedExample.json FaceFit
+  node Engine/agent.cjs FaceFit/Edit.json Replay
+  node Engine/check_morph.cjs      # 18 案例 / 619,104 项检查
+  node Wrap/check.cjs              # 体型回归
+  ```
+  浏览器打开 `Face_Lab/Face_Lab.html` 可离线查看与调参。
+- **可迁移的 Agent 工作流模式**：把“必须向用户确认的决定”写成显式清单，把“求解—重放—逐字节比对”作为可审计编辑协议，再用独立 check 脚本做回归。
+- **可迁移的拟合设计**：输入同时支持关键点与自由曲线；输出参数 JSON、低/高模 GLB、OBJ 截面与 SVG；报告带 `rms_px`、`clamped` 等置信度字段。
+- **对 3D 角色管线**：需要动漫风头部时可直接复用 Face Lab 的拟合与导出，`face-lab/v1` JSON 可当中间格式接到后续绑定/建模。
+
+**已核实出处**
+- https://github.com/toyxyz/Anime-Character-AI-Guide （核验日期 2027-01-01；代码 MIT，指南/资产 CC BY 4.0）
+- 关键文件：`AGENTS.md`、`Guide.md`、`Face_Lab/Engine/{README.md,agent.cjs,check_morph.cjs}`、`Face_Lab/Wrap/{README.md,fit.cjs,check.cjs}`
+- 完整报告：[benchmarks/reports/2027-01-01-anime-character-ai-guide.md](../benchmarks/reports/2027-01-01-anime-character-ai-guide.md)
+
+---
+
 ## 2026-12-31 · `DeadInternetStudios/wet-pixels` — 像素画变 3D 舞台上的智能对象：199 个 Python 文件 3.66 万行 + Godot 4.8 实时光照/雨雪/风动，零生成模型
 
 **一句话震撼点**：像素画不再是一张死图——`/pixel` Skill 把像素画解析成分层 `Drawing`（枢轴、逐帧时长、脚底接触、手持插槽），同一批像素既能导出任意引擎的 sprite sheet + `actor.json` 帧数据，又能在 Godot 4.8 里当 3D 舞台上的智能对象接受**实时 3D 光照、阴影、反弹光、倒影、雨雪与布料风动**；全程不用任何图像/视频生成模型，只做像素级编辑、绑定与程序化光照。**本机（Python 3.10 + Pillow 12.3）`doctor` 报 Core ready，`import → proof → export` 导出 17×16 幽灵的 proof.png 与 actor.json，`plan --cycle` 生成 24 s 昼夜雨雪风计划并 `stage --no-godot` 渲染出 layout.png 与 36 帧 GIF；全量 689 项测试中可运行的 680 项全过（9 项仅因跳过 31 MB `launch/` 媒体目录）；官方 Release `pixel.zip` 1,113,529 B 的 SHA-256 与 SHA256SUMS 一致。**

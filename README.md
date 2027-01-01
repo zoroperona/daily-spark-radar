@@ -17,17 +17,17 @@
 
 | 赛道 | 关注重点 | 已收录 | 入口 |
 | :--- | :--- | :---: | :--- |
-| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 21 | [radar/agents-coding.md](radar/agents-coding.md) |
-| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 41 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
+| **AI Agent / Coding 工程与工作流** | 范式突破的 Agent 架构、验证闭环、上下文工程、开发提效工具 | 22 | [radar/agents-coding.md](radar/agents-coding.md) |
+| **游戏开发 / 3D / 图形学与惊艳 Demo** | WebGL/WebGPU、Three.js、引擎技巧、Shader、程序化生成、高手感原型 | 43 | [radar/gamedev-3d.md](radar/gamedev-3d.md) |
 | **高能 AI 提示词与 Agent Skills** | 经隔离 A/B 盲测净提升 `Δ >= +1.5` 的硬核提示词与开源 Skill | 1 | [radar/prompts-skills.md](radar/prompts-skills.md) |
-| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 15 | [radar/hacks-tools.md](radar/hacks-tools.md) |
+| **通用黑科技 / 逆向・效率・开源奇技淫巧** | 打破常规的轻量工具、逆向/自动化巧思、极简降维打击项目 | 16 | [radar/hacks-tools.md](radar/hacks-tools.md) |
 
 ### 验真档案与日志
 
 - **双轨验真规则与脚本说明**：[benchmarks/README.md](benchmarks/README.md)
-- **全量验真总榜（155 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
-- **观望 / 条件受限档案（35 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
-- **打假 / 淘汰档案（42 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
+- **全量验真总榜（165 组实测）**：[benchmarks/leaderboard.md](benchmarks/leaderboard.md)
+- **观望 / 条件受限档案（38 条）**：[benchmarks/watchlist.md](benchmarks/watchlist.md)
+- **打假 / 淘汰档案（45 条）**：[benchmarks/rejected.md](benchmarks/rejected.md)
 - **每日巡检日志**：[daily-log/](daily-log/)
 
 ---
@@ -55,6 +55,7 @@ node scripts/sanitize_check.mjs
 
 ## 最近更新
 
+- **2027-01-01** — 4 条震撼信号入主库：`picgrep`（本地图片的 ripgrep：26,623 行 Rust / 9 crate / 禁用 unsafe，DSL 计数/空间/OCR 正则/排除 + 成本优先短路 + SQLite 缓存 + 9 工具 MCP；本机官方 v0.3.4 SHA-256 一致，离线实跑 `red -blur`/`--explain`/`--similar`/contact sheet/`plan`，Show HN 207 分 #1，9.0）、`blood-phone`（用 Blood 写的手机控制单二进制：37 个 `.blood` / 28,466 行 + 15 个测试文件，零 Unsafe/FFI，12 个 MCP 工具 + 代际 ref 快照；本机 v0.4.0 macOS 包 SHA-256 一致，冷启动中位 2.01 ms，doctor/MCP 实跑，8.8）、`three-waterworks`（Three.js r188 实时 WebGPU 水体库：23,159 行 TS + 173 个测试文件，海洋/海岸卷浪/河流/浮力/水下/粒子水；本机 `npm ci` + 620 项单测全过 + `tsc --noEmit` 通过，8.7）、`Anime-Character-AI-Guide`（动漫角色建模 Agent 指南 + Face Lab 拟合器：16,432 行 JS 求解 282 个脸部参数，本机 `agent.cjs` 产出 7.27 MB GLB、重放三文件逐字节一致、`check_morph` 619,104 项检查通过，8.6）；`bloodlathe`（7.9，一张图→带骨骼与步态的 3D GLB，266 个 `.blood` / 43,997 行，纯 JS 测试 42/42 通过，但 Blood 工具链与图像生成器未本机跑通）、`orc-blood`（7.9，给编码 Agent 的 Blood 游戏引擎，342 个 `.blood` / 66,905 行 + `see`/`play`/`sense`/`check` 闭环，doctor 四项依赖缺失未实跑）、`Zeloc-IM-Studio`（7.7，开源跨品牌仪器控制与自动化测试平台，本机 494/496 项检查通过，Windows 客户端与实机未验证）进观望；淘汰 Track B `better-microcopy`（Δ -1.0，中文弹窗合成题盲评 8.0 vs 9.0，强底座饱和）、取证档案 `claude-sift-beacon-evidence`（5.6，仅原始缓存文件无可蒸馏源码，HN 1342 分）与伪 Blender 视频编辑器安装诱导仓 `blender-3-video-editor`（1.0，第 16 簇同模板续篇）。详见 [daily-log/2027-01-01.md](daily-log/2027-01-01.md)。
 - **2026-12-31** — 2 条震撼信号入主库：`Trapman`（给 AI 攻击 Agent 的无限蜜网迷宫：零依赖 5,360 行 Node，13 类服务 / 24 站点 / 48,384 台主机全靠密钥推导不落库；本机 178/178 测试通过，脚本访客沿线索从 level 0 爬到 level 2，同页哈希一致、猜名 404、线索主机 200、遥测识别 `Secret file hunting`，9.1）、`wet-pixels`（像素画变 3D 舞台智能对象：199 个 Python 文件 3.66 万行 + 8.2k 行 Godot 4.8 实时光照/雨雪/风动 shader，全程零生成模型；本机 Python 3.10 + Pillow 12.3 实跑 doctor/import/proof/export/plan/stage/GIF，680 项可运行测试全过，Release `pixel.zip` SHA-256 与 SHA256SUMS 一致，8.8）；`Tambora`（7.9，Blender 光复用渲染引擎，需 Blender 5.3 + 光追显卡未本机验证）、`tgk`（7.9，终端 60 FPS 图形框架，86 MB 发行包未下载实跑，HN 132 分）、`symplect3d`（7.4，CPU 程序化 CGI + 物理，本机无 Rust 未构建）、`booca-all-sports`（7.2，414 运动 / 1,928 动作 3D 人体运动百科）、`TunShiTianDi2.Godot`（7.0，Godot HD-2D 同人重制，版权风险）与 Track B `shrooms.md`（Δ +0.5，整活 Skill 只换来更口语文风，HN 454 分）进观望；淘汰 0 源码安装诱导 `claw-shield`（1.0）、1.4 KB 假 CLI `cyberpulse-cli`（1.5）与伪商业软件安装器诱导簇「第 16 簇」（8 仓，1.0）；`anomalyco/bleed` 为昨日已收录 `R44VC0RP/bleed` 改名，去重跳过。详见 [daily-log/2026-12-31.md](daily-log/2026-12-31.md)。
 - **2026-12-30** — 5 条震撼信号入主库：`32Silicon`（不用 Rosetta 在 Apple Silicon 跑 32 位 Mac 程序：50 万行 C/ObjC、18,900 个 10.6 系统函数桥、自研 OpenGL→Metal；本机 x87 回放 85,736 例 0 失败、SSE 138 万例 0 差异，9.3，HN 97 分）、`bleed`（单作者用 Blood 写 29.5 万行浏览器设计/修图/shader 工具，3.4 MiB WASM、319 Agent RPC、只对 AI 生效的设计 lint；本机官方包 SHA-256 一致，0.43 s CPU 渲出 2582×874 设计稿，8.7）、`flux-topology-optimization`（45 行 Metal kernel + 52 行 ObjC++ 桥实时拓扑优化 + WebGL 应力/位移；本机 tests.py 与 test_stable.py 10/10 通过，1.7–2.7 s/设计，8.6）、`slashfx`（7 个材质特征 → 12 图层纯代码剑斩特效 + Unity/Godot flipbook；本机 Node 跑公开 wasm 渲出火焰斩 PNG 与 16 帧序列帧，8.5）、`dsh-Grind`（可圈选板书提问的白板导师 + 费曼复述批改 + 卷子考点聚类；本机构建通过，vitest 4,359/4,364 通过，8.3）；`face-3d-skill`（7.8，手机视频→可动 3D 头 Skill，未端到端验证）、`dualcoll`（7.7，首个 MD5+SHA-1 同步碰撞，本机哈希复核属实）、`marlin`（7.6，零参数循环 KV 记忆，基准未本地复现）、`lux-tty`（7.0）、`gflow4ai`（6.8，1 天 2,069★ 但 ToS/Windows-only）、`claudus`（6.8）、`aftereffects-tutorial-skills`（6.8，闭源 AE + 非商用）进观望；淘汰无许可证转载脚本 `hoat-hinh-2.5d-blender`（6.1）、单提交 PostHog 替代 `openhawk`（5.8）、随仓 node_modules 的 `Overclock.js`（4.8）、源码缺失的 `BubuOS`（3.6）、0 源码 `muse-os`（2.5）与伪 Godot/Defold/ScummVM 安装器诱导簇「第 15 簇」（3 仓，1.0）。详见 [daily-log/2026-12-30.md](daily-log/2026-12-30.md)。
 - **2026-12-29** — 4 条震撼信号入主库：`assemblium`（27 万行纯 NASM 汇写的完整浏览器压进 896.9 KB 静态 ELF、零 libc，实现 TLS 1.3/HTTP3、CSS Grid、JS/WASM/WGSL JIT 与 10 工具 MCP；本机 macOS 发行版 SHA-256 一致、Rosetta 下实跑截图/实时 HTTPS/a11y/SOM/json，9.2）、`claymation`（纯代码 SDF 黏土 + 12 fps 停格/boil + 微距镜头，给 three.js 与编码 Agent；本机 npm 实装 1.5 s 渲出黏土兔 PNG、loopcheck 0.1× 闭合，9.1）、`bungee`（可倒带的桌面 Agent：动作前落盘 journal + 文件 vault + 回读快照倒放，18 语风险闸门在代码层；本机 vitest 2,534 项通过，8.8）、`procedural-webgpu-vegitation`/Ravine（浏览器实时雨林瀑布：GPU 6.25 cm 有限体积浅水方程 + 3D 气泡流 + 千万面程序化植被，21 个物理断言测试，8.3）；`openblocks-ui`（7.9，QuickJS 沙箱生成式 UI 构建与 22/22 测试通过，但“MIT + NO CLAUDE”许可排除 Anthropic 相关方）、`BUADive`（7.7，Rust 语音转向桌面 Agent，无 LICENSE）、`ai-minigame-publisher`（7.5，13 平台小游戏发布编排器打包实跑通过）、`reva`（7.2，Docker 隔离逆向工作台，核心 66 MB 引擎闭源预编译）、`not-just-x`（Track B，Δ +1.4）进观望；淘汰薄导流 Skill `viral-hook-launch`（4.4）/`cinematic-scroll`（3.8）、67 B 伪破甲壳 `dsh-pojia`（1.5）、游戏脚本诱导簇 `beeswarm`+`jujutsu-shenanigans-script`（1.0）与带 DLL/加密载荷的伪 Panda3D 仓 `panda3d-game-engine`（1.0）。详见 [daily-log/2026-12-29.md](daily-log/2026-12-29.md)。

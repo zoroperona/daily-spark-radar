@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2026-12-31T04:30:00.000Z",
-  "lastUpdatedAt": "2026-12-31T04:30:00.000Z",
+  "lastCheckedAt": "2027-01-01T01:00:00.000Z",
+  "lastUpdatedAt": "2027-01-01T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -291,7 +291,17 @@
     "Sun-byte-south/quickmacros-pro",
     "hill-kernel/reshade-for-cyberpunk2077",
     "appreddata33/drawio-pro-plugins",
-    "anomalyco/bleed"
+    "anomalyco/bleed",
+    "toyxyz/Anime-Character-AI-Guide",
+    "Sstobo/bloodlathe",
+    "sunmodza/picgrep",
+    "rileycx/better-microcopy",
+    "lusor-ai/blood-phone",
+    "voyager-so/three-waterworks",
+    "Stephaniel441/blender-3-video-editor",
+    "Zeloc-Studio/Zeloc-IM-Studio",
+    "TheOrcDev/orc-blood",
+    "DavidBellamy/claude-sift-beacon-evidence"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -586,7 +596,19 @@
     "https://github.com/appreddata33/drawio-pro-plugins",
     "https://github.com/anomalyco/bleed",
     "https://news.ycombinator.com/item?id=51123381",
-    "https://news.ycombinator.com/item?id=51120843"
+    "https://news.ycombinator.com/item?id=51120843",
+    "https://github.com/toyxyz/Anime-Character-AI-Guide",
+    "https://github.com/Sstobo/bloodlathe",
+    "https://github.com/sunmodza/picgrep",
+    "https://github.com/rileycx/better-microcopy",
+    "https://github.com/lusor-ai/blood-phone",
+    "https://github.com/voyager-so/three-waterworks",
+    "https://github.com/Stephaniel441/blender-3-video-editor",
+    "https://github.com/Zeloc-Studio/Zeloc-IM-Studio",
+    "https://github.com/TheOrcDev/orc-blood",
+    "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
+    "https://news.ycombinator.com/item?id=51129845",
+    "https://news.ycombinator.com/item?id=51130170"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -743,7 +765,17 @@
     "shrooms-md",
     "cyberpulse-cli",
     "claw-shield",
-    "installer-lure-16"
+    "installer-lure-16",
+    "picgrep",
+    "blood-phone",
+    "three-waterworks",
+    "anime-character-ai-guide",
+    "bloodlathe",
+    "orc-blood",
+    "zeloc-im-studio",
+    "better-microcopy",
+    "claude-sift-beacon-evidence",
+    "blender-3-video-editor"
   ],
   "entries": [
     {
@@ -2439,6 +2471,109 @@
       "score": 1,
       "slug": "installer-lure-16",
       "report": "benchmarks/reports/2026-12-31-installer-lure-16.md"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "sunmodza/picgrep",
+      "verdict": "PASS",
+      "score": 9,
+      "slug": "picgrep",
+      "report": "benchmarks/reports/2027-01-01-picgrep.md"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "lusor-ai/blood-phone",
+      "verdict": "PASS",
+      "score": 8.8,
+      "slug": "blood-phone",
+      "report": "benchmarks/reports/2027-01-01-blood-phone.md"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "voyager-so/three-waterworks",
+      "verdict": "PASS",
+      "score": 8.7,
+      "slug": "three-waterworks",
+      "report": "benchmarks/reports/2027-01-01-three-waterworks.md"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "toyxyz/Anime-Character-AI-Guide",
+      "verdict": "PASS",
+      "score": 8.6,
+      "slug": "anime-character-ai-guide",
+      "report": "benchmarks/reports/2027-01-01-anime-character-ai-guide.md"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Sstobo/bloodlathe",
+      "verdict": "WATCHLIST",
+      "score": 7.9,
+      "slug": "bloodlathe",
+      "report": "benchmarks/reports/2027-01-01-bloodlathe.md"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "TheOrcDev/orc-blood",
+      "verdict": "WATCHLIST",
+      "score": 7.9,
+      "slug": "orc-blood",
+      "report": "benchmarks/reports/2027-01-01-orc-blood.md"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "Zeloc-Studio/Zeloc-IM-Studio",
+      "verdict": "WATCHLIST",
+      "score": 7.7,
+      "slug": "zeloc-im-studio",
+      "report": "benchmarks/reports/2027-01-01-zeloc-im-studio.md"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "rileycx/better-microcopy",
+      "verdict": "REJECTED",
+      "delta": -1,
+      "baselineScore": 9,
+      "treatmentScore": 8,
+      "slug": "better-microcopy",
+      "report": "benchmarks/reports/2027-01-01-better-microcopy.md",
+      "task": "synthetic-cn-delete-dialog-microcopy"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "DavidBellamy/claude-sift-beacon-evidence",
+      "verdict": "REJECTED",
+      "score": 5.6,
+      "slug": "claude-sift-beacon-evidence",
+      "report": "benchmarks/reports/2027-01-01-claude-sift-beacon-evidence.md"
+    },
+    {
+      "date": "2027-01-01",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "Stephaniel441/blender-3-video-editor",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "blender-3-video-editor",
+      "report": "benchmarks/reports/2027-01-01-blender-3-video-editor.md"
     }
   ]
 }

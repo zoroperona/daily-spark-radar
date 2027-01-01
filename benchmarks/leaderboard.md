@@ -2,10 +2,20 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：155 组（**78 PASS** / **35 WATCHLIST** / **42 REJECTED**）
+- **总计实测**：165 组（**82 PASS** / **38 WATCHLIST** / **45 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2027-01-01 | hacks-tools | A | `sunmodza/picgrep` | **PASS** | 9.0 / 10 | 本地图片的 ripgrep：26,623 行 Rust / 9 crate / 禁用 unsafe，DSL 计数/空间/OCR 正则/排除 + 成本短路 + 9 工具 MCP；本机官方 v0.3.4 SHA-256 一致，离线实跑 `red -blur`/`--explain`/`--similar`/contact sheet/`plan`/MCP 9 工具（Show HN 207 分 #1） | [报告](reports/2027-01-01-picgrep.md) |
+| 2027-01-01 | agents-coding | A | `lusor-ai/blood-phone` | **PASS** | 8.8 / 10 | 用 Blood 写的手机控制单二进制：37 个 `.blood` / 28,466 行 + 15 个测试文件，零 Unsafe/FFI，12 个 MCP 工具 + 代际 ref 快照；本机 v0.4.0 macOS 包 SHA-256 一致，冷启动中位 2.01 ms，doctor/MCP 实跑 | [报告](reports/2027-01-01-blood-phone.md) |
+| 2027-01-01 | gamedev-3d | A | `voyager-so/three-waterworks` | **PASS** | 8.7 / 10 | Three.js r188 实时 WebGPU 水体库：23,159 行 TS + 173 个测试文件，海洋/海岸卷浪/河流/浮力/水下/粒子水；本机 npm ci + `npm test` 620 项全过、`tsc --noEmit` 通过，未做浏览器实渲 | [报告](reports/2027-01-01-three-waterworks.md) |
+| 2027-01-01 | gamedev-3d | A | `toyxyz/Anime-Character-AI-Guide` | **PASS** | 8.6 / 10 | 动漫角色建模 Agent 指南 + Face Lab 拟合器：16,432 行 JS 求解 282 个脸部参数、14 关键点/六曲线、两阶段体型拟合；本机 `agent.cjs` 生成 7.27 MB GLB、重放三文件逐字节一致、`check_morph` 619,104 项检查通过 | [报告](reports/2027-01-01-anime-character-ai-guide.md) |
+| 2027-01-01 | gamedev-3d | A | `Sstobo/bloodlathe` | WATCHLIST | 7.9 / 10 | 一张图 → 带骨骼与步态的 3D GLB：266 个 `.blood` / 43,997 行 + 41 个测试文件 + CI 全量构建；纯 JS 测试 42/42 通过，但 Blood 工具链与图像生成器未本机跑通，1.3 天早期项目 | [报告](reports/2027-01-01-bloodlathe.md) |
+| 2027-01-01 | gamedev-3d | A | `TheOrcDev/orc-blood` | WATCHLIST | 7.9 / 10 | 给编码 Agent 的 Blood 游戏引擎：342 个 `.blood` / 66,905 行 + 54 WGSL + 199 测试文件，`see`/`play`/`sense`/`check` 闭环；本机 doctor 缺 Blood 0.0.26/LLVM/Playwright/Chrome 未实跑，纯 JS 子集 9/10 通过，36 open issues | [报告](reports/2027-01-01-orc-blood.md) |
+| 2027-01-01 | hacks-tools | A | `Zeloc-Studio/Zeloc-IM-Studio` | WATCHLIST | 7.7 / 10 | 开源跨品牌仪器控制与自动化测试平台：43,415 行 TS/TSX + 4,594 行 Rust + 73 个 Python，模拟环境 + 工作流 + MCP/Skill；本机 npm test 496 项 494 通过（1 项 Python 3.9 EPIPE），Windows 客户端与实机未验证 | [报告](reports/2027-01-01-zeloc-im-studio.md) |
+| 2027-01-01 | prompts-skills | B | `rileycx/better-microcopy` | REJECTED | Δ -1.0 | 界面微文案 Skill（单 3.4 KB SKILL.md + 24 题配对基准 + check.py 通过）；自建中文删除弹窗合成题隔离盲评：Treatment 8.0 vs Baseline 9.0，正文变长且说明超 150 字，强底座已饱和 | [报告](reports/2027-01-01-better-microcopy.md) |
+| 2027-01-01 | hacks-tools | A | `DavidBellamy/claude-sift-beacon-evidence` | REJECTED | 5.6 / 10 | Claude Desktop 第三方 Sift 追踪信标原始缓存取证（491★，HN 1342 分）：哈希可验、`.js` 含 fingerprintjs2 + hexagon-analytics，但仅 2 个缓存文件 + README，无源码/工具可蒸馏 | [报告](reports/2027-01-01-claude-sift-beacon-evidence.md) |
+| 2027-01-01 | gamedev-3d | A | `Stephaniel441/blender-3-video-editor` | REJECTED | 1.0 / 10 | 伪 Blender 视频编辑器安装诱导仓（第 16 簇同模板续篇 · 单仓）：268,654 B 同款 SVG、虚构访谈 README、7 个共 7.7 KB 诱饵 Rust、同步 `Update install command`，0 fork | [报告](reports/2027-01-01-blender-3-video-editor.md) |
 | 2026-12-31 | hacks-tools | A | `colombo-77/Trapman` | **PASS** | 9.1 / 10 | 给 AI 攻击 Agent 的无限蜜网迷宫：零依赖 5,360 行 Node，48,384 台主机全靠密钥推导；本机 178/178 测试通过，脚本访客沿线索爬到 level 2，猜名 404、确定性一致 | [报告](reports/2026-12-31-trapman.md) |
 | 2026-12-31 | gamedev-3d | A | `DeadInternetStudios/wet-pixels` | **PASS** | 8.8 / 10 | 像素画变 3D 舞台智能对象：199 Python 文件 3.66 万行 + 8.2k 行 Godot 4.8 实时光照/天气 shader，零生成模型；本机 doctor/import/proof/export/plan/stage/GIF 实跑，680 项可运行测试全过，Release SHA-256 一致 | [报告](reports/2026-12-31-wet-pixels.md) |
 | 2026-12-31 | gamedev-3d | A | `ZDisket/Tambora` | WATCHLIST | 7.9 / 10 | Blender 光复用渲染引擎（共享光源采样 + 历史帧 gather + OIDN3/NRD，纯 Vulkan）宣称比 Cycles 快 5.6×；源码 731 KB C++ + 135 GLSL 真实，但需 Blender 5.3 + 光追显卡未本机验证 | [报告](reports/2026-12-31-tambora.md) |

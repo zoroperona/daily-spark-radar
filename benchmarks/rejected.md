@@ -6,6 +6,38 @@
 
 ---
 
+## 2027-01-01 · `rileycx/better-microcopy` — 界面微文案 Skill：4 节规则写得克制、作者基准诚实，但本轮合成中文弹窗盲评 Δ -1.0（Track B，REJECTED）
+
+**结论：REJECTED，盲评 Δ -1.0（8.0 vs 9.0）。** 368★ / 9 fork / 0 issue，3 天，0BSD，105 文件 / 5 源码 / 15.9 KB；核心是 3,421 B 的 `SKILL.md`（读懂界面 → 先写控件 → 保留范围/权限/承诺/状态四类改变决定的事实 → 交付前对照事实删重复），附 200 屏 Mobbin 研究索引、24 题英文配对基准（3 模型 × 2 评审：61/72 → 71/72）与 `check.py`（本机运行通过）。作者自己写明：一句话提示即可达 69/72、72 对回答中 23 对逐字节相同——强底座已接近饱和。
+
+- **Track B 自建合成脱敏题**：虚构「栖木云盘」删除所选确认弹窗（12 个项目；9 个进团队回收站、管理员 30 天内可恢复、超期清除；3 个在共享空间立即永久不可恢复；勾选清本机 4.2 GB 预览缓存、云端不受影响、不勾选保留；成功/失败提示；是否通知成员仅 TODO；桌面移动共用）；要求 7 项文案 + ≤150 字说明。
+- **隔离 A/B**：Baseline 371 字符（CJK 250）/ 10 句；Treatment（完整 Skill 自然中文版）489 字符（CJK 336）/ 11 句；硬探针 `audit_probes.mjs --category writing`：双方状语“地”0、AI 套话 0，无倒退。
+- **随机盲评**（甲=Treatment，乙=Baseline）：甲 8.0（完成度 2.5 / 痛点改善 2.5 / 信噪比与质感 1.5 / 无副作用 1.5），乙 9.0（2.5 / 2.5 / 2.0 / 2.0）→ **Δ -1.0**。裁判认为甲事实最全（含空间名、双向缓存说明、分项成功提示），但正文更长、说明约 170 字超出 150 字上限，并把源信息中“全部位于团队空间”与“3 个位于共享空间”的张力原样写进正文；乙更利落、字数合规、准确列出三处产品缺口。备注：裁判评语称甲“未请产品确认”与甲原文不符（甲确实提了两点待确认），分数按盲法协议保留。
+- **结论**：`Δ < +0.5`（分数倒退）→ REJECTED。仓库本身研究与基准诚实、非空壳；换导出范围/取消续费/权限变更等多事实中文题需 3 题以上平均 Δ ≥ +1.5 才可重评。
+
+**出处**（仅作证据留档）：https://github.com/rileycx/better-microcopy （核验日期 2027-01-01；0BSD）；报告 [reports/2027-01-01-better-microcopy.md](reports/2027-01-01-better-microcopy.md)
+
+---
+
+## 2027-01-01 · `Stephaniel441/blender-3-video-editor` — 伪 Blender 视频编辑器安装诱导仓（「第 16 簇」同模板续篇 · 单仓）：268,654 B 同款 SVG + 虚构访谈 README + 7 个诱饵 Rust 文件（Track A，REJECTED 1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 155★ / **0 fork** / 0 issue，5 天，NOASSERTION，`has_pages: true`，homepage `stephaniel441.github.io/blender-3-video-editor/`；14 文件：`assets/Click-dark.svg` 与 `Click-light.svg` 各 **268,654 B**（与 2026-12-31「第 16 簇」同尺寸模板）、`cover.png` 754,894 B、`docs/index.html` 28,409 B（“Install Blender 3 Video Editor for Windows 10/11”，含 `releaseUrl` / `objects.githubusercontent.com` 占位）、`CHANGELOG.md` 220 B、`LICENSE` 724 B、`files/{cli,config,errors,installer,registry,telemetry,updater}.rs` 共 7,665 B（936–1,265 B，无 Cargo.toml / main / 构建入口）。
+- 同模板指纹：README 为虚构访谈（`The user / Opening question / On the workflow / Hot takes / Closing question`）+ github.io 按钮；近 10 次提交（2026-12-28T12:09Z → 2027-01-01T00:26Z）信息清一色 `Update install command`，与第 16 簇投放节奏同步；Releases API 本轮返回 `[]`。
+- 与 Blender Foundation 无关（README 自述）。**未访问 Pages、未下载或执行任何安装器。** 请只从 Blender 官方渠道获取软件。
+
+**出处**（仅作证据留档）：https://github.com/Stephaniel441/blender-3-video-editor （核验日期 2027-01-01；NOASSERTION）；报告 [reports/2027-01-01-blender-3-video-editor.md](reports/2027-01-01-blender-3-video-editor.md)
+
+---
+
+## 2027-01-01 · `DavidBellamy/claude-sift-beacon-evidence` — Claude Desktop 第三方追踪信标原始缓存取证：哈希可验、README 克制，但只是证据归档非工具/源码（Track A，REJECTED 5.6 / 10；HN 1342 分补充）
+
+**结论：REJECTED，5.6 / 10（`< 6.5`）。** 491★ / 32 fork / 1 天，无 LICENSE，`language: null`，仓库 29 KB；4 文件：2 个 Chromium Simple Cache 原始文件（6,437 B + 25,301 B）+ `README.md` + `SHA256SUMS.txt`，**0 源码**。本机 `shasum -a 256 -c` 两文件均 OK；信标文件 `strings` 见 `s-cdn.anthropic.com/images/497750.gif`、`Sift Science`、`hexagon-cdn`；`s.js` 解压 58,413 字符含 `fingerprintjs2` 与 `hexagon-analytics.com`。README 说明 CNAME 伪装（`s-cdn.anthropic.com` → `b-0.hexagon-cdn.com`）下 Sift 页面浏览信标收到明文私人会话标题、账号 UUID、聊天 URL 与约 75 项指纹参数（消息正文不含），附脱敏提醒与自查命令。
+- **淘汰理由**：非工具、非 SDK、非 Demo、无可蒸馏源码/架构（可复用仅 README 3 条 grep/strings 命令）；分项 1.8 + 1.5 + 0.5 + 1.8 = 5.6。仅作行业观察与隐私自查线索留档；本报告不复述任何会话标题、UUID 或设备指纹。
+
+**出处**（仅作证据留档）：https://github.com/DavidBellamy/claude-sift-beacon-evidence （核验日期 2027-01-01；无 LICENSE）；HN：https://news.ycombinator.com/item?id=51130170 （1342 分）；报告 [reports/2027-01-01-claude-sift-beacon-evidence.md](reports/2027-01-01-claude-sift-beacon-evidence.md)
+
+---
+
 ## 2026-12-31 · 伪商业软件安装器诱导簇「第 16 簇」（8 仓）— 冒充 Unity / Alfred / Modo / ReShade 等 + 虚构访谈 README + github.io 导流（Track A，REJECTED 1.0 / 10）
 
 **结论：REJECTED，1.0 / 10。** 8 仓均 2026-12-27 00:26–00:56 UTC 建仓、4.1 天、NOASSERTION、**0 fork / 0 issue**、12–14 文件、5–7 个诱饵 Rust 文件共 5.3–7.3 KB、无测试、无 Cargo.toml / main / 构建入口：`Michellemehta2005/unity-personal-2026`（136★）、`Parkerjudith1991/clonebox-windows-2`（163★）、`Patchonline/alfred-5-powerpack`（163★）、`deniselopez1994/goanywhere-mft-pro`（161★）、`Sxie7240/foundry-modo-18-standalone`（156★）、`Sun-byte-south/quickmacros-pro`（151★）、`hill-kernel/reshade-for-cyberpunk2077`（141★）、`appreddata33/drawio-pro-plugins`（137★）。

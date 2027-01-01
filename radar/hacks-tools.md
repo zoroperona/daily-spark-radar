@@ -4,6 +4,45 @@
 
 ---
 
+## 2027-01-01 · `sunmodza/picgrep` — 本地图片的 ripgrep：一句 `cat{2} on sofa -dog`，按对象计数、空间位置、OCR 正则与排除条件找图
+
+**一句话震撼点**：把“在几千张截图/照片里找图”压成一条 grep 式查询——`cat{2} on sofa -dog`、`-dark text:/Error 500/ @top`、`-blur clip:"wild animals in nature"`——用 Rust 写成单二进制、26,623 行、禁用 `unsafe`，内置成本优先的查询规划与短路执行（元数据/缓存 → 内置像素统计 → 小检测器 → OCR → CLIP），并自带 9 工具 MCP server 与 Agent Skill；**本机下载官方 v0.3.4 macOS arm64 发行版，SHA-256 与 SHA256SUMS 一致；离线实跑 `red -blur` 精确命中清晰红图、排除模糊红图，`--explain` 显示成本阶段与 SQLite 缓存命中，`--similar` 给出 1.000/1.000/0.997 排序，contact sheet 输出 31.6 KB 汇总图，`plan 'cat{2} on sofa -dog'` 正确指出需装 34.2 MB 的 `yolo/coco`，MCP 握手列出 9 个 `picgrep_*` 工具。**（Show HN 207 分 #1）
+
+**验真结论**（Track A，四维 **9.0 / 10** → PASS）
+- 确定性探针：314★ / 9 fork / 7 open issues，2.3 天，MIT，`hasTests: true`，`redFlags` 空；206 文件 / 67 常规源码（0.33）/ 1.34 MB（Rust 924 KB）；10 个 `Cargo.toml`，9 个 crate（runners 7,212 行、engine 5,633、dsl 3,806、cli 3,571、registry 1,706、mcp 1,585、core 1,245、cache 1,016、tui 849）。
+- 源码抽读：`picgrep-dsl` 手写 lexer + 递归下降 parser + span 错误码 + `check_scope` 静态作用域检查 + `TriBool` 部分求值；`picgrep-engine` 有界通道 + rayon 并行 + 每阶段后 `short_circuited` 短路，`max_megapixels` 防解压炸弹，blake3 + SQLite WAL 缓存；`advisor.rs` 实现 `plan` 的可行性/覆盖度分析；9 个集成测试文件含 `cli_e2e.rs`、`mcp_e2e.rs`、`real_onnx_e2e.rs`、`stress_and_determinism.rs`。
+- 仓库其他资产：`registry/` 35 个模型包 + 11 个 bundle（含许可证与商业可用性标注）、`skills/picgrep/SKILL.md`、`docs/` 架构/基准/对比/AgenticBench；98 次提交，贡献者 `sunmodza` 75 / `claude` 7 / `github-actions[bot]` 7 / 外部贡献者 `sznmelvin` 2（PR #9 当日合入）。
+- 本机实跑（macOS arm64，官方 v0.3.4）：`--version` 0.3.4；`doctor` ONNX Runtime 初始化 OK（CPU）；`pack list` 35 包；Pillow 生成 6 张合成图实测 `red -blur`、`--explain`、`--jsonl`、`--similar`、`--contact-sheet`、`plan`、stdin 管道与退出码 0/1；`mcp` `tools/list` 9 工具；Release tarball 12,047,815 B，SHA-256 `9dfc4e9f…` 校验通过。
+- 扣分点：需要模型权重的目标检测/OCR/CLIP 查询未端到端执行（权重托管在 GitHub Releases / HuggingFace，本机到 GitHub 下载不稳定，`yolox_s.onnx` 自动安装长时间停滞）；作者自跑的基准未独立复现；README 对比表营销密度偏高。
+- 分项：震撼度与原创性 2.7/3、源码真实性与工程 2.9/3、可蒸馏 1.8/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **图片查询 DSL**：对象计数（`cat{2}` / `cat+` / `cat?`）、空间关系（`on` / `left-of` / `@top`）、OCR 正则（`text:/INV-\d+/`）、排除（`-dog`）、画质/颜色（`-blur` / `red`）、开放词表（`clip:"..."`）都能组合，并在执行前做静态作用域检查，缺哪个模型包直接告诉你。
+2. **成本优先 + 短路**：阶段按便宜到贵排序，任一阶段判定不匹配立即跳过重模型；结果按文件 blake3 戳 + SQLite WAL 缓存，重查毫秒级。
+3. **省 token 的 Agent 协议**：`-l` 只回路径、`--jsonl` 回结构化结果、`--contact-sheet` 把命中拼成一张带框汇总图，让视觉模型看 1 张而不是 50 张；SKILL.md 用 5 条“黄金规则”约束 Agent 用法。
+4. **单二进制 + 动态 ONNX Runtime + 模型包 manifest**：每包声明角色、成本档、许可证、权重 SHA-256 与类别别名，`--commercial-only` 可过滤非商用模型，支持本地与 HuggingFace 自定义 ONNX。
+
+**为我所用（Actionable Distillation）**
+- **最小试用**（离线能力已本机验证）：
+  ```bash
+  curl -fsSL https://sunmodza.github.io/picgrep/install.sh | sh
+  picgrep -r -l 'red -blur' ./photos
+  picgrep -r --explain 'cat{2} on sofa -dog' ./photos
+  picgrep -r --limit 16 --contact-sheet review.jpg '-blur person' ./shots
+  picgrep mcp
+  ```
+- **可迁移的“成本漏斗 + 短路 + 内容哈希缓存”模式**：任何本地多模型级联工具（图片/音频/视频/文档审核）都可照搬：谓词静态校验 → 按成本排阶段 → 每阶段后短路 → 结果缓存。
+- **给 Agent 的 Skill 写法**：把命令压成“合并所有约束成一条查询、只取路径优先、别回头开原图、一次汇总图、正则优于嵌套引号”这类二元规则，比贴 API 文档更能防误用。
+- **模型治理**：用 YAML manifest 统一描述模型角色 / 成本 / 许可证 / 校验和 / 别名，并让 CLI 显式标注 `[COMMERCIAL-SAFE]`。
+
+**已核实出处**
+- https://github.com/sunmodza/picgrep （核验日期 2027-01-01；MIT）
+- Show HN：https://news.ycombinator.com/item?id=51129845 （207 分）
+- 关键文件：`crates/picgrep-dsl/src/{lib,parser,eval}.rs`、`crates/picgrep-engine/src/{lib,advisor}.rs`、`crates/picgrep-cli/tests/cli_e2e.rs`、`skills/picgrep/SKILL.md`
+- 完整报告：[benchmarks/reports/2027-01-01-picgrep.md](../benchmarks/reports/2027-01-01-picgrep.md)
+
+---
+
 ## 2026-12-31 · `colombo-77/Trapman` — 给 AI 攻击 Agent 的无限蜜网迷宫：零依赖 5,360 行 Node，48,384 台主机全靠密钥推导
 
 **一句话震撼点**：背后没有真实系统也没有 shell——虚构货运公司 Tarnwick Freight 的 **13 类服务、24 站点 × 48,384 台主机、人员与记录全部由 `data/secret` 纯函数推导、不落库**；每条线索（地址、低权限 token、交接便条）都真的能用，并永远把你引向另一种服务类型，让自动化攻击 Agent 一步步消耗时间与 token，永不到头。**本机起服 + 脚本访客从 level 0 `api` 爬到 `git-dr-75031a` 再到 `ci-dr-34454c`；178 项测试全部通过（11.9 s）；同一页面两次请求哈希一致；猜的主机名 404、线索主机 200；遥测日志已识别出 `Secret file hunting` 手法。**
