@@ -6,6 +6,51 @@
 
 ---
 
+## 2027-01-02 · `microsoft/TRELLIS.3` — 面向 Agent 时代的统一 3D 生成模型：无 3D VAE、目标域 + 三类条件、2048³，但权重「待审批」无法端到端复现（Track A，8.3 / 10；HN 666 分）
+
+**候选是什么**：微软的统一 3D 生成模型，VAE-free 3D flow-matching 直接在显式几何上操作：把 3D 网格切成 16³ 体素块，指定目标域 Ω 与三类可选条件（语义参考图/文本/粘土/特写/部件掩码、3D 锚定图像块/点云、周围几何上下文），同一权重完成整形生成、局部编辑、表面细化、拆分部件、场景生成与重建，最高 2048³、最多 8 张参考图；Agent 可在推理时检查几何、决定改哪里、再迭代调用。
+
+**为什么只进观望**
+- **预训练权重未公开**：README 明确写 “The release of pretrained model weights is subject to approval.”，`configs/shape.json` 只是结构不是 checkpoint；本机为 macOS arm64 无 NVIDIA GPU，**无法加载权重运行任何生成**。
+- **核心能力只能靠论文/项目页佐证**：震撼度来自项目页与 arXiv:2612.49085 的宣称，未独立复现任何生成结果或指标；训练代码仍在 Roadmap。
+- **仅 3 次提交、无测试、仓库 description 为空**。
+
+**已经核实为真的部分**
+- 探针：954★ / 43 fork / 7 open issues，38.7 天（代码 2026-12-30 才推送），MIT，`hasTests: false`，`redFlags: ["weak-or-missing-description"]`（description 为空）；101 文件 / 62 源码（0.61）/ 1.70 MB（Python 846 KB、CUDA 755 KB、C++ 100 KB）。
+- 源码抽读：`trellis3/models/voxel_flow.py` 152 KB、`trellis3/pipelines/_shape_sampling.py` 81.8 KB、`trellis3/conditioning/{qwen,extractor,dino}.py`、`trellis3/modules/sparse/basic.py` 32.6 KB、`trellis3/renderers/cpu_renderer.py` 26.5 KB；`extensions/CuMesh/` 为自研 CUDA 扩展（`bvh.cu` 118 KB、`flexible_dual_grid.cu` 93.3 KB、`unbake_gn.cu` 93.2 KB、`topology.cu` 62.9 KB、`connectivity.cu` 45.5 KB、`atlas.cu` 40.8 KB、`sparse_marching_cubes.cu` 31.1 KB 等 + Python 绑定与 xatlas）；`app.py` Gradio 演示；`Trellis3ShapeToolkit.from_checkpoint(...).generate(...)` 最小示例。
+- 项目页给出统一公式 `G_Ω^out = 𝒢_θ(Ω, C_sem, C_spat, C_geom)` 与各任务示意；HN 666 分 / 225 评论。
+
+**分项**：震撼度与原创性 3.0/3、源码真实性与工程 2.8/3、可蒸馏 1.1/2、信噪比与活跃度 1.4/2 = **8.3**
+
+**触发 PASS 的条件**：预训练权重公开可下载，并在 NVIDIA GPU 上复现 512³/1024³ 生成与编辑，或出现第三方独立复现与基准结果。
+
+**出处**：https://github.com/microsoft/TRELLIS.3 （核验日期 2027-01-02；MIT）；项目页 https://microsoft.github.io/TRELLIS.3/ ；论文 https://arxiv.org/abs/2612.49085 ；HN https://news.ycombinator.com/item?id=51148915 ；报告 [reports/2027-01-02-trellis-3.md](reports/2027-01-02-trellis-3.md)
+
+---
+
+## 2027-01-02 · `examslice/examslice` — 零后端浏览器本地试卷切题引擎：3.35 MB 纯 2D 布局图 Transformer + WebGPU/WASM 双后端，core 单测 14/14 通过（Track A，7.5 / 10）
+
+**候选是什么**：浏览器本地试卷切题引擎：纯 2D 布局图 Transformer（3.35 MB，无 VLM）+ 递归 XY-Cut + 装订线/卷首守卫 + 题号单调一致性，输出 `Section → Material/Question → Sub-Question → Linked Figures` 嵌套树与跨栏 `bboxes`；`onnxruntime-web` WebGPU（约 1.1–1.6 s/页）自动回退多线程 CPU WASM，权重 SHA-256 校验后缓存 OPFS，图像不出设备；带 React Studio 工作台、SDK 与训练/评测脚本。
+
+**为什么只进观望**
+- **领域垂直**：试卷切题，非通用 3D/图形学突破，赛道归属 `gamedev-3d` 仅因 WebGPU 运行时。
+- **WebGPU 端未本机验证**：本机只跑了 `@examslice/core` 单测；`@examslice/webgpu` 测试与 Studio 页面需要外部托管的 ONNX 权重（Hugging Face / ModelScope）与浏览器 WebGPU/COOP-COEP 环境，未实跑；README 指标（F1@50 88.2% 等）未独立复现。
+- **商业化导流明显**：README 大量徽章与“Spilt Commercial Pro”对照表，开源版与商业版功能差距大。
+
+**已经核实为真的部分**
+- 探针：181★ / 21 fork / 0 open issues，2.6 天，NOASSERTION（README/LICENSE 标注 Apache-2.0），`hasTests: true`，`redFlags` 空；127 文件 / 64 源码（0.50）/ 612 KB（TS 490 KB、Python 110 KB）；6 个 `package.json`（pnpm workspace + turbo + vitest）。
+- 源码抽读：`packages/core/src/anti-merge.ts`（412 行）OCR 行聚视觉行 + 去重包含块 + 拆分合并块；`grouping.ts`（267 行）`groupBlocksDeterministic()`/`buildNodeFromBlocks()`/`extractSubQuestionChildren()`；`packages/webgpu/src/grouper.ts`（1,336 行）9 角色 + 中英文题号/阅读导语/选项/脚注/装订线/卷首正则。
+- 文档诚实：`docs/m1-benchmark-report.md` 记录 FP16 压缩（核心三模型 288.34 → 144.96 MB，-49.7%）与 DBNet 直接 FP16 溢出 NaN/Inf、改权重-only FP16 后掩码 IoU 0.9997；零 VLM 基线 F1@50 73.24% 对照商业 Pro 97.71%；README 明列开源版缺失功能。
+- 本机实测：下载 main tarball（2.18 MB）→ `pnpm install --filter @examslice/core --ignore-scripts`（6.3 s）→ `packages/core` `pnpm test` → **14/14 通过（7 ms）**。
+
+**分项**：震撼度与原创性 1.8/3、源码真实性与工程 2.8/3、可蒸馏 1.5/2、信噪比与活跃度 1.4/2 = **7.5**
+
+**触发 PASS 的条件**：在真实浏览器 WebGPU/WASM 环境复现推理与 Studio 页面，给出可核验的公开样例与第三方精度复现；或沉淀出与试卷领域解耦的通用版面解析组件。
+
+**出处**：https://github.com/examslice/examslice （核验日期 2027-01-02；Apache-2.0）；报告 [reports/2027-01-02-examslice.md](reports/2027-01-02-examslice.md)
+
+---
+
 ## 2027-01-01 · `Sstobo/bloodlathe` — 一张图进、会走的 3D 角色出：用 Blood 写 266 个文件 / 44k 行雕刻、贴彩绘、拟合 65 根骨骼与步态，但 Blood 工具链 + 图像生成器未本机跑通（Track A，7.9 / 10）
 
 **候选是什么**：用 Blood 语言写的“图 → 带骨骼与动作的 GLB”管线，由编码 Agent 驱动。图像生成器只按八个方向画角色与法线孪生图，其余全部由代码完成：从轮廓雕闭合身体、压浮雕、彩绘、装真眼球、加帽子绑带、减面、拟合 65 根 Quaternius UAL 命名骨骼、装预制手掌脚掌、按体重算站姿/走路、长袍/头发/翅膀、切成分离部件，输出 ≤33,000 三角面 / 6 MB 的 `.glb`；支持人形、动物、鱼、多颈兽、蛇、多足虫与无骨骼道具。

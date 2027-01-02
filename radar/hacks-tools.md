@@ -4,6 +4,81 @@
 
 ---
 
+## 2027-01-02 · `dimentary/dino-mp4` — 把视觉模型编译成 H.264：原版 FFmpeg 解码 MP4 就把神经网络跑完，本机完整重编译与发布哈希逐字节一致
+
+**一句话震撼点**：把蒸馏自 DINOv3 的 645,920 参数（198,944 非零）卷积骨干 + 5 个任务头**编译进 H.264 码流**——加权预测读两块参考画面做乘加裁剪当神经元、运动矢量寻址、参考帧存中间激活；原版 FFmpeg 解码即推理，同一冻结骨干同时做分割、相对深度、特征与跟踪，甚至把 32 个分类器权重的 hinge-loss 更新也写进解码器（4 帧实验 7,150 个编码画面只有标注画面改变，32 个权重全不同）。**本机仅用 Python + NumPy 从整数权重完整重编译 `Photos.mp4`：13,020 个编码画面、33,163,756 字节、SHA-256 `c04a0a30…`，输出 `Byte-for-byte match with the full release.`（10.5 s）；backbone-only 2,755 画面 3.3 s。**（HN 81 分）
+
+**验真结论**（Track A，四维 **9.6 / 10** → PASS）
+- 确定性探针：113★ / 8 fork / 2 open issues，1 天，NOASSERTION（随附 DINOv3 License），`hasTests: false`，`redFlags` 空；72 文件 / 17 常规源码（0.24）/ 109 KB Python；无 manifest；2 次提交。
+- 源码抽读：`Compiler/avc.py`（11.7 KB）手写 H.264 Annex B 写出器（Main profile、8-bit 4:2:0、CAVLC；输入 PCM 宏块，计算画面只用 weighted prediction，整数像素运动、无残差/去块）；`Compiler/circuit.py`（4.1 KB）虚拟寄存器 = 64×32 特征图、120 个参考图槽位、`STRIDE=512`，`init(rgb)` 纯字节置换铺 48 平面；`Compiler/build.py`（3.8 KB）`attach()` 把 4 个任务头 + `sal.npz` 链接到骨干并做发布 SHA-256 比对；`Compiler/tracker.py`（36.8 KB）首帧分类器 + 循环跟踪器；`Compiler/video.py`（8.4 KB）5 帧时域深度滤波。
+- 本机实测（macOS 26.5.2 arm64，Python 3.9.6 + NumPy 2.0.2）：稀疏拉取 `Compiler/` 与 `Results/` 后 `python3 Compiler/build.py --out out/full` → `Emitting 13020 pictures for z, scene, logits, indoor, outdoor, sal, macro`，33,163,756 B，SHA-256 `c04a0a3050a986b71ecd798e8f333522ae12c2d1a16a45c23b27cbc7c25be066`，与 `Results/verify-photo.json` 一致。
+- 扣分点：本机无 `ffmpeg`/`ffprobe`，未实际执行解码推理与预览；作者自报性能（M4 Pro：features 9.9 张/秒、segmentation 7.7 张/秒）与迁移基准（8 类 mIoU 55.9% vs 半宽 MobileNetV1 56.4%、DINOv3 Small 73.1%）未独立复现；仓库 1 天、无测试，DINOv3 衍生模型受 DINOv3 License 约束。
+- 分项：震撼度与原创性 3.0/3、源码真实性与工程 3.0/3、可蒸馏 1.9/2、信噪比与活跃度 1.7/2。
+
+**核心原理拆解**
+1. **H.264 就是微型 SIMD 机**：weighted prediction 读两块参考画面、乘权重、加偏移、裁剪 = 一个神经元；运动矢量负责寻址，参考帧保存激活；4:2:0 的 2×2 区域塞 4 亮度 + 2 色度，RGB 分平面存储，顺带得到“6 图并行”批维度。
+2. **参考帧槽位即寄存器分配**：`circuit.py` 按 `STRIDE=512` 编址 120 个槽位，每条指令声明源/目的与生命周期，保证引用前已生成、用完可回收。
+3. **确定性可验证编译链**：整数权重 + 确定性图 → 比特流 → MP4，全量重编译 SHA-256 与发布文件一致，天然防篡改、可复现。
+4. **学习也能进解码器**：跟踪器在首帧特征与掩码上跑 4 次 hinge-loss 更新，只改变承载标注的那张画面，权重读回 32 个像素值。
+
+**为我所用（Actionable Distillation）**
+- **最小复现（本机已验证重编译；推理需 FFmpeg 8.0）**：
+  ```bash
+  git clone --depth 1 --filter=blob:none --no-checkout https://github.com/dimentary/dino-mp4.git && cd dino-mp4
+  git sparse-checkout init --no-cone && printf '/Compiler/**\n/Results/**\n/*.py\n/docs/results.md\n' > .git/info/sparse-checkout && git checkout main
+  python3 Compiler/build.py --out out/full        # 13,020 画面 / 33,163,756 B / 10.5 s，SHA-256 与发布一致
+  python3 run.py --out out/maps --png photo.jpg   # 需要 PATH 里有 ffmpeg
+  ```
+- **确定性重编译 + 发布哈希**：把“从源码重编译 → 与发布产物逐字节比对”做成一条命令，是编译器/烘焙产物/模型转换最强的防篡改与可复现证据。
+- **把编解码器当计算基底**：先把运算映射到目标格式已有的线性操作（加权预测、偏移、裁剪），再用参考帧做跨帧状态缓存——可迁移到“用视频码流存权重/常量表”等场景。
+- **模型治理**：随衍生模型附上游 License、Credits 与失败样例（`docs/results.md`），并明示“转码会改变程序”。
+
+**已核实出处**
+- https://github.com/dimentary/dino-mp4 （核验日期 2027-01-02；NOASSERTION / DINOv3 License）
+- Hacker News：https://news.ycombinator.com/item?id=51147777 （81 分）
+- 关键文件：`Compiler/{build,circuit,avc,native,atlas,packing,container_mp4,tracker,video}.py`、`Compiler/README.md`、`Results/{verify-photo,performance,learning}.json`、`docs/results.md`、`DINO-LICENSE.md`
+- 完整报告：[benchmarks/reports/2027-01-02-dino-mp4.md](../benchmarks/reports/2027-01-02-dino-mp4.md)
+
+---
+
+## 2027-01-02 · `pstpn/bloody` — 单文件 2,464 行 Blood 写的 macOS 终端：无工作线程/定时器，85 MB/s、3.5 MB 安装包、56 MB 内存
+
+**一句话震撼点**：整个应用就是一个 `main.blood`（2,464 行 / 107 KB）——`vt` 解析、`pty` 派生、`ui` 以 Metal 绘制；UI 线程把 pty fd 注册进窗口宿主并阻塞在 `ui.Window.poll`，没有线程、互斥锁与定时器，空闲零绘制；带标签页、回看搜索、快速选择提示（URL/git SHA 打字母标签复制）、IME 预编辑、Cmd+click 超链接与可配置键位，发布包 2.5 MB dmg / 3.5 MB `.app`。作者 M3 Pro 实测 24 MB ANSI 文件吞吐 **85 MB/s**、启动到窗口 **232 ms**、常驻 **56 MB**（Ghostty 125 MB/s / 377 ms / 163 MB / 69 MB；Terminal.app 20 MB/s / 370 ms / 42 MB）。
+
+**验真结论**（Track A，四维 **8.1 / 10** → PASS）
+- 确定性探针：377★ / **0 fork** / 0 open issues，1.3 天，MIT，`redFlags` 空；36 文件 / 5 常规源码（0.14）/ 11 KB（Python 8.4 KB、Shell 1.4 KB、Swift 1.2 KB）——探针不识 `.blood`，实际 `main.blood` **107,471 B / 2,464 行**、`package.blood` 339 B（依赖 `ui`、`vt`、`pty`、`ui.tokens`）。
+- 源码抽读：`main.blood` 含 `Chord/Conf/Hint/Tab/Io/App` 结构、`load_conf()` 配置解析、`palette_blood()/palette_bone()` 两套主题、`open_io()` pty 派生并 `watch_fd`、`draw()` 扁平 `paint_rect/paint_text` 列表、`paint_pinned()` 固定覆盖层；`.github/workflows/ci.yml` 在 ubuntu-24.04 安装 Blood 0.0.28 跑 `blood check`/`blood lint`/`blood test`；`scripts/bench.py`（8.4 KB）真实测量吞吐/启动/内存/包体。
+- 发布与提交：3 个 Release（v0.1.0/v0.2.0/v0.2.1，含约 2.5 MB dmg、zip 与 sha256）；1.3 天 39 次提交（`pstpn` 34）。
+- 扣分点：本机无 Blood 工具链，未运行 `blood check/lint/test` 与 `blood build`；未下载/运行 dmg；基准为作者自报（README 注明跑时机器负载 4–10）；0 fork / 建仓 1.3 天，尚无外部验证。
+- 分项：震撼度与原创性 2.2/3、源码真实性与工程 2.8/3、可蒸馏 1.5/2、信噪比与活跃度 1.6/2。
+
+**核心原理拆解**
+1. **单线程 + fd 阻塞即调度**：UI 线程阻塞在 `ui.Window.poll`，唤醒源只有 pty 可读、输入事件、尺寸变化——无锁无定时器，空闲零绘制。
+2. **批量读 + 帧合并**：输出排空进 256 KiB 缓冲批量喂 `vt`，洪泛时重试 pty 再让出，输出期间最多每 16 ms 合成一帧；打字/点击/缩放绕过节流立即绘制。
+3. **扁平绘制列表**：背景/选区/光标/下划线用 `paint_rect`、连续样式文本用 `paint_text`，挂在单个裁剪根组下，不建逐单元格节点；闪烁帧不重新取快照。
+4. **终端内本地交互**：回看搜索（Cmd+F 高亮 + 计数 + 步进）、快速选择提示（URL 与 SHA 打标签按键即复制）、标签页各持 pty 与回看缓冲。
+
+**为我所用（Actionable Distillation）**
+- **构建/试用（需自装 Blood 0.0.28，本机未装）**：
+  ```bash
+  export PATH="$HOME/.blood/bin:$PATH"
+  curl -fsSL https://blood-lang.org/install.sh | sh -s -- --version 0.0.28
+  git clone https://github.com/pstpn/bloody.git && cd bloody
+  blood check && blood lint && blood test
+  blood build bloody.main -o bloody --release --opt 3 --lto thin
+  ```
+- **单线程 fd 事件循环**：把外部 fd 注册给事件循环阻塞等待，替代“线程 + 队列 + 定时器”，适合本地 UI/终端/Agent 前端。
+- **洪泛下的帧合并**：重数据流按固定节拍合并重绘，交互输入走快路径——兼顾吞吐与手感。
+- **扁平绘制列表 + 离屏截图自检**：绘制表达成矩形/文本指令列表，并用 `--shot` 在无窗口环境产出固定画面做回归。
+- **快速选择提示**：对屏幕上的 URL / commit SHA 打单字母标签一键复制。
+
+**已核实出处**
+- https://github.com/pstpn/bloody （核验日期 2027-01-02；MIT）
+- 关键文件：`main.blood`、`package.blood`、`scripts/bench.py`、`scripts/launchbench.swift`、`.github/workflows/ci.yml`、`CHANGELOG.md`、`README.md`
+- 完整报告：[benchmarks/reports/2027-01-02-bloody.md](../benchmarks/reports/2027-01-02-bloody.md)
+
+---
+
 ## 2027-01-01 · `sunmodza/picgrep` — 本地图片的 ripgrep：一句 `cat{2} on sofa -dog`，按对象计数、空间位置、OCR 正则与排除条件找图
 
 **一句话震撼点**：把“在几千张截图/照片里找图”压成一条 grep 式查询——`cat{2} on sofa -dog`、`-dark text:/Error 500/ @top`、`-blur clip:"wild animals in nature"`——用 Rust 写成单二进制、26,623 行、禁用 `unsafe`，内置成本优先的查询规划与短路执行（元数据/缓存 → 内置像素统计 → 小检测器 → OCR → CLIP），并自带 9 工具 MCP server 与 Agent Skill；**本机下载官方 v0.3.4 macOS arm64 发行版，SHA-256 与 SHA256SUMS 一致；离线实跑 `red -blur` 精确命中清晰红图、排除模糊红图，`--explain` 显示成本阶段与 SQLite 缓存命中，`--similar` 给出 1.000/1.000/0.997 排序，contact sheet 输出 31.6 KB 汇总图，`plan 'cat{2} on sofa -dog'` 正确指出需装 34.2 MB 的 `yolo/coco`，MCP 握手列出 9 个 `picgrep_*` 工具。**（Show HN 207 分 #1）

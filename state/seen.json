@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "lastCheckedAt": "2027-01-01T01:00:00.000Z",
-  "lastUpdatedAt": "2027-01-01T01:00:00.000Z",
+  "lastCheckedAt": "2027-01-02T01:00:00.000Z",
+  "lastUpdatedAt": "2027-01-02T01:00:00.000Z",
   "seenRepoFullNames": [
     "DrCintas/quantum-safe",
     "eltirera1986/tumblewick-sim",
@@ -301,7 +301,14 @@
     "Stephaniel441/blender-3-video-editor",
     "Zeloc-Studio/Zeloc-IM-Studio",
     "TheOrcDev/orc-blood",
-    "DavidBellamy/claude-sift-beacon-evidence"
+    "DavidBellamy/claude-sift-beacon-evidence",
+    "dimentary/dino-mp4",
+    "KinGao294/voicedive",
+    "pstpn/bloody",
+    "microsoft/TRELLIS.3",
+    "examslice/examslice",
+    "GeorgeShah78/blender-benchmark-4-3",
+    "pratama-lan31/houdini-engine-20-5"
   ],
   "seenTweetIds": [
     "2134029486584901721",
@@ -608,7 +615,18 @@
     "https://github.com/TheOrcDev/orc-blood",
     "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
     "https://news.ycombinator.com/item?id=51129845",
-    "https://news.ycombinator.com/item?id=51130170"
+    "https://news.ycombinator.com/item?id=51130170",
+    "https://github.com/dimentary/dino-mp4",
+    "https://github.com/KinGao294/voicedive",
+    "https://github.com/pstpn/bloody",
+    "https://github.com/microsoft/TRELLIS.3",
+    "https://github.com/examslice/examslice",
+    "https://github.com/GeorgeShah78/blender-benchmark-4-3",
+    "https://github.com/pratama-lan31/houdini-engine-20-5",
+    "https://news.ycombinator.com/item?id=51147777",
+    "https://news.ycombinator.com/item?id=51148915",
+    "https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html",
+    "https://news.ycombinator.com/item?id=51131787"
   ],
   "seenSlugs": [
     "blender-star-farm",
@@ -775,7 +793,15 @@
     "zeloc-im-studio",
     "better-microcopy",
     "claude-sift-beacon-evidence",
-    "blender-3-video-editor"
+    "blender-3-video-editor",
+    "dino-mp4",
+    "voicedive",
+    "bloody",
+    "trellis-3",
+    "examslice",
+    "performance-prompts",
+    "blender-benchmark-4-3",
+    "houdini-engine-20-5"
   ],
   "entries": [
     {
@@ -2574,6 +2600,89 @@
       "score": 1,
       "slug": "blender-3-video-editor",
       "report": "benchmarks/reports/2027-01-01-blender-3-video-editor.md"
+    },
+    {
+      "date": "2027-01-02",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "dimentary/dino-mp4",
+      "verdict": "PASS",
+      "score": 9.6,
+      "slug": "dino-mp4",
+      "report": "benchmarks/reports/2027-01-02-dino-mp4.md"
+    },
+    {
+      "date": "2027-01-02",
+      "track": "agents-coding",
+      "trackType": "A",
+      "repo": "KinGao294/voicedive",
+      "verdict": "PASS",
+      "score": 9,
+      "slug": "voicedive",
+      "report": "benchmarks/reports/2027-01-02-voicedive.md"
+    },
+    {
+      "date": "2027-01-02",
+      "track": "hacks-tools",
+      "trackType": "A",
+      "repo": "pstpn/bloody",
+      "verdict": "PASS",
+      "score": 8.1,
+      "slug": "bloody",
+      "report": "benchmarks/reports/2027-01-02-bloody.md"
+    },
+    {
+      "date": "2027-01-02",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "microsoft/TRELLIS.3",
+      "verdict": "WATCHLIST",
+      "score": 8.3,
+      "slug": "trellis-3",
+      "report": "benchmarks/reports/2027-01-02-trellis-3.md"
+    },
+    {
+      "date": "2027-01-02",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "examslice/examslice",
+      "verdict": "WATCHLIST",
+      "score": 7.5,
+      "slug": "examslice",
+      "report": "benchmarks/reports/2027-01-02-examslice.md"
+    },
+    {
+      "date": "2027-01-02",
+      "track": "prompts-skills",
+      "trackType": "B",
+      "repo": "brendangregg.com/performance-prompts",
+      "verdict": "REJECTED",
+      "delta": -1.4,
+      "baselineScore": 9.5,
+      "treatmentScore": 8.1,
+      "slug": "performance-prompts",
+      "report": "benchmarks/reports/2027-01-02-performance-prompts.md",
+      "task": "synthetic-cpu-profile-optimization-plan"
+    },
+    {
+      "date": "2027-01-02",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "GeorgeShah78/blender-benchmark-4-3",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "blender-benchmark-4-3",
+      "report": "benchmarks/reports/2027-01-02-blender-benchmark-4-3.md"
+    },
+    {
+      "date": "2027-01-02",
+      "track": "gamedev-3d",
+      "trackType": "A",
+      "repo": "pratama-lan31/houdini-engine-20-5",
+      "verdict": "REJECTED",
+      "score": 1,
+      "slug": "houdini-engine-20-5",
+      "report": "benchmarks/reports/2027-01-02-houdini-engine-20-5.md"
     }
   ]
 }

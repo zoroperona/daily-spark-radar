@@ -4,6 +4,42 @@
 
 ---
 
+## 2027-01-02 · `KinGao294/voicedive` — 纯 Swift 零依赖的开源“语音控 Mac”：模型只能从编号候选里选动作，本地安全闸门不可被模型削弱，114 项测试本机全过
+
+**一句话震撼点**：约 2 MB 的 macOS 应用（42 个 Swift 文件 / 468 KB，零第三方依赖）：按住 Q 点空格说话，本机语音识别 → Markdown 记忆 + 拼音纠错 → 固定口令/抢红包/AI 转告走本地零模型通道，复杂指令才发给快脑/慢脑模型；屏幕元素先由本地代码枚举成 `c1..cN` 编号动作 + 5 个出口，模型只回答选哪个/风险/是否说完/是否单步，提示词明确把屏幕内容当不可信资料防注入；本地 `Gate` 对密码窗、终端回车、发送/删除/付款/注销等高风险动作强制确认或拒绝，**模型的风险分只能加确认、不能减**。**本机 macOS 26.5.2 / Swift 6.3.3 直接 `swift test`：114 个测试 / 12 个 suite 全部通过（0.073 s）。**
+
+**验真结论**（Track A，四维 **9.0 / 10** → PASS）
+- 确定性探针：454★ / 90 fork / 4 open issues，1.9 天，NOASSERTION（实际为 PolyForm Noncommercial 1.0.0），`hasTests: true`，`redFlags` 空；58 文件 / 42 常规源码（0.72）/ 504 KB（Swift 468 KB、Python 21.9 KB、Shell 14.1 KB）；`Package.swift`（macOS 26+、Swift 6.2）含 `DiveCore`、`VoiceDive`、`DiveFixture`、`DiveCoreTests`。
+- 源码抽读：`Sources/DiveCore/Decision.swift`（27.8 KB）`Candidates.build()` 按目标词 bigram 重叠打分生成候选、`withoutLabels()` 剔除同行纯标签文字、`number()` 给重名项编号，`DecisionRequest` 输出 choice（`c1..cN` + done/answer/write/plan/look）与风险/说完/单步三个二值问题，聊天模型走 `lineRules` 单行协议；`Gate.swift`（7.1 KB）`hiddenBundles` 覆盖 1Password/Bitwarden/Keychain/系统认证，`risky` 中英文高风险动词表带 `harmless` 例外与英文词边界，`asked()`/`direct()`/`check()` 逐项 deny/confirm；`Notebook.swift`（21.7 KB）可编辑 Markdown 记忆 + 无声调拼音 `sounds` 容错 + `isSecret()` 防写密码；`RedPacket.swift`（2.6 KB）本地意图正则 + 屏幕启发式；`Chord.swift`（4.5 KB）Q+Space 状态机；`Eyes.swift` 26.3 KB、`Brain.swift` 20.3 KB、`Relay.swift` 16.1 KB、`Agent.swift` 76.8 KB。
+- 本机实测：下载 main tarball（3.17 MB）→ `swift test` → `✔ Test run with 114 tests in 12 suites passed after 0.073 seconds.`（Endpointer、RedPacket、Gate、Usage、English、ModelService、Relay、Decision、Reflex、Stream、Notebook、Chord 12 个 suite）。
+- 扣分点：GUI 应用需麦克风/录屏/辅助功能权限与 OpenRouter 账号，端到端语音操控未本机实跑；成本数字（17 分钟约 590 次调用 / 148 万 token / $0.057）与“官方 SkyDive 六成聪明度”为作者自报；PolyForm Noncommercial 非商用许可、仅 macOS 26+ Apple Silicon、建仓不足 2 天。
+- 分项：震撼度与原创性 2.7/3、源码真实性与工程 3.0/3、可蒸馏 1.9/2、信噪比与活跃度 1.4/2。
+
+**核心原理拆解**
+1. **枚举候选 + 模型只选编号**：动作参数来自屏幕元素本身而非模型文本，模型只输出编号/风险/结束判定，天然杜绝坐标幻觉与任意脚本。
+2. **本地安全闸门只升不降**：高风险动词、密码窗、终端回车、危险快捷键在本地代码判定；模型风险分只能把动作升级为确认；“用户原话是否明确要求”是 `direct()` 的授权依据。
+3. **分层执行 + 成本分流**：固定口令、抢红包、AI 转告、记忆写入本地零模型完成；只有需要判断的句子发快脑，需要看图/写作/多步规划才发慢脑。
+4. **可编辑 Markdown 记忆 + 拼音容错**：记忆文件既是人可读文档也是模型上下文，语音“记住/忘掉/改口”直接改文件，拼音索引解决中英混说同音误识别。
+
+**为我所用（Actionable Distillation）**
+- **最小复现（本机已验证测试）**：
+  ```bash
+  curl -sL -o vd.tgz https://codeload.github.com/KinGao294/voicedive/tar.gz/refs/heads/main
+  mkdir voicedive && tar xzf vd.tgz -C voicedive --strip-components=1 && cd voicedive
+  swift test     # 114 tests / 12 suites 全过
+  ```
+- **给桌面/浏览器 Agent 的“候选编号”协议**：本地枚举可用动作并编号，模型只输出编号 + 风险分 + 结束判定；屏幕内容一律标注为不可信资料防提示注入。
+- **安全闸门分层模板**：本地硬规则（密码窗、终端、付款/删除/发送）→ 用户原话授权判定 → 模型风险分只升不降；用户没说要做的高风险动作默认拒绝并原样复述原因。
+- **语音/输入纠错记忆**：“听到的 = 正确写法”纯文本条目 + 无声调拼音模糊匹配，口头教一次即可永久纠正专名。
+- **本地优先分流**：高频确定性指令全部零模型本地通道，模型只处理真正需要判断的部分。
+
+**已核实出处**
+- https://github.com/KinGao294/voicedive （核验日期 2027-01-02；PolyForm Noncommercial 1.0.0）
+- 关键文件：`Sources/DiveCore/{Decision,Gate,Notebook,RedPacket,Chord,Relay,ModelService}.swift`、`Sources/VoiceDive/{Agent,Eyes,Brain,Glow,Hands,Ear,Mouth,Memory,App}.swift`、`Tests/DiveCoreTests/{CoreTests,ModelServiceTests}.swift`、`Package.swift`、`README.md`
+- 完整报告：[benchmarks/reports/2027-01-02-voicedive.md](../benchmarks/reports/2027-01-02-voicedive.md)
+
+---
+
 ## 2027-01-01 · `lusor-ai/blood-phone` — 用 Blood 写的 2 MB 手机控制单二进制：冷启动约 2 ms，12 个 MCP 工具让 Agent 读屏、按引用点按
 
 **一句话震撼点**：第一个用 Blood 语言写的手机控制工具——单二进制（Linux x86_64 1.53 MiB，macOS arm64 2.0 MB）、零第三方 Blood 包、零 `std.Unsafe`、零 C FFI/TLS，却同时支持 Android（本地 `adb`）、iOS 27+ 零 Xcode 伴生 helper、本地 vphone 虚拟机（Unix socket）与回环 WebDriverAgent，并内建 stdio MCP server；对 Agent 输出带代际 `{ref, seq}` 的 Markdown 屏幕快照，配 15 个 `*_tests.blood` 测试文件与“权限弹窗守卫”。**本机下载官方 v0.4.0 macOS arm64 发行版，SHA-256 与 SHA256SUMS 一致；`--version` 返回 0.4.0，25 次冷启动中位数 2.01 ms（最小 1.79 ms）；`doctor --json` 报告 runtime ok、usbmuxd 可达并发现已配对 iOS 27.3 设备（缺伴生 helper 故未就绪）；`mcp` 握手成功并列出 12 个 `phone_*` 工具。**（核验时 414★ / 34 fork）

@@ -2,10 +2,18 @@
 
 汇总所有进入 Track A（GitHub 源码验真）与 Track B（Prompt / Skill 隔离 A/B 盲测）的候选记录。
 
-- **总计实测**：165 组（**82 PASS** / **38 WATCHLIST** / **45 REJECTED**）
+- **总计实测**：173 组（**85 PASS** / **40 WATCHLIST** / **48 REJECTED**）
 
 | 日期 | 赛道 | 验真轨道 | 标题 | 结论 | 评分 / 净差 | 一句话结论 | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| 2027-01-02 | hacks-tools | A | `dimentary/dino-mp4` | **PASS** | 9.6 / 10 | 把视觉模型编译成 H.264：原版 FFmpeg 解码即推理，含解码器内 hinge-loss 更新；本机 Python+NumPy 完整重编译 13,020 画面 / 33,163,756 B，SHA-256 与发布逐字节一致（HN 81 分） | [报告](reports/2027-01-02-dino-mp4.md) |
+| 2027-01-02 | agents-coding | A | `KinGao294/voicedive` | **PASS** | 9.0 / 10 | 纯 Swift 零依赖开源语音控 Mac：枚举候选编号 + 本地安全闸门只升不降 + Markdown 记忆拼音纠错 + 本地/快脑/慢脑分流；本机 `swift test` 114 项 / 12 suite 全过 | [报告](reports/2027-01-02-voicedive.md) |
+| 2027-01-02 | hacks-tools | A | `pstpn/bloody` | **PASS** | 8.1 / 10 | 单文件 2,464 行 Blood 写的 macOS 终端：单线程 pty 阻塞轮询 + 16 ms 帧合并 + 扁平绘制列表；85 MB/s / 232 ms 启动 / 56 MB 内存 / 2.5 MB dmg，MIT（未本机编译） | [报告](reports/2027-01-02-bloody.md) |
+| 2027-01-02 | gamedev-3d | A | `microsoft/TRELLIS.3` | WATCHLIST | 8.3 / 10 | 微软面向 Agent 时代的统一 3D 生成模型：无 3D VAE、目标域 Ω + 三类条件、2048³，1.7 MB 推理代码 + 755 KB CuMesh CUDA；但预训练权重待审批、无法端到端复现（HN 666 分） | [报告](reports/2027-01-02-trellis-3.md) |
+| 2027-01-02 | gamedev-3d | A | `examslice/examslice` | WATCHLIST | 7.5 / 10 | 零后端浏览器本地试卷切题引擎：3.35 MB 纯 2D 布局图 Transformer + WebGPU/WASM 双后端 + OPFS 缓存；本机 core 单测 14/14 通过，WebGPU 端与商业 Pro 对照未独立验证 | [报告](reports/2027-01-02-examslice.md) |
+| 2027-01-02 | prompts-skills | B | Brendan Gregg《Performance Prompts》· The Optimization Prompt | REJECTED | Δ -1.4 | 生产性能提示词（HN 362 分）；合成 profile 题隔离盲评：Treatment 8.1 vs Baseline 9.5，强底座已自发排除在办项并给出置信区间/JWT 复用率等更深洞察 | [报告](reports/2027-01-02-performance-prompts.md) |
+| 2027-01-02 | gamedev-3d | A | `GeorgeShah78/blender-benchmark-4-3` | REJECTED | 1.0 / 10 | 伪 Blender 基准工具安装诱导仓（第 16 簇同批次漏网续篇）：268,654 B 同款 SVG、虚构访谈 README、6 个共 6.9 KB 诱饵 Rust、同步 `Update install command`，0 fork | [报告](reports/2027-01-02-blender-benchmark-4-3.md) |
+| 2027-01-02 | gamedev-3d | A | `pratama-lan31/houdini-engine-20-5` | REJECTED | 1.0 / 10 | 伪 Houdini Engine 插件安装诱导仓（第 16 簇同批次漏网续篇）：同款 268,654 B SVG、虚构访谈 README、7 个共 7.5 KB 诱饵 Rust、同步 `Update install command`，0 fork | [报告](reports/2027-01-02-houdini-engine-20-5.md) |
 | 2027-01-01 | hacks-tools | A | `sunmodza/picgrep` | **PASS** | 9.0 / 10 | 本地图片的 ripgrep：26,623 行 Rust / 9 crate / 禁用 unsafe，DSL 计数/空间/OCR 正则/排除 + 成本短路 + 9 工具 MCP；本机官方 v0.3.4 SHA-256 一致，离线实跑 `red -blur`/`--explain`/`--similar`/contact sheet/`plan`/MCP 9 工具（Show HN 207 分 #1） | [报告](reports/2027-01-01-picgrep.md) |
 | 2027-01-01 | agents-coding | A | `lusor-ai/blood-phone` | **PASS** | 8.8 / 10 | 用 Blood 写的手机控制单二进制：37 个 `.blood` / 28,466 行 + 15 个测试文件，零 Unsafe/FFI，12 个 MCP 工具 + 代际 ref 快照；本机 v0.4.0 macOS 包 SHA-256 一致，冷启动中位 2.01 ms，doctor/MCP 实跑 | [报告](reports/2027-01-01-blood-phone.md) |
 | 2027-01-01 | gamedev-3d | A | `voyager-so/three-waterworks` | **PASS** | 8.7 / 10 | Three.js r188 实时 WebGPU 水体库：23,159 行 TS + 173 个测试文件，海洋/海岸卷浪/河流/浮力/水下/粒子水；本机 npm ci + `npm test` 620 项全过、`tsc --noEmit` 通过，未做浏览器实渲 | [报告](reports/2027-01-01-three-waterworks.md) |

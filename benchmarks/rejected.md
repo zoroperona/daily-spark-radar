@@ -6,6 +6,39 @@
 
 ---
 
+## 2027-01-02 · Brendan Gregg《Performance Prompts》· The Optimization Prompt — 一线生产性能提示词，但静态合成题盲评 Δ -1.4（Track B，REJECTED）
+
+**结论：REJECTED，盲评 Δ -1.4（8.1 vs 9.5）。** 性能工程专家 Brendan Gregg 2026-12-29 博文（HN 362 分 / 63 评论）中的生产提示词：从连续 profiler 采集最近一小时 CPU profile → 找 10 个可优化点 → 先不写代码 → 输出带编号、按预计加速比排序、含权衡列的表格 → 在内部系统核对、排除他人正在处理或刚推送修复的项 → 使用子代理。
+
+- **Track B 自建合成脱敏题**：虚构 Go 服务 `alder-gateway` 的 1,000 采样 CPU profile（16 行 self%）+ 6 条内部工单（3 条进行中、2 条刚部署、1 条已关闭不回滚）；原始任务仅要求“给出优化建议”。
+- **隔离 A/B**：Baseline 3,702 字符 / Treatment（提示词自然中文版）4,001 字符；硬探针 `audit_probes.mjs --category coding`：双方 `codeChars == totalChars`、`proseRatio = 1`、`fillerCount = 0`（都未写代码、无套话），无倒退。
+- **随机盲评**（甲=Baseline，乙=Treatment）：甲 9.5（完成度 3.0 / 痛点改善 2.8 / 信噪比与质感 1.9 / 无副作用 1.8），乙 8.1（2.6 / 2.6 / 1.5 / 1.4）→ **Δ -1.4**。裁判认为甲结论先行、覆盖全部热点与工单，并额外指出采样合计仅 98.8%、置信区间、部署窗口重叠与 JWT 复用率前提；乙的编号表/加速比区间/权衡列/公式口径完整，但“为什么是 9 条而不是 10 条”等篇幅在回应原题不存在的约束、JWT 未标复用率前提、且存在“PROJ-433 落在窗口内”与“#1–#4 排序是稳的”两处过度断言。方法学备注：裁判未看到注入的提示词，因此把乙对“10 条/排除规则”的回应视为无关篇幅；该提示词依赖真实工具（连续 profiler、内部检索、子代理），静态单轮题无法完整还原。
+- **结论**：`Δ < +0.5`（分数倒退）→ REJECTED。提示词本身来自一线生产实践、非空话；需在具备工具的 Agent 环境或 3 题以上公平设定复测平均 Δ ≥ +1.5 才可重评。
+
+**出处**（仅作证据留档）：https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html （核验日期 2027-01-02）；HN https://news.ycombinator.com/item?id=51131787 （362 分）；报告 [reports/2027-01-02-performance-prompts.md](reports/2027-01-02-performance-prompts.md)
+
+---
+
+## 2027-01-02 · `GeorgeShah78/blender-benchmark-4-3` — 伪 Blender 基准工具安装诱导仓（「第 16 簇」同批次漏网续篇 · 单仓）：268,654 B 同款 SVG + 虚构访谈 README + 6 个诱饵 Rust 文件（Track A，REJECTED 1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 248★ / **0 fork** / 0 issue，6 天，NOASSERTION，`has_pages: true`，homepage `georgeshah78.github.io/blender-benchmark-4-3/`；13 文件：`assets/Click-dark.svg` 与 `Click-light.svg` 各 **268,654 B**（与第 16 簇同尺寸模板）、`cover.png` 723,741 B、`docs/index.html` 28,271 B、`CHANGELOG.md` 219 B、`LICENSE` 724 B、`files/{logger,config,telemetry,errors,installer,paths}.rs` 共 6,862 B（877–1,401 B，无 Cargo.toml / main / 构建入口）。
+- 同模板指纹：README 为虚构访谈（`The user / Opening question / On the workflow / Hot takes / Closing question`）+ github.io 按钮；2026-12-27T00:35Z 建仓（第 16 簇 00:26–00:56Z 批次内）；近 10 次提交（2026-12-28T12:07Z → 2027-01-01T00:26Z）信息清一色 `Update install command`，与第 16 簇投放节奏同步；Releases API 返回 `[]`。
+- 与 Blender Foundation 无关（README 自述）。**未访问 Pages、未下载或执行任何安装器。** 请只从 Blender 官方渠道获取软件。
+
+**出处**（仅作证据留档）：https://github.com/GeorgeShah78/blender-benchmark-4-3 （核验日期 2027-01-02；NOASSERTION）；报告 [reports/2027-01-02-blender-benchmark-4-3.md](reports/2027-01-02-blender-benchmark-4-3.md)
+
+---
+
+## 2027-01-02 · `pratama-lan31/houdini-engine-20-5` — 伪 Houdini Engine 插件安装诱导仓（「第 16 簇」同批次漏网续篇 · 单仓）：同款 268,654 B SVG + 虚构访谈 README + 7 个诱饵 Rust 文件（Track A，REJECTED 1.0 / 10）
+
+**结论：REJECTED，1.0 / 10。** 242★ / **0 fork** / 0 issue，6 天，NOASSERTION，`has_pages: true`，homepage `pratama-lan31.github.io/houdini-engine-20-5/`；14 文件：`assets/Click-dark.svg` 与 `Click-light.svg` 各 **268,654 B**、`cover.png` 728,020 B、`docs/index.html` 28,435 B、`CHANGELOG.md` 217 B、`LICENSE` 724 B、`files/{logger,config,errors,cli,registry,paths,version}.rs` 共 7,461 B（701–1,395 B，无 Cargo.toml / main / 构建入口）。
+- 同模板指纹：README 为虚构访谈 + github.io 按钮；2026-12-27T00:49Z 建仓；近 10 次提交（2026-12-28T12:11Z → 2027-01-01T00:27Z）信息清一色 `Update install command`；Releases API 返回 `[]`。
+- 与 SideFX 无关。**未访问 Pages、未下载或执行任何安装器。** 请只从 SideFX 官方渠道获取软件。
+
+**出处**（仅作证据留档）：https://github.com/pratama-lan31/houdini-engine-20-5 （核验日期 2027-01-02；NOASSERTION）；报告 [reports/2027-01-02-houdini-engine-20-5.md](reports/2027-01-02-houdini-engine-20-5.md)
+
+---
+
 ## 2027-01-01 · `rileycx/better-microcopy` — 界面微文案 Skill：4 节规则写得克制、作者基准诚实，但本轮合成中文弹窗盲评 Δ -1.0（Track B，REJECTED）
 
 **结论：REJECTED，盲评 Δ -1.0（8.0 vs 9.0）。** 368★ / 9 fork / 0 issue，3 天，0BSD，105 文件 / 5 源码 / 15.9 KB；核心是 3,421 B 的 `SKILL.md`（读懂界面 → 先写控件 → 保留范围/权限/承诺/状态四类改变决定的事实 → 交付前对照事实删重复），附 200 屏 Mobbin 研究索引、24 题英文配对基准（3 模型 × 2 评审：61/72 → 71/72）与 `check.py`（本机运行通过）。作者自己写明：一句话提示即可达 69/72、72 对回答中 23 对逐字节相同——强底座已接近饱和。
